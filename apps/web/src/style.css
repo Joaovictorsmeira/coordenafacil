@@ -1,0 +1,62 @@
+:root {
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 112.5%;
+  color: #173c31;
+  background: #f7f8f3;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+.content {
+  width: min(58rem, 100% - 2.5rem);
+  margin-inline: auto;
+}
+.topbar {
+  background: #16493b;
+}
+.topbar a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-height: 3.5rem;
+  color: #fff;
+  font-weight: 600;
+  text-underline-offset: 0.25rem;
+}
+.topbar a:focus-visible {
+  outline: 0.16rem solid #ffda80;
+  outline-offset: 0.15rem;
+}
+.book {
+  display: inline-flex;
+  gap: 0.12rem;
+}
+.book::before,
+.book::after {
+  content: "";
+  width: 0.55rem;
+  height: 0.85rem;
+  background: #d1eacf;
+  border-radius: 0.06rem;
+  transform: skewY(15deg);
+}
+.book::after {
+  transform: skewY(-15deg);
+}
+h1 {
+  margin-block: clamp(3rem, 10vw, 7rem) 1.5rem;
+  font-size: clamp(2.1rem, 7vw, 4.6rem);
+  line-height: 1.12;
+  letter-spacing: -0.045em;
+  overflow-wrap: anywhere;
+}
+.demo-notice {
+  padding: 0.65rem 1.25rem;
+  background: #ffe8a8;
+  color: #362a09;
+  text-align: center;
+  font-weight: 600;
+}

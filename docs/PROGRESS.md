@@ -26,8 +26,9 @@ Plano do bloco:
 3. Criar a página inicial acessível e testar sua renderização e o acesso à API pelo navegador.
 4. Preparar PostgreSQL local isolado para desenvolvimento e testes, comandos e CI.
 5. Validar a instalação em um clone limpo, documentar os resultados e encerrar o bloco quando os critérios passarem.
-- Pronto: —
-- Falta: —
+
+- Pronto: workspace com três pacotes, `/health`, configuração validada e página inicial. Primeira rodada dos testes passou (11 testes).
+- Falta: validar os comandos em clone limpo, o PostgreSQL no Docker e o fluxo no navegador.
 - Teste falhando (se houver): —
 - Primeiro comando para quem continuar: —
 
