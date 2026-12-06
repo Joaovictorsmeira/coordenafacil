@@ -9,12 +9,12 @@
 ## 1. Estado atual (sobrescreva a cada sessão)
 
 - **Bloco atual:** 0 — Base do projeto
-- **Status:** em andamento na branch `block-00-base`
+- **Status:** aguardando Docker Desktop na branch `block-00-base`; implementação e verificações da aplicação prontas.
 - **Última tag:** —
-- **Último commit:** —
+- **Último commit de implementação:** `b9caadf`
 - **Saúde:** `pnpm check` passou (19 testes Vitest e build); `pnpm e2e` passou (1 teste Chromium); `pnpm audit` registrou zero vulnerabilidades.
 - **Próximo passo:** concluir a verificação do Bloco 0 em um clone limpo com Docker.
-- **Bloqueios / perguntas para o humano:** —
+- **Bloqueio local:** o instalador por usuário do Docker detectou que o recurso do Windows “Plataforma de Máquina Virtual” está desativado. O usuário está cuidando da instalação. Aguardar o mecanismo do Docker responder.
 
 ### Em andamento (checkpoints da sessão atual)
 
@@ -28,8 +28,8 @@ Plano do bloco:
 5. Validar a instalação em um clone limpo, documentar os resultados e encerrar o bloco quando os critérios passarem.
 
 - Pronto: três pacotes, interface, `/health`, comandos, Compose, CI e teste de navegador. Desenvolvimento verificado em 320 e 1280 px, com consulta real a `/health` pela interface. A compilação passou pelo axe e pela navegação por teclado.
-- Falta: repetir as verificações em clone limpo e confirmar os dois bancos no Docker que o usuário está instalando.
-- Teste falhando (se houver): —
+- Falta: no clone limpo, rodar `pnpm db:up`, confirmar acesso a `coordenafacil_dev` e `coordenafacil_test` com `docker compose exec -T db psql`, e repetir `pnpm check` com os bancos disponíveis. Depois atualizar o diário, fazer o merge e criar `block-00-done`.
+- Verificações: em clone limpo, instalação pelo lockfile, `pnpm check`, `pnpm e2e` e `pnpm audit` passaram. `pnpm db:up` encerrou com código 1 por falta do executável `docker` no Windows.
 - Primeiro comando para quem continuar: `docker version` para confirmar que o mecanismo do Docker responde.
 
 ---
@@ -38,7 +38,7 @@ Plano do bloco:
 
 | Bloco | Nome | Status | Ferramenta / modelo | Data | Tag |
 |---|---|---|---|---|---|
-| 0 | Base do projeto | 🟡 | Codex / GPT-6 | 2026-12-05 | |
+| 0 | Base do projeto | ⏸️ aguardando Docker | Codex / GPT-6 | 2026-12-05 | |
 | 1 | Modelo de dados mínimo | ⬜ | | | |
 | 2 | Login, permissões e auditoria | ⬜ | | | |
 | 3 | Fundação da interface | ⬜ | | | |
@@ -192,4 +192,12 @@ Decisões grandes ganham arquivo próprio em `docs/adr/NNNN-titulo.md`.
 
 ### Entradas
 
-_(nenhuma ainda)_
+### 2026-12-05 — Bloco 0, base do projeto — Codex / GPT-6
+
+**Resultado parcial.** A branch `block-00-base` contém o monorepo, os testes, o Compose, os scripts de desenvolvimento, a configuração de CI e o README. O `main` contém o projeto inicial. A validação do banco é o último critério pendente para o merge e a tag.
+
+**Verificações executadas.** Em clone limpo, `pnpm install --frozen-lockfile`, `pnpm check` (19 testes), `pnpm e2e` (1 cenário Chromium com axe) e `pnpm audit` (zero vulnerabilidades conhecidas) passaram. Na pasta de trabalho, `pnpm dev` serviu a página e o `/health` na mesma origem em 320 e 1280 px. O teste de ambiente inválido verifica o encerramento real do processo antes de escutar conexões.
+
+**Pendência para retomar.** `pnpm db:up` ainda não iniciou o PostgreSQL. O instalador por usuário informou que precisa do recurso “Plataforma de Máquina Virtual”. Depois da instalação pelo usuário, começar com `docker version`. O workflow do GitHub Actions está configurado para usar o mesmo SQL de inicialização. Sua primeira execução remota depende de publicar o repositório.
+
+**Escopo.** Migrations, seeds com registros e criação de contas dependem do modelo de dados dos próximos blocos. O Supabase e o Render estão previstos para a demonstração no Bloco 5.
