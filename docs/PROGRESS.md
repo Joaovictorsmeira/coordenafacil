@@ -9,7 +9,7 @@
 ## 1. Estado atual (sobrescreva a cada sessão)
 
 - **Bloco atual:** 0 — Base do projeto
-- **Status:** não iniciado
+- **Status:** em andamento na branch `block-00-base`
 - **Última tag:** —
 - **Último commit:** —
 - **Saúde:** `pnpm check`: não rodado | `pnpm e2e`: não rodado
@@ -20,7 +20,12 @@
 
 > Atualize em cada checkpoint. Se a cota acabar, a outra ferramenta continua daqui.
 
-- Plano do bloco: —
+Plano do bloco:
+1. Montar o workspace pnpm, o TypeScript estrito e a verificação com Biome.
+2. Implementar o contrato compartilhado, a configuração de ambiente e a rota pública de saúde com testes.
+3. Criar a página inicial acessível e testar sua renderização e o acesso à API pelo navegador.
+4. Preparar PostgreSQL local isolado para desenvolvimento e testes, comandos e CI.
+5. Validar a instalação em um clone limpo, documentar os resultados e encerrar o bloco quando os critérios passarem.
 - Pronto: —
 - Falta: —
 - Teste falhando (se houver): —
