@@ -97,17 +97,17 @@ Detalhes e limites em `docs/BLUEPRINT.md` §9 e §14. O resumo que você **não 
 
 ## 7. Comandos
 
-> Serão criados no Bloco 0. Depois disso, **mantenha esta tabela correta**.
+> Disponíveis desde o Bloco 0. Atualize a tabela quando um bloco adicionar migrations, seeds ou contas.
 
 | Comando | O que faz |
 |---|---|
 | `pnpm install` | instala dependências |
 | `pnpm db:up` | sobe o PostgreSQL (Docker Compose) |
-| `pnpm db:migrate` | aplica migrations |
-| `pnpm db:seed:reference` | dados de referência (tipos de ocorrência, configurações padrão); pode rodar em qualquer ambiente |
-| `pnpm db:seed` | dados **fictícios** (só `APP_ENV=development` ou `demo`; **recusa** `production`) |
-| `pnpm db:reset` | apaga e recria o banco (só `development`) |
-| `pnpm admin:create` | cria a primeira conta de direção em qualquer ambiente (senha provisória exibida uma vez) |
+| `pnpm db:migrate` | informa que ainda não há migrations; a primeira vem com o modelo de dados |
+| `pnpm db:seed:reference` | informa que ainda não há dados de referência; entrada reservada para o modelo de dados |
+| `pnpm db:seed` | recusa `production`; em `development`/`demo` informa que ainda não há dados fictícios definidos |
+| `pnpm db:reset` | apaga e recria somente `coordenafacil_dev` no serviço Docker local do projeto, em `development` |
+| `pnpm admin:create` | entrada reservada; retorna erro até o módulo de usuários permitir criar a primeira conta de direção |
 | `pnpm dev` | sobe API e web em modo desenvolvimento |
 | `pnpm check` | formatação + lint + tipos + testes unitários e de integração + build |
 | `pnpm e2e` | testes ponta a ponta (Playwright) |

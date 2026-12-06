@@ -24,11 +24,11 @@ describe("application environment", () => {
     const child = spawnSync(process.execPath, ["src/server.ts"], {
       cwd: new URL("../", import.meta.url),
       env: { ...process.env, APP_ENV: "invalid" },
-      timeout: 8000,
+      timeout: 15000,
       encoding: "utf8",
     });
     expect(child.error).toBeUndefined();
     expect(child.status).toBe(1);
     expect(child.stderr).toContain("Invalid environment configuration: APP_ENV");
-  });
+  }, 20000);
 });

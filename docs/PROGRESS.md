@@ -12,8 +12,8 @@
 - **Status:** em andamento na branch `block-00-base`
 - **Última tag:** —
 - **Último commit:** —
-- **Saúde:** `pnpm check`: não rodado | `pnpm e2e`: não rodado
-- **Próximo passo:** iniciar o Bloco 0 conforme `docs/BLOCKS.md`
+- **Saúde:** `pnpm check` passou (19 testes Vitest e build); `pnpm e2e` passou (1 teste Chromium); `pnpm audit` registrou zero vulnerabilidades.
+- **Próximo passo:** concluir a verificação do Bloco 0 em um clone limpo com Docker.
 - **Bloqueios / perguntas para o humano:** —
 
 ### Em andamento (checkpoints da sessão atual)
@@ -27,10 +27,10 @@ Plano do bloco:
 4. Preparar PostgreSQL local isolado para desenvolvimento e testes, comandos e CI.
 5. Validar a instalação em um clone limpo, documentar os resultados e encerrar o bloco quando os critérios passarem.
 
-- Pronto: workspace com três pacotes, `/health`, configuração validada e página inicial. Primeira rodada dos testes passou (11 testes).
-- Falta: validar os comandos em clone limpo, o PostgreSQL no Docker e o fluxo no navegador.
+- Pronto: três pacotes, interface, `/health`, comandos, Compose, CI e teste de navegador. Desenvolvimento verificado em 320 e 1280 px, com consulta real a `/health` pela interface. A compilação passou pelo axe e pela navegação por teclado.
+- Falta: repetir as verificações em clone limpo e confirmar os dois bancos no Docker que o usuário está instalando.
 - Teste falhando (se houver): —
-- Primeiro comando para quem continuar: —
+- Primeiro comando para quem continuar: `docker version` para confirmar que o mecanismo do Docker responde.
 
 ---
 
@@ -38,7 +38,7 @@ Plano do bloco:
 
 | Bloco | Nome | Status | Ferramenta / modelo | Data | Tag |
 |---|---|---|---|---|---|
-| 0 | Base do projeto | ⬜ | | | |
+| 0 | Base do projeto | 🟡 | Codex / GPT-6 | 2026-12-05 | |
 | 1 | Modelo de dados mínimo | ⬜ | | | |
 | 2 | Login, permissões e auditoria | ⬜ | | | |
 | 3 | Fundação da interface | ⬜ | | | |
@@ -63,25 +63,25 @@ Legenda: ⬜ não iniciado · 🟡 em andamento · ✅ concluído · ⏸️ agua
 > Quem chega depois lê **isto** antes do código. Preencha e corrija conforme os blocos avançam; atualize só o que mudou.
 
 ### Como rodar
-_(preencher no Bloco 0: pré-requisitos, comandos, variáveis de ambiente)_
+Node.js 26, pnpm 10.34.9 e Docker Compose v2. Copie `.env.example` para `.env`. Rode `pnpm install`, `pnpm db:up` e `pnpm dev`. Acesse `http://127.0.0.1:5173`. `pnpm build` seguido de `pnpm start` serve a compilação pelo Fastify. Passos detalhados no [README](../README.md).
 
 ### Estrutura de pastas
-_(preencher no Bloco 0 e atualizar quando mudar)_
+`apps/api` contém o Fastify e a configuração de ambiente, `apps/web` contém o React com Vite e `packages/shared` contém o contrato Zod. `scripts` reúne os comandos de banco, `e2e` contém o teste no navegador e `.github/workflows/check.yml` define a verificação do GitHub Actions.
 
 ### Banco de dados
-_(tabelas criadas por bloco, migrations, seeds, restrições importantes, gatilhos, RLS)_
+O Compose define um serviço PostgreSQL 17, com volume persistente e porta 5432 restrita a `127.0.0.1`. O PostgreSQL cria `coordenafacil_dev`; o script de inicialização cria `coordenafacil_test`. Os dois começam sem tabelas da aplicação. `db:reset` opera somente no banco de desenvolvimento do serviço Docker local. Os comandos de migration e seed informam explicitamente o estado inicial. O seed fictício recusa produção.
 
 ### Autenticação, permissões e auditoria
-_(como a sessão funciona, onde fica a matriz, lista de ações auditadas)_
+Previstas com o módulo de acesso. Até lá, `admin:create` informa que a criação de contas está indisponível e termina com código de erro.
 
 ### API
-_(lista de endpoints sob `/api`: método, caminho, papéis permitidos, observações)_
+`GET /health` é público e devolve `{ "status": "ok" }` para verificar o processo. O prefixo `/api` está reservado. Uma rota desconhecida da API devolve HTTP 404 e o código `NOT_FOUND`.
 
 ### Interface
-_(rotas/telas, componentes base, como adicionar texto novo em `pt-BR.ts`)_
+A página `/` exibe o nome do projeto e um link de início acessível pelo teclado. O modo `demo` exibe o aviso de dados fictícios. Textos em `apps/web/src/strings/pt-BR.ts`. O Vite encaminha `/health` e `/api` para o Fastify durante o desenvolvimento. O Fastify serve a página e seus arquivos compilados na mesma origem. HTML usa `no-store` e arquivos versionados usam cache longo.
 
 ### Testes
-_(o que cada tipo cobre, como rodar um teste só, fixtures e helpers úteis)_
+`pnpm check` executa Biome, checagem de tipos, Vitest e build. O Vitest cobre o schema, a API com `inject`, a inicialização com ambiente inválido, os comandos de banco e a renderização da página. Para um arquivo, use por exemplo `pnpm --filter @coordenafacil/api test src/config.test.ts`. `pnpm e2e` inicia o serviço compilado em demonstração e verifica a página, teclado, axe, `/health` e o 404 de uma rota `/api`.
 
 ### Publicação (Supabase + Render)
 _(preencher no Bloco 5: URL da demonstração, região escolhida, como migrar, como retomar o projeto pausado, variáveis no Render — **nomes, nunca valores**)_
@@ -90,7 +90,7 @@ _(preencher no Bloco 5: URL da demonstração, região escolhida, como migrar, c
 _(preencher nos Blocos 9, 10 e 11; se o Bloco 9 for pulado, escreva por quê)_
 
 ### Variáveis de ambiente
-_(nome, para quê, valor de exemplo; nunca valores reais)_
+`APP_ENV` seleciona `development`, `demo` ou `production`. `STORAGE_DRIVER` aceita `local` no desenvolvimento e exige `supabase` nos ambientes publicados. `PORT` (padrão 3000) e `HOST` controlam o servidor. `DATABASE_URL` e `TEST_DATABASE_URL` em `.env.example` documentam as conexões dos dois bancos locais para o próximo bloco. Somente o nome do ambiente é enviado à página.
 
 ---
 
@@ -110,7 +110,14 @@ Decisões grandes ganham arquivo próprio em `docs/adr/NNNN-titulo.md`.
 
 | Pacote | Bloco | Por quê | Alternativa descartada |
 |---|---|---|---|
-| | | | |
+| pnpm | 0 | Workspaces e lockfile reproduzível | npm workspaces |
+| TypeScript, `@types/node`, `@types/react`, `@types/react-dom` | 0 | Tipos estritos do servidor, navegador e testes | JavaScript sem verificação estática |
+| `fastify`, `@fastify/static` | 0 | Rotas HTTP e arquivos compilados na mesma origem | Segundo servidor para o front |
+| `zod` | 0 | Validar configurações e o contrato de saúde | Validação manual duplicada |
+| `react`, `react-dom`, `vite` | 0 | Componentes, desenvolvimento e build da interface | Interface montada à mão no DOM |
+| `@biomejs/biome` | 0 | Formatação e lint no mesmo comando | ESLint e Prettier separados |
+| `vitest` | 0 | Testes TypeScript em cada pacote | Configurar transformação própria no executor do Node |
+| `@playwright/test`, `@axe-core/playwright` | 0 | Navegador real, teclado e auditoria automatizada de acessibilidade | Verificação exclusivamente manual |
 
 ---
 
