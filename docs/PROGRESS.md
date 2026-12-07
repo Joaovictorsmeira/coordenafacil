@@ -13,7 +13,7 @@
 - **Última tag:** `block-03-done`
 - **Último commit principal de implementação:** `36456b6`
 - **Saúde:** `pnpm check` passou (154 testes Vitest e build); `pnpm e2e` passou (8 testes Chromium); `pnpm audit` registrou zero vulnerabilidades.
-- **Próximo passo:** após autorização, ler o Bloco 4 em `docs/BLOCKS.md` e registrar o plano antes de implementar.
+- **Próximo passo:** continuar as telas e testes do Bloco 4 na branch atual.
 - **Ambiente local:** Docker Desktop 4.101.0 com Docker Engine 29.10.1. O PostgreSQL 17 aceita conexões independentes nos bancos de desenvolvimento e de teste.
 
 ### Em andamento (checkpoints da sessão atual)
@@ -28,6 +28,9 @@ Plano do Bloco 4
 5. Integrar retorno por data e configuração opcional do SIGE.
 6. Testar permissões, filtros, auditoria e o caso completo pelo navegador.
 7. Atualizar documentação, executar as verificações e concluir o bloco.
+
+Checkpoint da API
+- Contratos, políticas por recurso e endpoints de ocorrências e leitura mínima de alunos implementados. Os 21 testes de integração passaram com PostgreSQL local, cobrindo a matriz de papéis, idempotência concorrente, edição em 24 horas, estados, filtros, retornos, SIGE e auditoria. Busca por nome aguarda a decisão abaixo.
 
 Decisão pendente
 - O bloco especifica busca de nome em query string, e o AGENTS.md proíbe dados pessoais em URLs. Foi proposta busca POST com o nome no corpo, aguardando resposta. As demais entregas seguem em implementação.
