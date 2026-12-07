@@ -103,10 +103,10 @@ Detalhes e limites em `docs/BLUEPRINT.md` §9 e §14. O resumo que você **não 
 |---|---|
 | `pnpm install` | instala dependências |
 | `pnpm db:up` | sobe o PostgreSQL (Docker Compose) |
-| `pnpm db:migrate` | informa que ainda não há migrations; a primeira vem com o modelo de dados |
-| `pnpm db:seed:reference` | informa que ainda não há dados de referência; entrada reservada para o modelo de dados |
-| `pnpm db:seed` | recusa `production`; em `development`/`demo` informa que ainda não há dados fictícios definidos |
-| `pnpm db:reset` | apaga e recria somente `coordenafacil_dev` no serviço Docker local do projeto, em `development` |
+| `pnpm db:migrate` | aplica migrations Drizzle na conexão `DATABASE_URL` |
+| `pnpm db:seed:reference` | adiciona tipos de ocorrência e configurações iniciais ausentes, em qualquer ambiente |
+| `pnpm db:seed` | adiciona dados fictícios em `development`/`demo`; recusa `production` e preserva os registros existentes |
+| `pnpm db:reset` | recria `coordenafacil_dev` no Docker local, aplica migrations e dados de referência; exige `development` |
 | `pnpm admin:create` | entrada reservada; retorna erro até o módulo de usuários permitir criar a primeira conta de direção |
 | `pnpm dev` | sobe API e web em modo desenvolvimento |
 | `pnpm check` | formatação + lint + tipos + testes unitários e de integração + build |

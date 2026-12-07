@@ -69,6 +69,16 @@ describe.each(["public", "extensions"])(
         "users",
       ]);
     });
+    it("serializes migration runners on separate connections", async () => {
+      const other = postgres(fixtureUrl.toString(), { max: 1, onnotice: () => {} });
+      try {
+        await Promise.all([migrateDatabase(db), migrateDatabase(drizzle(other, { schema }))]);
+        const history = await client`SELECT id FROM drizzle.__drizzle_migrations`;
+        expect(history).toHaveLength(2);
+      } finally {
+        await other.end();
+      }
+    }, 30000);
     it("rejects invalid enrollment periods and two active enrollments", async () => {
       const sid = await student(),
         cid = await schoolClass();
