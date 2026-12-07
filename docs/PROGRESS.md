@@ -9,7 +9,7 @@
 ## 1. Estado atual (sobrescreva a cada sessão)
 
 - **Último bloco concluído:** 0 — Base do projeto
-- **Bloco atual:** 1 — Modelo de dados mínimo. Aguardando autorização para iniciar.
+- **Bloco atual:** 1 — Modelo de dados mínimo, em andamento na branch `block-01-data-model`.
 - **Última tag:** `block-00-done`
 - **Último commit de implementação:** `53042af`
 - **Saúde:** `pnpm check` passou (19 testes Vitest e build); `pnpm e2e` passou (1 teste Chromium); `pnpm audit` registrou zero vulnerabilidades.
@@ -20,7 +20,19 @@
 
 > Atualize em cada checkpoint. Se a cota acabar, a outra ferramenta continua daqui.
 
-Nenhum bloco em execução. O diário abaixo contém a verificação final do Bloco 0.
+Plano do Bloco 1
+1. Definir as dez tabelas em Drizzle e gerar a primeira migration.
+2. Adicionar as restrições, índices, auditoria imutável e endurecimento condicional do Supabase.
+3. Implementar migrations e seeds transacionais, repetíveis e com guarda de ambiente.
+4. Criar dados fictícios pt-BR, histórico de turma e os cinco casos da avaliação.
+5. Testar integridade, busca, RLS e comandos no PostgreSQL local.
+6. Validar `pnpm check`, auditar dependências, documentar e encerrar o bloco.
+
+Dependências previstas neste bloco
+- Drizzle ORM e drizzle-kit implementam o schema e migrations previstos no blueprint. SQL manual isolado foi descartado como representação principal.
+- postgres fornece o driver PostgreSQL usado pelo Drizzle. Alternativa considerada, node-postgres.
+- Faker pt-BR gera exclusivamente dados fictícios. Dados pessoais manuais foram descartados.
+- argon2 implementa hashes argon2id para as contas de demonstração previstas no blueprint. Hashes provisórios incompatíveis com o login foram descartados.
 
 ---
 
