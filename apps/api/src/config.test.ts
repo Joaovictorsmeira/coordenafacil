@@ -1,8 +1,19 @@
 import { spawnSync } from "node:child_process";
 import { describe, expect, it } from "vitest";
-import { readConfig } from "./config.ts";
+import { readConfig, readDatabaseUrl } from "./config.ts";
 
 describe("application environment", () => {
+  it("restricts integration tests to the local test database", () => {
+    expect(readDatabaseUrl({}, true)).toContain("/coordenafacil_test");
+    for (const value of [
+      "postgresql://example.invalid/coordenafacil_test",
+      "postgresql://localhost/coordenafacil_dev",
+      "postgresql://localhost/coordenafacil_test?host=example.invalid",
+      "https://localhost/coordenafacil_test",
+    ]) {
+      expect(() => readDatabaseUrl({ TEST_DATABASE_URL: value }, true)).toThrow();
+    }
+  });
   it("uses APP_ENV independently of NODE_ENV", () => {
     expect(
       readConfig({ APP_ENV: "demo", NODE_ENV: "production", STORAGE_DRIVER: "supabase" }).APP_ENV,

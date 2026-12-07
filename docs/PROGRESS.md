@@ -28,6 +28,11 @@ Plano do Bloco 1
 5. Testar integridade, busca, RLS e comandos no PostgreSQL local.
 6. Validar `pnpm check`, auditar dependências, documentar e encerrar o bloco.
 
+Checkpoint de implementação
+- Schema, migrations, busca, dados de referência e fictícios implementados. `pnpm check` passou com 40 testes. `db:reset` seguido de duas execuções de `db:seed` confirmou 6 usuários, 6 turmas, 120 alunos, 5 casos e 5 históricos encerrados.
+- Os testes de integração usam bancos descartáveis derivados do banco local de testes. Foram verificados os schemas de extensões `public` e `extensions`, RLS e revogação com papéis simulados em transação revertida.
+- Falta concluir a documentação, repetir a verificação após o ajuste de dependência e encerrar o bloco.
+
 Dependências previstas neste bloco
 - Drizzle ORM e drizzle-kit implementam o schema e migrations previstos no blueprint. SQL manual isolado foi descartado como representação principal.
 - postgres fornece o driver PostgreSQL usado pelo Drizzle. Alternativa considerada, node-postgres.
