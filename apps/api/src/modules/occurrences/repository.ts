@@ -2,7 +2,14 @@ import type { OccurrenceFilters } from "@coordenafacil/shared";
 import { and, asc, desc, eq, isNull, ne, type SQL, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import type { Database } from "../../db/connection.ts";
-import { enrollments, occurrences, schoolClasses, students, users } from "../../db/schema.ts";
+import {
+  enrollments,
+  occurrences,
+  occurrenceTypes,
+  schoolClasses,
+  students,
+  users,
+} from "../../db/schema.ts";
 export type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
 const author = alias(users, "author"),
   assignee = alias(users, "assignee");
@@ -25,7 +32,6 @@ const projection = {
   updatedAt: occurrences.updatedAt,
 };
 
-import { occurrenceTypes } from "../../db/schema.ts";
 export function summaryQuery(tx: Transaction) {
   return tx
     .select({ ...projection, typeName: occurrenceTypes.name })
@@ -69,5 +75,6 @@ export function returnsOrder(today: string) {
     ),
     asc(occurrences.followUpDueDate),
     desc(occurrences.occurredAt),
+    desc(occurrences.id),
   ];
 }

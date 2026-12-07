@@ -290,4 +290,22 @@ describe("occurrences API and integrity", () => {
     await service.configure(actor("direction"), false);
     expect((await service.options(actor("teacher"))).sigeEnabled).toBe(false);
   });
+  it("allows correcting historical records after student or type deactivation", async () => {
+    const item = await create();
+    await fixture.client`UPDATE students SET active=false WHERE id=${studentId}`;
+    await fixture.client`UPDATE occurrence_types SET active=false WHERE id=${typeId}`;
+    try {
+      const edited = await service.edit(actor("coordination"), item.id, {
+        ...content(),
+        description: "Correção fictícia do registro histórico.",
+      });
+      expect(edited?.description).toBe("Correção fictícia do registro histórico.");
+      await expect(service.create(actor("teacher"), content())).rejects.toMatchObject({
+        code: "INVALID_OCCURRENCE_REFERENCE",
+      });
+    } finally {
+      await fixture.client`UPDATE students SET active=true WHERE id=${studentId}`;
+      await fixture.client`UPDATE occurrence_types SET active=true WHERE id=${typeId}`;
+    }
+  });
 });

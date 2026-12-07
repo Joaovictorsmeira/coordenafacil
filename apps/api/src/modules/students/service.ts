@@ -2,6 +2,7 @@ import { and, desc, eq, isNull, sql } from "drizzle-orm";
 import { logAudit } from "../../audit/index.ts";
 import type { Database } from "../../db/connection.ts";
 import { enrollments, occurrences, schoolClasses, students } from "../../db/schema.ts";
+import { searchStudentRows } from "../../db/search-students.ts";
 import { assertRolePermission, type PolicyUser } from "../../policies/index.ts";
 
 export class StudentService {
@@ -40,6 +41,14 @@ export class StudentService {
         .limit(5);
       await logAudit(tx, { actor: actor.id, action: "student.view", entity: "student" });
       return { students: rows, classes, recentStudentIds: recent.map((row) => row.id) };
+    });
+  }
+  async search(actor: PolicyUser, query: string) {
+    assertRolePermission(actor, "student.list");
+    return this.db.transaction(async (tx) => {
+      const rows = await searchStudentRows(tx, query);
+      await logAudit(tx, { actor: actor.id, action: "student.view", entity: "student" });
+      return { students: rows };
     });
   }
 }

@@ -1,6 +1,6 @@
 # CoordenaFácil
 
-Sistema de apoio à coordenação escolar, com login pelo navegador, troca de senha, início por papel e API de acesso e gestão de usuários.
+Sistema de apoio à coordenação escolar, com registro de ocorrências em três passos e acompanhamento até a resolução, usando dados fictícios no desenvolvimento.
 
 ## Rodar no computador
 
@@ -72,3 +72,34 @@ Ao abrir, a aplicação consulta `/health` e o ambiente público, com tempo limi
 O manifesto e o service worker são gerados no build. O precache contém somente HTML, JavaScript, CSS, fonte e ícone. As rotas `/api` e `/health` usam a rede. O modo de registrar ocorrências offline entra no Bloco 9.
 
 Use [docs/ux-checklist.md](docs/ux-checklist.md) ao revisar uma tela. Os textos ficam em `apps/web/src/strings/pt-BR.ts`, os tokens em `apps/web/src/style.css` e os componentes reutilizáveis em `apps/web/src/components`.
+
+## Registrar e acompanhar ocorrências
+
+1. Entre como professor fictício e escolha **Registrar ocorrência**. Selecione turma e aluno, informe o tipo e um relato opcional, confira a revisão e salve. **Minhas ocorrências** reúne apenas os registros da própria conta. O autor pode corrigir nas primeiras 24 horas.
+2. Entre como coordenação ou direção, abra **Acompanhar ocorrências** e escolha um caso. **Vou cuidar deste caso** assume o acompanhamento e muda a situação para **Em acompanhamento**. Salve uma anotação e uma data de retorno, usando o calendário ou os atalhos.
+3. Abra **Meus retornos**. Casos vencidos e para hoje aparecem antes dos futuros e dos casos sem data. No detalhe, marque como resolvida. A coordenação e a direção também podem consultar o histórico do aluno, corrigir, reabrir e excluir logicamente um registro.
+
+A secretaria não tem acesso a ocorrências. Os filtros da lista combinam aluno, tipo, situação, período, autor e responsável. As datas de período e retorno seguem o fuso da escola, inicialmente America/Sao_Paulo. Cada página contém até 50 registros.
+
+A direção pode habilitar **Mostrar campo de lançamento no SIGE** no final da lista, após confirmar o uso com a escola. O padrão é desativado. A opção apenas registra quando a escola fez o lançamento no SIGE.
+
+| Método | Rota | Entrada / comportamento |
+|---|---|---|
+| GET | /api/students/lookup | Alunos ativos com id, nome e turma atual, turmas e até cinco alunos recentes da própria conta |
+| GET | /api/occurrences/options | Tipos ativos, fuso, opção SIGE e pessoas disponíveis nos filtros de gestão |
+| GET | /api/occurrences | studentId, typeId, status, from, to, authorId, assignedTo, mineReturns=true, page |
+| POST | /api/occurrences | studentId, typeId, occurredAt, description opcional, id e client_created_at opcionais, sigeRegisteredAt opcional |
+| GET | /api/occurrences/:id | Resumo, anotações e eventos de acompanhamento |
+| POST | /api/occurrences/:id/edit | studentId, typeId, occurredAt, description, sigeRegisteredAt opcional |
+| POST | /api/occurrences/:id/assign | followUpDueDate opcional, assume para a conta atual e inicia acompanhamento |
+| POST | /api/occurrences/:id/follow-up | followUpDueDate em AAAA-MM-DD ou null |
+| POST | /api/occurrences/:id/notes | text com até 3.000 caracteres |
+| POST | /api/occurrences/:id/status | status em open, in_progress ou resolved |
+| POST | /api/occurrences/:id/delete | Exclusão lógica, permitida para coordenação e direção |
+| POST | /api/occurrences/settings | sigeEnabled booleano, permitido somente para direção |
+
+Todas essas rotas exigem sessão. POST também exige CSRF. Datas de horário usam ISO 8601 em UTC. O servidor determina autoria, prazos e permissões pelo recurso carregado. A criação com o mesmo id e os mesmos dados devolve o registro existente. Reutilizar o id com dados diferentes ou outra conta retorna OCCURRENCE_ID_CONFLICT. A interface mantém o id UUIDv7 e o horário do envio em memória para tentar novamente após uma falha de conexão.
+
+As mudanças e seus eventos de auditoria compartilham a mesma transação. Listas auditam cada ocorrência devolvida, e detalhes auditam a leitura. A auditoria guarda ação, conta, horário e identificador. Os cinco cenários do seed correspondem ao roteiro de [avaliação](docs/AVALIACAO.md).
+
+A integração da busca por nome está pendente da decisão registrada em [PROGRESS](docs/PROGRESS.md), devido ao conflito entre a rota GET planejada e a regra de manter dados pessoais fora de URLs. A seleção por turma e os alunos recentes estão disponíveis.

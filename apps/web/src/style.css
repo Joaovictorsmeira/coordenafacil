@@ -31,7 +31,8 @@ body {
 }
 button,
 input,
-textarea {
+textarea,
+select {
   font: inherit;
 }
 button,
@@ -50,10 +51,30 @@ button {
 button:disabled {
   cursor: default;
 }
+select {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 3rem;
+  color: var(--text);
+  background: white;
+  border: 0.08rem solid #799284;
+  border-radius: 0.4rem;
+  padding: 0.6rem;
+}
+summary {
+  cursor: pointer;
+  min-height: 3rem;
+  padding-block: 0.6rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
-textarea:focus-visible {
+textarea:focus-visible,
+select:focus-visible,
+summary:focus-visible {
   outline: 0.18rem solid var(--focus);
   outline-offset: 0.2rem;
 }
@@ -149,6 +170,7 @@ h1:focus {
 }
 p {
   margin-block: 0 1rem;
+  overflow-wrap: anywhere;
 }
 .intro {
   color: var(--muted);
@@ -268,9 +290,6 @@ form > .button {
   margin-block: 0 1.3rem;
   overflow-wrap: anywhere;
 }
-.alert p:last-child {
-  margin-bottom: 0;
-}
 .alert.error {
   border-color: #bc7274;
   color: #79191d;
@@ -374,6 +393,7 @@ dialog::backdrop {
 .choices {
   border: 0;
   padding: 0;
+  min-width: 0;
 }
 .stepper {
   display: flex;
@@ -451,4 +471,163 @@ dialog::backdrop {
   *::after {
     scroll-behavior: auto;
   }
+}
+
+.task-page {
+  max-width: 46rem;
+  margin-inline: auto;
+}
+.task-card,
+.filter-panel {
+  background: white;
+  border: 0.08rem solid var(--line);
+  border-radius: var(--radius);
+  padding: clamp(1rem, 4vw, 1.7rem);
+  margin-block: 1.5rem;
+  min-width: 0;
+}
+.task-card .choices {
+  margin-bottom: 1.7rem;
+}
+.choices legend {
+  font-weight: 600;
+  margin-bottom: 0.75rem;
+}
+.choices .button {
+  text-align: left;
+  flex-grow: 1;
+}
+.button[aria-pressed="true"] {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 0.15rem #fff;
+}
+.selected-student {
+  padding: 1rem;
+  background: #ecf3ee;
+  border-left: 0.25rem solid var(--primary);
+  overflow-wrap: anywhere;
+}
+.field input {
+  max-width: 100%;
+  min-width: 0;
+}
+.time-choice {
+  margin-block: 1rem;
+}
+.time-choice h2 {
+  font-size: 1rem;
+}
+.time-choice .field {
+  margin-top: 1rem;
+}
+.sige-fields {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+.summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.2rem;
+}
+.summary dt {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.summary dd {
+  margin: 0 0 1.2rem;
+  overflow-wrap: anywhere;
+  font-weight: 500;
+}
+.summary dd:last-child {
+  margin-bottom: 0;
+}
+.prose {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.page-actions {
+  margin-block: 1.3rem;
+}
+.status-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.3rem;
+}
+details[open] > summary {
+  margin-bottom: 1rem;
+}
+.filter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 0 1rem;
+}
+.occurrence-list {
+  list-style: none;
+  padding: 0;
+  margin: 1.5rem 0;
+  display: grid;
+  gap: 1rem;
+}
+.occurrence-card {
+  padding: 1.4rem;
+  background: white;
+  border: 0.08rem solid var(--line);
+  border-radius: var(--radius);
+  overflow-wrap: anywhere;
+}
+.occurrence-card h2 {
+  margin-top: 0.8rem;
+}
+.occurrence-card p {
+  margin-bottom: 0.6rem;
+}
+.occurrence-card .text-link {
+  display: flex;
+  width: fit-content;
+  margin-top: 0.6rem;
+}
+.badge {
+  display: inline-block;
+  background: #ecf3ee;
+  padding: 0.25rem 0.6rem;
+  border-radius: 0.25rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.due-label {
+  color: #7a3500;
+  font-weight: 600;
+}
+.pagination {
+  align-items: center;
+  justify-content: space-between;
+}
+.return-field {
+  margin-block: 1.3rem;
+}
+.timeline {
+  list-style: none;
+  padding-left: 1rem;
+  border-left: 0.12rem solid var(--line);
+  margin-block: 1.5rem;
+}
+.timeline li {
+  padding: 0 0 1.5rem 0.5rem;
+  overflow-wrap: anywhere;
+}
+.timeline h3 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+.timeline li:last-child {
+  padding-bottom: 0;
+}
+
+.alert p:last-child {
+  margin-bottom: 0;
 }

@@ -100,15 +100,29 @@ export class OccurrenceService {
     assertPermission(actor, action, row, this.now());
     return row;
   }
-  private async validateContent(tx: Transaction, input: EditOccurrence) {
+  private async validateContent(
+    tx: Transaction,
+    input: EditOccurrence,
+    previous?: { studentId: string; typeId: string },
+  ) {
     const [student] = await tx
       .select({ id: students.id })
       .from(students)
-      .where(and(eq(students.id, input.studentId), eq(students.active, true)));
+      .where(
+        and(
+          eq(students.id, input.studentId),
+          input.studentId === previous?.studentId ? undefined : eq(students.active, true),
+        ),
+      );
     const [type] = await tx
       .select({ id: occurrenceTypes.id })
       .from(occurrenceTypes)
-      .where(and(eq(occurrenceTypes.id, input.typeId), eq(occurrenceTypes.active, true)));
+      .where(
+        and(
+          eq(occurrenceTypes.id, input.typeId),
+          input.typeId === previous?.typeId ? undefined : eq(occurrenceTypes.active, true),
+        ),
+      );
     if (!student || !type) throw new ApiError(400, "INVALID_OCCURRENCE_REFERENCE");
     const school = await schoolOptions(tx);
     if (input.sigeRegisteredAt && !school.sigeEnabled) throw new ApiError(400, "SIGE_DISABLED");
@@ -235,8 +249,8 @@ export class OccurrenceService {
   }
   async edit(actor: PolicyUser, id: string, input: EditOccurrence) {
     return this.db.transaction(async (tx) => {
-      await this.row(tx, id, actor, "occurrence.edit");
-      await this.validateContent(tx, input);
+      const previous = await this.row(tx, id, actor, "occurrence.edit");
+      await this.validateContent(tx, input, previous);
       const changes = {
         studentId: input.studentId,
         typeId: input.typeId,

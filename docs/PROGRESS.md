@@ -12,7 +12,7 @@
 - **Bloco atual:** 4 — Ocorrências com acompanhamento, em andamento na branch `block-04-occurrences`.
 - **Última tag:** `block-03-done`
 - **Último commit principal de implementação:** `36456b6`
-- **Saúde:** `pnpm check` passou (154 testes Vitest e build); `pnpm e2e` passou (8 testes Chromium); `pnpm audit` registrou zero vulnerabilidades.
+- **Saúde:** Bloco 4 passou em 12 testes Chromium e auditoria sem vulnerabilidades. Verificação geral em andamento; último bloco completo passou em 154 testes Vitest.
 - **Próximo passo:** continuar as telas e testes do Bloco 4 na branch atual.
 - **Ambiente local:** Docker Desktop 4.101.0 com Docker Engine 29.10.1. O PostgreSQL 17 aceita conexões independentes nos bancos de desenvolvimento e de teste.
 
@@ -32,8 +32,20 @@ Plano do Bloco 4
 Checkpoint da API
 - Contratos, políticas por recurso e endpoints de ocorrências e leitura mínima de alunos implementados. Os 21 testes de integração passaram com PostgreSQL local, cobrindo a matriz de papéis, idempotência concorrente, edição em 24 horas, estados, filtros, retornos, SIGE e auditoria. Busca por nome aguarda a decisão abaixo.
 
+Checkpoint da interface
+- Assistente de três telas, listas e filtros, detalhe, correção, anotações, responsável, retorno, histórico e configuração SIGE implementados. Nove testes da web passaram, incluindo conversão de fuso e UUIDv7. A API passou em 22 testes após incluir a correção de registros com aluno/tipo desativado.
+- Os 12 e2e passaram, medindo três telas e oito interações do professor, com axe nas telas novas, exclusão confirmada, reabertura, retorno, SIGE e reenvio após resposta incerta. A primeira rodada revelou estouro de linha no texto do fuso a 200%, espera prematura da linha do tempo e corrida de navegação durante o logout nos testes novos. Correções aplicadas. O teste inicial de login atingiu o limite total de 30 segundos com navegador frio e passou na repetição sem alterar suas asserções ou prazo.
+- A busca no banco foi preparada independentemente do transporte HTTP. Usa word_similarity com limiar 0,3 para encontrar um primeiro nome dentro do nome completo, com ordenação estável e até 20 resultados mínimos. Os 24 testes de modelo passaram, com extensões em public e extensions. Serviço transacional e contratos prontos, endpoint e campo de busca aguardam a decisão de privacidade. Nenhuma dependência adicionada.
+- A suíte completa encontrou timeout de cinco segundos em dois testes de autenticação enquanto vários arquivos geravam e verificavam hashes Argon2 reais ao mesmo tempo. A execução dos arquivos da API foi serializada para evitar concorrência de CPU/memória no computador de quatro núcleos. Asserções, algoritmos, parâmetros e prazos dos testes foram preservados. Nova execução de pnpm check em andamento.
+
 Decisão pendente
 - O bloco especifica busca de nome em query string, e o AGENTS.md proíbe dados pessoais em URLs. Foi proposta busca POST com o nome no corpo, aguardando resposta. As demais entregas seguem em implementação.
+
+Conferência de aceite do Bloco 4
+- Prontos e exercitados no navegador: registro em três telas, listas por papel, filtros, detalhe, correção, histórico, assumir, anotar, definir retorno, resolver, reabrir, excluir logicamente e controlar o campo SIGE pela direção.
+- Prontos e testados na API: matriz completa das rotas, isolamento entre professores, prazo de edição, estados, idempotência concorrente, ordenação de retornos, filtros por fuso e auditoria por ação.
+- Seed conferido com AVALIACAO: terceiro atraso, conflito, mal-estar, registro positivo e caso grave com anotação e retorno. Os exemplos existentes já correspondem ao roteiro.
+- Pendente: autorização para ajustar o transporte da busca, endpoint e integração do campo no primeiro passo, testes de autorização da nova rota e busca pelo navegador. Não fazer merge nem criar block-04-done antes disso.
 
 ---
 
@@ -45,7 +57,7 @@ Decisão pendente
 | 1 | Modelo de dados mínimo | ✅ concluído | Codex / GPT-6.1-sol | 2026-12-07 | `block-01-done` |
 | 2 | Login, permissões e auditoria | ✅ concluído | Codex / GPT-6.1-sol | 2026-12-07 | `block-02-done` |
 | 3 | Fundação da interface | ✅ concluído | Codex / GPT-6.1-sol | 2026-12-07 | `block-03-done` |
-| 4 | Ocorrências com acompanhamento (caso fictício completo) | ⬜ | | | |
+| 4 | Ocorrências com acompanhamento (caso fictício completo) | 🟡 em andamento | Codex / GPT-6.1-sol | 2026-12-07 | |
 | 5 | Publicação de demonstração (Supabase + Render) | ⬜ | | | |
 | 6 | Alunos, turmas, transferência e importação CSV | ⬜ | | | |
 | 7 | Documentos em PDF com verificação (inclui Relatório/Ata) | ⬜ | | | |
@@ -74,7 +86,7 @@ Node.js 26, pnpm 10.34.9 e Docker Compose v2. Copie `.env.example` para `.env`. 
 ### Banco de dados
 O Compose define PostgreSQL 17 com volume persistente e porta 5432 em `127.0.0.1`. Os bancos locais são `coordenafacil_dev` e `coordenafacil_test`. O schema Drizzle fica em `apps/api/src/db/schema.ts` e as migrations em `apps/api/src/db/migrations`. As tabelas da fatia vertical são users, sessions, students, school_classes, enrollments, occurrence_types, occurrences, occurrence_notes, audit_log e settings. O Bloco 2 acrescentou login_throttles.
 
-As migrations criam as extensões pg_trgm e unaccent, resolvem o schema real de cada extensão e criam o índice GIN sobre `normalize_name(full_name)`. A função normaliza acentos e caixa para a busca com limiar 0,3. Mudanças futuras no dicionário unaccent exigem revisar o índice. Matrículas validam o período e permitem apenas uma linha ativa por aluno. A matrícula administrativa do aluno é única quando preenchida.
+As migrations criam as extensões pg_trgm e unaccent, resolvem o schema real de cada extensão e criam o índice GIN sobre `normalize_name(full_name)`. A função normaliza acentos e caixa. A busca usa word_similarity com limiar 0,3, comparando o termo com trechos do nome completo, limitada a 20 e ordenada por relevância, nome e id. Mudanças futuras no dicionário unaccent exigem revisar o índice. Matrículas validam o período e permitem apenas uma linha ativa por aluno. A matrícula administrativa do aluno é única quando preenchida.
 
 RLS está habilitado nas onze tabelas, sem políticas. As migrations revogam privilégios dos papéis anon/authenticated quando existem. O registro de auditoria bloqueia UPDATE, DELETE e TRUNCATE por trigger. O executor serializa migrations com advisory lock na conexão única do pool e usa transações do Drizzle.
 
@@ -87,17 +99,21 @@ O token CSRF é derivado do token de sessão e retornado no login e em auth/me. 
 
 As senhas usam argon2id, mínimo de 10 caracteres úteis e uma lista embutida de senhas comuns em auth/password.ts. Login inválido e conta desativada retornam o mesmo código INVALID_CREDENTIALS. Cinco falhas por conta/IP geram espera inicial de 15 minutos, crescente até 24 horas. A migration 0002 cria login_throttles com RLS e revogação condicional, persistindo somente HMAC do par conta/IP, contagem e prazo de bloqueio. Um login bem-sucedido limpa o bloqueio desse par. O limite adicional por IP é de 20 tentativas por minuto.
 
-A matriz de permissões, os contratos públicos e as ações oficiais de auditoria estão em packages/shared/src/auth.ts. O servidor usa policies/can, requireAuth e requirePermission. As rotas de gestão em modules/users permitem listar, criar, desativar e redefinir senha somente pela direção. A senha provisória aparece na resposta de criação ou redefinição. Desativação e redefinição invalidam as sessões existentes.
+A matriz de permissões, os contratos públicos e as ações oficiais de auditoria estão em packages/shared/src/auth.ts. O servidor usa policies/can, requireAuth e requirePermission. O preHandler confere o papel e os serviços de ocorrências conferem autoria e prazo no recurso carregado, sob lock e dentro da transação. As rotas de gestão em modules/users permitem listar, criar, desativar e redefinir senha somente pela direção. A senha provisória aparece na resposta de criação ou redefinição. Desativação e redefinição invalidam as sessões existentes.
 
 `pnpm admin:create` lê ADMIN_NAME e ADMIN_EMAIL do ambiente, cria a primeira direção e exibe a senha provisória uma vez. Uma transação com advisory lock impede duas criações iniciais concorrentes. As contas fictícias de demonstração já têm uma direção.
 
 O serviço audit/logAudit valida a estrutura e os metadados com Zod. Login, logout, falhas de login, troca de senha, criação, listagem, desativação e redefinição são auditados. As mudanças de banco e seus eventos compartilham transações. Falhas de login são confirmadas na transação antes do retorno 401. A API retorna erros estáveis e genéricos. Pino usa redação de segredos e dados pessoais, serializers mínimos e logging automático de requisições desativado. Helmet está habilitado.
 
 ### API
+
+O Bloco 4 registra os módulos occurrences e students. GET /api/students/lookup expõe somente id, nome e turma atual, com turmas e recentes. Ocorrências têm opções, criação idempotente, lista paginada de 50 itens, detalhe, correção, assumir para a conta atual, data de retorno, anotação, estados e exclusão lógica. SIGE começa desligado e somente a direção muda a configuração. O README descreve as rotas e entradas. Listas auditam cada ocorrência devolvida; leituras e alterações compartilham a transação com a auditoria. A repetição concorrente de criação serializa pelo id; alterações e checagens por recurso usam FOR UPDATE.
 `GET /health` é público. GET /api/public/config é público e informa somente o ambiente. O login POST /api/auth/login é público com cabeçalho CSRF. GET /api/auth/me, POST /api/auth/logout e POST /api/auth/password exigem sessão. GET e POST /api/users, POST /api/users/:id/deactivate e POST /api/users/:id/password-reset exigem direção. Todos os POSTs exigem CSRF. Rota API desconhecida exige sessão e então devolve NOT_FOUND. O README contém os corpos de entrada e um exemplo completo em PowerShell.
 
 ### Interface
-React Router controla /entrar, /trocar-senha, /, /sem-permissao e a página não encontrada. O início tem de dois a cinco cartões por papel, desabilitados para funções dos próximos blocos. A rota /usuarios verifica a permissão e mostra a página de acesso negado para os demais papéis. A gestão visual de usuários será construída na etapa correspondente.
+
+O Bloco 4 acrescenta /ocorrencias/nova, /ocorrencias, /ocorrencias/:id, /ocorrencias/:id/corrigir, /meus-retornos e /alunos/:id/historico. O assistente mantém o id UUIDv7 e os dados do envio em memória para repetir a criação com segurança após resposta incerta. Horários e atalhos de retorno usam o fuso informado pelo servidor, com validação de datas locais inexistentes. A leitura sensível fica no estado da página montada, sem persistência ou cache compartilhado entre contas. O início habilita registrar e consultar para professores e adiciona registro, acompanhamento e retornos para gestores, mantendo o limite de cinco cartões.
+React Router também controla /entrar, /trocar-senha, /, /sem-permissao e a página não encontrada. Os cartões futuros permanecem desabilitados e identificados. A rota /usuarios verifica a permissão e mostra a página de acesso negado para os demais papéis. A gestão visual de usuários será construída na etapa correspondente.
 
 O cliente lib/http.ts usa fetch na mesma origem, valida respostas com Zod, envia CSRF em POSTs e notifica expiração. lib/session.tsx mantém sessão e formulários somente em memória, mostra aviso um minuto antes do prazo e abre nova entrada em diálogo ao expirar. O formulário permanece montado para a mesma conta. Outra conta remonta a página. Sair e recarregar descartam os campos.
 

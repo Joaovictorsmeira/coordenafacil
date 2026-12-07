@@ -13,6 +13,10 @@ export const studentLookupSchema = z.strictObject({
   classes: z.array(z.strictObject({ id: z.uuid(), name: z.string() })),
   recentStudentIds: z.array(z.uuid()),
 });
+export const studentSearchSchema = z.strictObject({ q: z.string().trim().min(2).max(200) });
+export const studentSearchResultsSchema = z.strictObject({
+  students: z.array(studentSummarySchema).max(20),
+});
 export const occurrenceOptionsSchema = z.strictObject({
   types: z.array(z.strictObject({ id: z.uuid(), name: z.string() })),
   actors: z.array(z.strictObject({ id: z.uuid(), name: z.string(), role: roleSchema })),

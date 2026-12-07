@@ -13,3 +13,4 @@ export function connectDatabase(input: NodeJS.ProcessEnv, test = false) {
 }
 
 export type Database = ReturnType<typeof connectDatabase>["db"];
+export type DatabaseTransaction = Parameters<Parameters<Database["transaction"]>[0]>[0];

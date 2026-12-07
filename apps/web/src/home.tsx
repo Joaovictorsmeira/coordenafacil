@@ -7,8 +7,14 @@ import { ptBR } from "./strings/pt-BR.ts";
 const tiles: Record<Role, readonly (keyof typeof ptBR.tiles)[]> = {
   teacher: ["register", "mine"],
   secretary: ["students", "certificates", "documents"],
-  coordination: ["followUp", "students", "certificates", "documents"],
-  direction: ["followUp", "students", "certificates", "documents", "users"],
+  coordination: ["register", "followUp", "returns", "students", "documents"],
+  direction: ["register", "followUp", "returns", "students", "users"],
+};
+const destinations: Partial<Record<keyof typeof ptBR.tiles, string>> = {
+  register: "/ocorrencias/nova",
+  mine: "/ocorrencias",
+  followUp: "/ocorrencias",
+  returns: "/meus-retornos",
 };
 export function Home() {
   const { session } = useSession(),
@@ -23,7 +29,10 @@ export function Home() {
       <p className="future-notice">{ptBR.futureNotice}</p>
       <div className="tiles">
         {tiles[session.user.role].map((key) => (
-          <BigTile key={key} disabled>
+          <BigTile
+            key={key}
+            {...(destinations[key] ? { to: destinations[key] } : { disabled: true })}
+          >
             {ptBR.tiles[key]}
           </BigTile>
         ))}
