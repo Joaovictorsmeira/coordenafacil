@@ -223,6 +223,8 @@ Convenções: `id uuid` PK; `created_at`/`updated_at timestamptz`; remoção ló
 
 **Busca de alunos pelo professor (decisão):** o professor busca **qualquer aluno da escola**, vendo só **nome e turma** (substituições são comuns e não há ainda vínculo professor↔turma). Se a escola preferir restringir às turmas do professor, vira uma melhoria futura com tabela de atribuição. Registre qualquer mudança aqui no PROGRESS.
 
+A busca usa `POST /api/students/search` com o nome no corpo, sessão e cabeçalho CSRF. Nomes ficam fora de URLs e a resposta contém no máximo 20 alunos. Decisão D-005 aprovada durante o Bloco 4.
+
 Toda tela e rota precisa de teste que cubra esta matriz.
 
 ## 9. LGPD e segurança por desenho

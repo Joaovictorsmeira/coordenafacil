@@ -159,6 +159,22 @@ describe.each(["public", "extensions"])(
         expect(results.some((s) => s.id === id)).toBe(true);
       }
     });
+    it("finds a misspelled first name inside a full fictitious name and caps results", async () => {
+      const ids: string[] = Array.from({ length: 24 }, () => randomUUID());
+      for (const [i, id] of ids.entries()) {
+        await client`INSERT INTO students(id,full_name) VALUES(${id},${`João Gabriel Exemplo Fictício ${i}`})`;
+      }
+      for (const term of ["JOAO", "Joaum"]) {
+        const results = await searchStudents(db, term);
+        expect(results).toHaveLength(20);
+        expect(results.some((student) => ids.includes(student.id))).toBe(true);
+        expect(
+          results.every(
+            (student) => Object.keys(student).sort().join() === "classId,className,fullName,id",
+          ),
+        ).toBe(true);
+      }
+    });
     it("seeds reference settings without replacing school configuration", async () => {
       await seedReference(db);
       await client`UPDATE settings SET value='true'::jsonb WHERE key='sige_enabled'`;

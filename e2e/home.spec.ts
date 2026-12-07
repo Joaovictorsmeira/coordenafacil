@@ -31,7 +31,10 @@ test("real login, keyboard navigation and logout", async ({ page, request }) => 
   await expect(page.getByRole("button", { name: ptBR.enter, exact: true })).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page.getByText(ptBR.roleNames.teacher, { exact: true })).toBeVisible();
-  await expect(page.getByRole("button", { name: new RegExp(ptBR.tiles.register) })).toBeDisabled();
+  await expect(page.getByRole("link", { name: new RegExp(ptBR.tiles.register) })).toHaveAttribute(
+    "href",
+    "/ocorrencias/nova",
+  );
   await audit(page);
   await page.getByRole("link", { name: ptBR.changePassword, exact: true }).focus();
   await page.keyboard.press("Enter");

@@ -8,6 +8,8 @@ import { createTestDatabase } from "../../test/database.ts";
 import { buildApp } from "../app.ts";
 import { logAudit } from "../audit/index.ts";
 import { users } from "../db/schema.ts";
+import { occurrenceRoutes } from "../modules/occurrences/routes.ts";
+import { studentRoutes } from "../modules/students/routes.ts";
 import { userRoutes } from "../modules/users/routes.ts";
 import { hashPassword, validatePassword } from "./password.ts";
 import { authRoutes } from "./routes.ts";
@@ -74,7 +76,9 @@ describe("authentication and route authorization", () => {
     { method: "GET", url: "/api/public/config", public: true } as const,
   ];
   it("includes every registered API route in the authorization matrix", () => {
-    expect([...discovered].sort()).toEqual(catalog.map((r) => `${r.method} ${r.url}`).sort());
+    expect([...discovered].sort()).toEqual(
+      [...catalog, ...occurrenceRoutes, ...studentRoutes].map((r) => `${r.method} ${r.url}`).sort(),
+    );
   });
   it("protects unknown API paths and keeps CORS closed", async () => {
     expect((await app.inject("/api/not-a-route")).statusCode).toBe(401);

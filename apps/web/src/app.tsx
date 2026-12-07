@@ -8,7 +8,11 @@ import { Home } from "./home.tsx";
 import { environmentSchema, http } from "./lib/http.ts";
 import { SessionProvider, useSession } from "./lib/session.tsx";
 import { ChangePasswordPage } from "./pages/change-password.tsx";
+import { EditOccurrencePage } from "./pages/edit-occurrence.tsx";
 import { LoginForm, LoginPage } from "./pages/login.tsx";
+import { OccurrenceDetailPage } from "./pages/occurrence-detail.tsx";
+import { OccurrenceListPage } from "./pages/occurrence-list.tsx";
+import { RegisterOccurrencePage } from "./pages/register-occurrence.tsx";
 import { StatusPage } from "./pages/status.tsx";
 import { ptBR } from "./strings/pt-BR.ts";
 
@@ -71,6 +75,54 @@ function ReadyApp() {
               <Route path="/" element={<Home />} />
               <Route path="/trocar-senha" element={<ChangePasswordPage />} />
               <Route path="/sem-permissao" element={<StatusPage denied />} />
+              <Route
+                path="/ocorrencias/nova"
+                element={
+                  <Protected action="occurrence.create">
+                    <RegisterOccurrencePage />
+                  </Protected>
+                }
+              />
+              <Route
+                path="/ocorrencias"
+                element={
+                  <Protected action="occurrence.view">
+                    <OccurrenceListPage key="list" />
+                  </Protected>
+                }
+              />
+              <Route
+                path="/meus-retornos"
+                element={
+                  <Protected action="occurrence.manage">
+                    <OccurrenceListPage key="returns" returns />
+                  </Protected>
+                }
+              />
+              <Route
+                path="/ocorrencias/:id"
+                element={
+                  <Protected action="occurrence.view">
+                    <OccurrenceDetailPage />
+                  </Protected>
+                }
+              />
+              <Route
+                path="/ocorrencias/:id/corrigir"
+                element={
+                  <Protected action="occurrence.edit">
+                    <EditOccurrencePage />
+                  </Protected>
+                }
+              />
+              <Route
+                path="/alunos/:id/historico"
+                element={
+                  <Protected action="occurrence.manage">
+                    <OccurrenceListPage key="history" history />
+                  </Protected>
+                }
+              />
               <Route
                 path="/usuarios"
                 element={

@@ -1,0 +1,334 @@
+import {
+  createOccurrenceSchema,
+  occurrenceOptionsSchema,
+  occurrenceSummarySchema,
+  type StudentSummary,
+  studentLookupSchema,
+} from "@coordenafacil/shared";
+import { useLayoutEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { LoadState, SelectField } from "../components/occurrence-fields.tsx";
+import { StudentSearch } from "../components/student-search.tsx";
+import { Alert, Button, ChoiceButtons, Stepper, TextArea, TextField } from "../components/ui.tsx";
+import { codeOf, http } from "../lib/http.ts";
+import { occurrenceId } from "../lib/occurrence-id.ts";
+import { useRemote } from "../lib/remote.ts";
+import { dateInput, formatMoment, inputToIso } from "../lib/school-time.ts";
+import { errorMessage, ptBR } from "../strings/pt-BR.ts";
+
+const t = ptBR.occurrences;
+export function RegisterOccurrencePage() {
+  const lookup = useRemote("/api/students/lookup", studentLookupSchema);
+  const options = useRemote("/api/occurrences/options", occurrenceOptionsSchema);
+  const [step, setStep] = useState(1),
+    [student, setStudent] = useState<StudentSummary>(),
+    [classId, setClassId] = useState(""),
+    [typeId, setTypeId] = useState(""),
+    [description, setDescription] = useState(""),
+    [when, setWhen] = useState(""),
+    [changeTime, setChangeTime] = useState(false),
+    [sigeDone, setSigeDone] = useState(false),
+    [sigeAt, setSigeAt] = useState(""),
+    [error, setError] = useState(""),
+    [pending, setPending] = useState(false),
+    [savedId, setSavedId] = useState("");
+  const heading = useRef<HTMLHeadingElement>(null);
+  const attempt = useRef<{ id: string; client_created_at: string; occurredAt: string } | null>(
+    null,
+  );
+  const focusKey = savedId || String(step);
+  useLayoutEffect(() => {
+    if (focusKey) heading.current?.focus();
+  }, [focusKey]);
+  const zone = options.data?.timezone ?? "America/Sao_Paulo";
+  const selectedType = options.data?.types.find((item) => item.id === typeId);
+  function forward() {
+    if (step === 1 && !student) {
+      setError(t.missingStudent);
+      return;
+    }
+    if (step === 2 && !typeId) {
+      setError(t.missingType);
+      return;
+    }
+    if (step === 2 && changeTime && !inputToIso(when, zone)) {
+      setError(t.invalidDate);
+      return;
+    }
+    if (step === 2 && sigeDone && !inputToIso(sigeAt, zone)) {
+      setError(t.invalidDate);
+      return;
+    }
+    if (step === 2)
+      attempt.current = {
+        id: occurrenceId(),
+        client_created_at: new Date().toISOString(),
+        occurredAt: changeTime ? (inputToIso(when, zone) ?? "") : new Date().toISOString(),
+      };
+    setError("");
+    setStep(step + 1);
+  }
+  async function save() {
+    if (!attempt.current || !student || !options.data) return;
+    const input = createOccurrenceSchema.safeParse({
+      ...attempt.current,
+      studentId: student.id,
+      typeId,
+      description,
+      ...(options.data.sigeEnabled
+        ? { sigeRegisteredAt: sigeDone ? inputToIso(sigeAt, zone) : null }
+        : {}),
+    });
+    if (!input.success) {
+      setError(ptBR.errors.INVALID_INPUT);
+      return;
+    }
+    setPending(true);
+    setError("");
+    try {
+      const item = await http("/api/occurrences", occurrenceSummarySchema, input.data);
+      setSavedId(item.id);
+    } catch (reason) {
+      setError(errorMessage(codeOf(reason)));
+    } finally {
+      setPending(false);
+    }
+  }
+  function restart() {
+    setStudent(undefined);
+    setClassId("");
+    setTypeId("");
+    setDescription("");
+    setWhen("");
+    setChangeTime(false);
+    setSigeDone(false);
+    setSigeAt("");
+    setSavedId("");
+    setStep(1);
+    attempt.current = null;
+    lookup.refresh();
+  }
+  if (savedId)
+    return (
+      <section className="task-page">
+        <h1 ref={heading} tabIndex={-1}>
+          {t.saved}
+        </h1>
+        <Alert tone="success">{t.savedHelp}</Alert>
+        <div className="actions">
+          <Button onClick={restart}>{t.another}</Button>
+          <Link className="button secondary" to="/">
+            {ptBR.returnHome}
+          </Link>
+          <Link className="text-link" to={`/ocorrencias/${savedId}`}>
+            {t.view}
+          </Link>
+        </div>
+      </section>
+    );
+  return (
+    <section className="task-page" aria-busy={pending}>
+      <p className="eyebrow">{ptBR.tiles.register}</p>
+      <Stepper current={step} total={3} />
+      <h1 ref={heading} tabIndex={-1}>
+        {step === 1 ? t.who : step === 2 ? t.what : t.review}
+      </h1>
+      {error && <Alert tone="error">{error}</Alert>}
+      {!lookup.data || !options.data ? (
+        <LoadState
+          error={lookup.error ?? options.error}
+          retry={() => {
+            lookup.refresh();
+            options.refresh();
+          }}
+        />
+      ) : (
+        <div className="task-card">
+          {step === 1 && (
+            <>
+              <p>{t.whoHelp}</p>
+              <StudentSearch
+                selectedId={student?.id}
+                onSelect={(item) => {
+                  setStudent(item);
+                  setClassId(item.classId ?? "none");
+                }}
+              />
+              {!!lookup.data.recentStudentIds.length && (
+                <fieldset className="choices">
+                  <legend>{t.recent}</legend>
+                  {lookup.data.recentStudentIds.map((id) => {
+                    const item = lookup.data?.students.find((s) => s.id === id);
+                    return (
+                      item && (
+                        <Button
+                          key={id}
+                          variant="secondary"
+                          aria-pressed={student?.id === id}
+                          onClick={() => {
+                            setStudent(item);
+                            setClassId(item.classId ?? "");
+                          }}
+                        >
+                          {item.fullName}
+                          {" · "}
+                          {item.className ?? t.noClass}
+                        </Button>
+                      )
+                    );
+                  })}
+                </fieldset>
+              )}
+              <SelectField
+                label={t.class}
+                value={classId}
+                onChange={(value) => {
+                  setClassId(value);
+                  setStudent(undefined);
+                }}
+              >
+                <option value="">{t.chooseClass}</option>
+                {lookup.data.classes.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.name}
+                  </option>
+                ))}
+                <option value="none">{t.noClass}</option>
+              </SelectField>
+              {classId && (
+                <ChoiceButtons
+                  legend={t.student}
+                  value={student?.id ?? ""}
+                  options={lookup.data.students
+                    .filter((item) =>
+                      classId === "none" ? !item.classId : item.classId === classId,
+                    )
+                    .map((item) => ({ value: item.id, label: item.fullName }))}
+                  onChange={(id) =>
+                    setStudent(lookup.data?.students.find((item) => item.id === id))
+                  }
+                />
+              )}
+              {student && (
+                <p className="selected-student">
+                  <strong>{t.selected}</strong>
+                  {" · "}
+                  {student.fullName}
+                  {" · "}
+                  {student.className ?? t.noClass}
+                </p>
+              )}
+            </>
+          )}
+          {step === 2 && (
+            <>
+              <p className="selected-student">
+                {student?.fullName}
+                {" · "}
+                {student?.className ?? t.noClass}
+              </p>
+              <ChoiceButtons
+                legend={t.type}
+                value={typeId}
+                options={options.data.types.map((item) => ({ value: item.id, label: item.name }))}
+                onChange={setTypeId}
+              />
+              <TextArea
+                label={t.description}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                maxLength={5000}
+              />
+              <p className="field-hint">{t.descriptionHelp}</p>
+              <div className="time-choice">
+                <h2>{t.when}</h2>
+                <p>{changeTime ? "" : t.now}</p>
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    if (!when) setWhen(dateInput(new Date(), zone));
+                    setChangeTime(!changeTime);
+                  }}
+                >
+                  {changeTime ? t.now : t.changeTime}
+                </Button>
+                {changeTime && (
+                  <TextField
+                    type="datetime-local"
+                    label={t.when}
+                    value={when}
+                    onChange={(e) => setWhen(e.target.value)}
+                  />
+                )}
+              </div>
+              <p className="field-hint">{t.schoolZone(zone)}</p>
+              {options.data.sigeEnabled && (
+                <fieldset className="sige-fields">
+                  <label className="checkbox">
+                    <input
+                      type="checkbox"
+                      checked={sigeDone}
+                      onChange={(e) => {
+                        setSigeDone(e.target.checked);
+                        if (!sigeAt) setSigeAt(dateInput(new Date(), zone));
+                      }}
+                    />
+                    {t.sigeDone}
+                  </label>
+                  {sigeDone && (
+                    <TextField
+                      type="datetime-local"
+                      label={t.sigeDate}
+                      value={sigeAt}
+                      onChange={(e) => setSigeAt(e.target.value)}
+                    />
+                  )}
+                </fieldset>
+              )}
+            </>
+          )}
+          {step === 3 && (
+            <>
+              <p>{t.reviewHelp}</p>
+              <dl className="summary">
+                <dt>{t.student}</dt>
+                <dd>{student?.fullName}</dd>
+                <dt>{t.class}</dt>
+                <dd>{student?.className ?? t.noClass}</dd>
+                <dt>{t.type}</dt>
+                <dd>{selectedType?.name}</dd>
+                <dt>{t.when}</dt>
+                <dd>{attempt.current && formatMoment(attempt.current.occurredAt, zone)}</dd>
+                <dt>{t.description}</dt>
+                <dd className="prose">{description.trim() || t.noDescription}</dd>
+                {options.data.sigeEnabled && sigeDone && (
+                  <>
+                    <dt>{t.sigeDate}</dt>
+                    <dd>{formatMoment(inputToIso(sigeAt, zone) ?? "", zone)}</dd>
+                  </>
+                )}
+              </dl>
+            </>
+          )}
+          <div className="actions">
+            <Button disabled={pending} onClick={step === 3 ? save : forward}>
+              {pending ? ptBR.saving : step === 3 ? t.save : t.next}
+            </Button>
+            {step > 1 && (
+              <Button
+                variant="secondary"
+                disabled={pending}
+                onClick={() => {
+                  setError("");
+                  setStep(step - 1);
+                }}
+              >
+                {t.back}
+              </Button>
+            )}
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}

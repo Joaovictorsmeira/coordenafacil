@@ -2,7 +2,7 @@ import { type Action, permissionMatrix, type Role } from "@coordenafacil/shared"
 import type { FastifyRequest } from "fastify";
 import { ApiError } from "../errors.ts";
 
-type PolicyUser = { id: string; role: Role };
+export type PolicyUser = { id: string; role: Role };
 type Resource = { createdBy: string; createdAt: Date; reviewFlag?: string };
 export function can(
   user: PolicyUser | null,
@@ -26,9 +26,32 @@ export function can(
 export async function requireAuth(request: FastifyRequest) {
   if (!request.auth) throw new ApiError(401, "UNAUTHENTICATED");
 }
+export function authenticatedUser(request: FastifyRequest) {
+  if (!request.auth) throw new ApiError(401, "UNAUTHENTICATED");
+  return request.auth.user;
+}
 export function requirePermission(action: Action) {
   return async (request: FastifyRequest) => {
     await requireAuth(request);
-    if (!can(request.auth?.user ?? null, action)) throw new ApiError(403, "FORBIDDEN");
+    assertRolePermission(request.auth?.user ?? null, action);
   };
+}
+
+// Routes check the role. Services additionally call can with the loaded resource.
+export function assertRolePermission(user: PolicyUser | null, action: Action) {
+  if (!user) throw new ApiError(401, "UNAUTHENTICATED");
+  if (!(permissionMatrix[action] as readonly Role[]).includes(user.role))
+    throw new ApiError(403, "FORBIDDEN");
+}
+export function assertPermission(
+  user: PolicyUser,
+  action: Action,
+  resource?: Resource,
+  now = new Date(),
+) {
+  if (!can(user, action, resource, now)) throw new ApiError(403, "FORBIDDEN");
+}
+export function occurrenceAuthorScope(user: PolicyUser) {
+  assertRolePermission(user, "occurrence.view");
+  return user.role === "teacher" ? user.id : undefined;
 }

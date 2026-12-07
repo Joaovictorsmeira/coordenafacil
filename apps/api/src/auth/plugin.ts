@@ -5,6 +5,8 @@ import type { FastifyInstance } from "fastify";
 import { ZodError } from "zod";
 import { logAudit } from "../audit/index.ts";
 import { ApiError } from "../errors.ts";
+import { registerOccurrenceRoutes } from "../modules/occurrences/routes.ts";
+import { registerStudentRoutes } from "../modules/students/routes.ts";
 import { registerUserRoutes } from "../modules/users/routes.ts";
 import { UserService } from "../modules/users/service.ts";
 import { registerAuthRoutes } from "./routes.ts";
@@ -70,6 +72,8 @@ export async function registerAuthentication(
   });
   registerAuthRoutes(app, auth, secure);
   registerUserRoutes(app, new UserService(auth.db));
+  registerOccurrenceRoutes(app, auth.db, auth.now);
+  registerStudentRoutes(app, auth.db);
   app.get("/api/public/config", async () => ({ environment }));
   app.all("/api/*", (_request, reply) => reply.callNotFound());
   app.all("/api", (_request, reply) => reply.callNotFound());
