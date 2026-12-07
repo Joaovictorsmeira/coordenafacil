@@ -2,7 +2,7 @@ import { changePasswordSchema, loginSchema } from "@coordenafacil/shared";
 import type { FastifyInstance, FastifyReply } from "fastify";
 import { ApiError } from "../errors.ts";
 import { requireAuth } from "../policies/index.ts";
-import { type AuthService, csrfToken } from "./service.ts";
+import { type AuthService, csrfToken, sessionLimits } from "./service.ts";
 import type { AuthSession } from "./types.ts";
 
 export const authRoutes = [
@@ -24,6 +24,7 @@ export function registerAuthRoutes(app: FastifyInstance, service: AuthService, s
       user: session.user,
       csrfToken: csrfToken(session.token),
       expiresAt: session.expiresAt.toISOString(),
+      idleExpiresAt: new Date(session.lastSeenAt.getTime() + sessionLimits.idleMs).toISOString(),
     };
   }
   app.post(

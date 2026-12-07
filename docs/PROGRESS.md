@@ -29,6 +29,11 @@ Plano do Bloco 3
 6. Testar fluxos reais, teclado, contraste, textos centralizados e largura a 200%.
 7. Documentar, executar as verificações e concluir o bloco.
 
+Checkpoint
+- Componentes, páginas, cliente HTTP e casco PWA implementados. A verificação de código passou com 151 testes e build.
+- A primeira rodada de navegador apontou rótulos dos controles de letra e duplicação de campos no diálogo fechado. Esses pontos foram corrigidos. O precache também exigiu uma rota explícita para index.html.
+- Falta repetir os e2e, verificar a aparência e concluir a documentação. A auditoria encontrou dependências transitivas antigas do Workbox que serão atualizadas e verificadas.
+
 Decisões do bloco
 - A identidade verde existente será ampliada com fonte legível hospedada junto da aplicação.
 - Os cartões de funções dos próximos blocos aparecerão desabilitados, com indicação de disponibilidade futura. As telas dessas funções entram nos blocos previstos.

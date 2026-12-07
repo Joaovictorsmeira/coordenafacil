@@ -1,20 +1,38 @@
+import type { Role } from "@coordenafacil/shared";
+import { Link, useLocation } from "react-router-dom";
+import { Alert, BigTile } from "./components/ui.tsx";
+import { useSession } from "./lib/session.tsx";
 import { ptBR } from "./strings/pt-BR.ts";
 
-export function Home({ demo = false }: { demo?: boolean }) {
+const tiles: Record<Role, readonly (keyof typeof ptBR.tiles)[]> = {
+  teacher: ["register", "mine"],
+  secretary: ["students", "certificates", "documents"],
+  coordination: ["followUp", "students", "certificates", "documents"],
+  direction: ["followUp", "students", "certificates", "documents", "users"],
+};
+export function Home() {
+  const { session } = useSession(),
+    location = useLocation();
+  if (!session) return null;
   return (
-    <>
-      {demo && <aside className="demo-notice">{ptBR.demoNotice}</aside>}
-      <header className="topbar">
-        <div className="content">
-          <a href="/" aria-current="page">
-            <span className="book" aria-hidden="true" />
-            {ptBR.home}
-          </a>
-        </div>
-      </header>
-      <main className="content">
-        <h1>{ptBR.appName}</h1>
-      </main>
-    </>
+    <section className="home-page">
+      <p className="eyebrow">{ptBR.roleNames[session.user.role]}</p>
+      <h1>
+        {ptBR.greeting}, {session.user.name.split(" ")[0]}.
+      </h1>
+      <p className="intro">{ptBR.startPrompt}</p>
+      {location.state?.passwordSaved && <Alert tone="success">{ptBR.passwordSaved}</Alert>}
+      <p className="future-notice">{ptBR.futureNotice}</p>
+      <div className="tiles">
+        {tiles[session.user.role].map((key) => (
+          <BigTile key={key} disabled>
+            {ptBR.tiles[key]}
+          </BigTile>
+        ))}
+      </div>
+      <Link className="text-link" to="/trocar-senha">
+        {ptBR.changePassword}
+      </Link>
+    </section>
   );
 }

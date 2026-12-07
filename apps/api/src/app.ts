@@ -69,17 +69,27 @@ export function buildApp(
       auth = new AuthService(connection.db, readAuthSecret({ ...input, APP_ENV: environment }));
       secured.addHook("onClose", () => connection.client.end());
     }
-    await registerAuthentication(secured, auth, environment !== "development");
+    await registerAuthentication(secured, auth, environment !== "development", environment);
     secured.get("/health", async (): Promise<Health> => ({ status: "ok" }));
     if (webRoot) {
       const template = await readFile(join(webRoot, "index.html"), "utf8");
       const html = template.replace('data-app-env="development"', `data-app-env="${environment}"`);
+      secured.get("/index.html", (_request, reply) =>
+        reply.type("text/html").header("Cache-Control", "no-store").send(html),
+      );
       await secured.register(fastifyStatic, {
         root: join(webRoot, "assets"),
         prefix: "/assets/",
         immutable: true,
         maxAge: "1y",
       });
+      for (const asset of ["sw.js", "manifest.webmanifest", "app-icon.svg"]) {
+        secured.get(`/${asset}`, (_request, reply) =>
+          reply
+            .header("Cache-Control", "no-store")
+            .sendFile(asset, webRoot, { cacheControl: false }),
+        );
+      }
       secured.get("/*", (request, reply) => {
         const path = request.url.split("?", 1)[0] ?? "/";
         if (path === "/api" || path.startsWith("/api/") || path.includes("."))
