@@ -21,3 +21,25 @@ export function readConfig(input: NodeJS.ProcessEnv) {
   }
   return result.data;
 }
+
+export function readDatabaseUrl(input: NodeJS.ProcessEnv, test = false) {
+  const key = test ? "TEST_DATABASE_URL" : "DATABASE_URL";
+  const value =
+    input[key] ??
+    (test ? "postgresql://coordenafacil:local_dev@127.0.0.1:5432/coordenafacil_test" : undefined);
+  const result = z.url().safeParse(value);
+  if (!result.success) throw new Error("Invalid database configuration");
+  const url = new URL(result.data);
+  if (!["postgres:", "postgresql:"].includes(url.protocol))
+    throw new Error("Invalid database configuration");
+  if (
+    (test || input.APP_ENV === "development") &&
+    (!["localhost", "127.0.0.1", "[::1]"].includes(url.hostname) ||
+      url.pathname !== (test ? "/coordenafacil_test" : "/coordenafacil_dev") ||
+      url.search !== "" ||
+      url.hash !== "")
+  ) {
+    throw new Error("Local database required");
+  }
+  return result.data;
+}

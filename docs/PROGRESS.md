@@ -8,19 +8,19 @@
 
 ## 1. Estado atual (sobrescreva a cada sessão)
 
-- **Último bloco concluído:** 0 — Base do projeto
-- **Bloco atual:** 1 — Modelo de dados mínimo. Aguardando autorização para iniciar.
-- **Última tag:** `block-00-done`
-- **Último commit de implementação:** `53042af`
-- **Saúde:** `pnpm check` passou (19 testes Vitest e build); `pnpm e2e` passou (1 teste Chromium); `pnpm audit` registrou zero vulnerabilidades.
-- **Próximo passo:** após autorização, ler o Bloco 1 em `docs/BLOCKS.md` e registrar o plano antes de implementar.
+- **Último bloco concluído:** 1 — Modelo de dados mínimo
+- **Bloco atual:** 2 — Login, permissões e auditoria. Aguardando autorização para iniciar.
+- **Última tag:** `block-01-done`
+- **Último commit principal de implementação:** `27d930e`
+- **Saúde:** `pnpm check` passou (42 testes Vitest e build); `pnpm e2e` passou (1 teste Chromium); `pnpm audit` registrou zero vulnerabilidades.
+- **Próximo passo:** após autorização, ler o Bloco 2 em `docs/BLOCKS.md` e registrar o plano antes de implementar.
 - **Ambiente local:** Docker Desktop 4.101.0 com Docker Engine 29.10.1. O PostgreSQL 17 aceita conexões independentes nos bancos de desenvolvimento e de teste.
 
 ### Em andamento (checkpoints da sessão atual)
 
 > Atualize em cada checkpoint. Se a cota acabar, a outra ferramenta continua daqui.
 
-Nenhum bloco em execução. O diário abaixo contém a verificação final do Bloco 0.
+Nenhum bloco em execução. O diário contém os resultados e as decisões do Bloco 1.
 
 ---
 
@@ -29,7 +29,7 @@ Nenhum bloco em execução. O diário abaixo contém a verificação final do Bl
 | Bloco | Nome | Status | Ferramenta / modelo | Data | Tag |
 |---|---|---|---|---|---|
 | 0 | Base do projeto | ✅ concluído | Codex / GPT-6 | 2026-12-07 | `block-00-done` |
-| 1 | Modelo de dados mínimo | ⬜ | | | |
+| 1 | Modelo de dados mínimo | ✅ concluído | Codex / GPT-6.1-sol | 2026-12-07 | `block-01-done` |
 | 2 | Login, permissões e auditoria | ⬜ | | | |
 | 3 | Fundação da interface | ⬜ | | | |
 | 4 | Ocorrências com acompanhamento (caso fictício completo) | ⬜ | | | |
@@ -59,10 +59,16 @@ Node.js 26, pnpm 10.34.9 e Docker Compose v2. Copie `.env.example` para `.env`. 
 `apps/api` contém o Fastify e a configuração de ambiente, `apps/web` contém o React com Vite e `packages/shared` contém o contrato Zod. `scripts` reúne os comandos de banco, `e2e` contém o teste no navegador e `.github/workflows/check.yml` define a verificação do GitHub Actions.
 
 ### Banco de dados
-O Compose define um serviço PostgreSQL 17, com volume persistente e porta 5432 restrita a `127.0.0.1`. O PostgreSQL cria `coordenafacil_dev`; o script de inicialização cria `coordenafacil_test`. Os dois começam sem tabelas da aplicação. `db:reset` opera somente no banco de desenvolvimento do serviço Docker local. Os comandos de migration e seed informam explicitamente o estado inicial. O seed fictício recusa produção.
+O Compose define PostgreSQL 17 com volume persistente e porta 5432 em `127.0.0.1`. Os bancos locais são `coordenafacil_dev` e `coordenafacil_test`. O schema Drizzle fica em `apps/api/src/db/schema.ts` e as migrations em `apps/api/src/db/migrations`. As dez tabelas são users, sessions, students, school_classes, enrollments, occurrence_types, occurrences, occurrence_notes, audit_log e settings.
+
+As migrations criam as extensões pg_trgm e unaccent, resolvem o schema real de cada extensão e criam o índice GIN sobre `normalize_name(full_name)`. A função normaliza acentos e caixa para a busca com limiar 0,3. Mudanças futuras no dicionário unaccent exigem revisar o índice. Matrículas validam o período e permitem apenas uma linha ativa por aluno. A matrícula administrativa do aluno é única quando preenchida.
+
+RLS está habilitado nas dez tabelas, sem políticas. A migration revoga privilégios dos papéis anon/authenticated quando existem. O registro de auditoria bloqueia UPDATE, DELETE e TRUNCATE por trigger. O executor serializa migrations com advisory lock na conexão única do pool e usa transações do Drizzle.
+
+`db:reset` recria apenas o banco de desenvolvimento no Docker local, aplica migrations e referências. `db:seed:reference` adiciona apenas tipos e configurações ausentes, preservando ajustes da escola. `db:seed` cria dados pt-BR fictícios com Faker, IDs estáveis e senha argon2id. A transação e o advisory lock permitem repetir o seed e preservam dados existentes. SIGE, anexos e voz começam desativados. O prazo de retenção permanece pendente de definição com a escola.
 
 ### Autenticação, permissões e auditoria
-Previstas com o módulo de acesso. Até lá, `admin:create` informa que a criação de contas está indisponível e termina com código de erro.
+As contas fictícias já têm senha argon2id compatível com o blueprint. O login, a matriz de permissões e a auditoria de endpoints entram no módulo de acesso. `admin:create` informa a indisponibilidade até esse módulo. Os cinco casos e sua nota fictícia ganham entradas de auditoria durante o seed, sem conteúdo sensível.
 
 ### API
 `GET /health` é público e devolve `{ "status": "ok" }` para verificar o processo. O prefixo `/api` está reservado. Uma rota desconhecida da API devolve HTTP 404 e o código `NOT_FOUND`.
@@ -71,7 +77,9 @@ Previstas com o módulo de acesso. Até lá, `admin:create` informa que a criaç
 A página `/` exibe o nome do projeto e um link de início acessível pelo teclado. O modo `demo` exibe o aviso de dados fictícios. Textos em `apps/web/src/strings/pt-BR.ts`. O Vite encaminha `/health` e `/api` para o Fastify durante o desenvolvimento. O Fastify serve a página e seus arquivos compilados na mesma origem. HTML usa `no-store` e arquivos versionados usam cache longo.
 
 ### Testes
-`pnpm check` executa Biome, checagem de tipos, Vitest e build. O Vitest cobre o schema, a API com `inject`, a inicialização com ambiente inválido, os comandos de banco e a renderização da página. Para um arquivo, use por exemplo `pnpm --filter @coordenafacil/api test src/config.test.ts`. `pnpm e2e` inicia o serviço compilado em demonstração e verifica a página, teclado, axe, `/health` e o 404 de uma rota `/api`.
+`pnpm check` executa Biome, tipos, Vitest e build. Os testes de integração de `src/db/model.test.ts` usam PostgreSQL real. Criam bancos descartáveis com prefixo `coordenafacil_test_` e removem somente esses bancos ao final. A conexão-base de teste exige host local e nome `coordenafacil_test`, com usuário capaz de criar bancos. As mesmas verificações rodam com extensões em public e extensions. Os testes cobrem integridade, RLS, revogação condicional de privilégios, auditoria imutável, busca, rollback e repetição dos seeds, senha e migrations concorrentes. As simulações de papéis anon/authenticated são revertidas em transação.
+
+Para um arquivo, use `pnpm --filter @coordenafacil/api test src/db/model.test.ts`. Os testes existentes cobrem contrato, configuração, API e página inicial. `pnpm e2e` verifica o serviço compilado no navegador.
 
 ### Publicação (Supabase + Render)
 _(preencher no Bloco 5: URL da demonstração, região escolhida, como migrar, como retomar o projeto pausado, variáveis no Render — **nomes, nunca valores**)_
@@ -90,7 +98,8 @@ _(preencher nos Blocos 9, 10 e 11; se o Bloco 9 for pulado, escreva por quê)_
 
 | ID | Data | Decisão | Motivo | Alternativas | Status |
 |---|---|---|---|---|---|
-| D-001 | | | | | |
+| D-001 | 2026-12-07 | Seed usa IDs derivados de chaves estáveis, transação e advisory lock | Repetição e concorrência preservam registros e senhas | Apagar e reinserir dados | Implementada |
+| D-002 | 2026-12-07 | Testes de banco criam bancos descartáveis exclusivamente no PostgreSQL local | Validar migration em banco vazio e isolar efeitos | Limpar tabelas compartilhadas entre testes | Implementada |
 
 Decisões grandes ganham arquivo próprio em `docs/adr/NNNN-titulo.md`.
 
@@ -108,12 +117,17 @@ Decisões grandes ganham arquivo próprio em `docs/adr/NNNN-titulo.md`.
 | `@biomejs/biome` | 0 | Formatação e lint no mesmo comando | ESLint e Prettier separados |
 | `vitest` | 0 | Testes TypeScript em cada pacote | Configurar transformação própria no executor do Node |
 | `@playwright/test`, `@axe-core/playwright` | 0 | Navegador real, teclado e auditoria automatizada de acessibilidade | Verificação exclusivamente manual |
+| `drizzle-orm`, `drizzle-kit` | 1 | Schema e migrations tipadas previstos no blueprint | Representação principal apenas em SQL |
+| `postgres` | 1 | Driver PostgreSQL integrado ao Drizzle | node-postgres |
+| `@faker-js/faker` | 1 | Dados fictícios reprodutíveis em pt-BR | Dados pessoais escritos manualmente |
+| `argon2` | 1 | Senhas de demonstração com argon2id | Hash provisório incompatível com o login |
+| esbuild 0.25.12 no carregador legado do drizzle-kit | 1 | Override elimina GHSA-67mh-4wv8-2f99 na dependência transitiva. A geração de migrations foi verificada após o ajuste | Manter a versão vulnerável solicitada pelo carregador |
 
 ---
 
 ## 6. Ideias e dívidas técnicas (fora do escopo do bloco em que apareceram)
 
-- —
+- O drizzle-kit ainda traz dois pacotes transitivos descontinuados, `@esbuild-kit/core-utils` e `@esbuild-kit/esm-loader`. O esbuild vulnerável solicitado por eles foi substituído por override. A auditoria atual passou. Rever a necessidade do override ao atualizar o drizzle-kit.
 
 ---
 
@@ -181,6 +195,18 @@ Decisões grandes ganham arquivo próprio em `docs/adr/NNNN-titulo.md`.
 ```
 
 ### Entradas
+
+### 2026-12-07 — Bloco 1 concluído — Codex / GPT-6.1-sol
+
+Foram criadas as dez tabelas da fatia vertical em Drizzle, em duas migrations incrementais. As restrições, índices, função de normalização, trigger de auditoria, RLS e revogação condicional estão no SQL versionado. O schema e as migrations foram comparados pelo drizzle-kit, sem diferenças pendentes.
+
+Os comandos de migration, referência e seed agora operam sobre o banco. O reset recria o banco local de desenvolvimento e aplica migrations e referências. A execução real do reset foi feita após confirmar que o banco local ainda estava vazio. Duas execuções do seed mantiveram 6 usuários, 6 turmas, 120 alunos, 5 ocorrências e 5 matrículas históricas encerradas. Os acessos de demonstração estão documentados no README.
+
+Os testes PostgreSQL passaram com extensões em public e extensions. Cobriram migrations em banco vazio e concorrentes, restrições de matrícula e chaves estrangeiras, histórico de transferência, auditoria imutável, RLS sem políticas, revogação condicional com papéis presentes, busca com acentos e erro de digitação, rollback de seed interrompido e repetição preservando senhas. O seed de produção foi recusado antes de conectar ao banco.
+
+`pnpm check` passou com 42 testes e build, `pnpm e2e` passou com 1 cenário e `pnpm audit` registrou zero vulnerabilidades. Foi necessário fixar a dependência transitiva esbuild do carregador legado do drizzle-kit em uma versão corrigida. A geração de migrations foi testada após o ajuste.
+
+A implementação segue o blueprint. A compatibilidade com o schema de extensões do Supabase foi exercitada no PostgreSQL local. A conexão com o serviço hospedado entra no Bloco 5. A dívida restante são dois pacotes transitivos descontinuados do drizzle-kit, registrados acima. O próximo passo é o Bloco 2.
 
 ### 2026-12-07 — Bloco 0 concluído — Codex / GPT-6
 

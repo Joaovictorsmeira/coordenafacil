@@ -27,14 +27,10 @@ it("refuses a remote Docker host before connecting", () => {
   expect(result.stderr).toContain("O reset exige um serviço Docker local");
 });
 
-it.each([
-  ["migrate", "nenhuma migration"],
-  ["seed", "nenhum conjunto de dados fictícios"],
-  ["reference", "nenhum dado de referência"],
-])("reports the initial state for %s", (action, notice) => {
-  const result = runCommand(action, "development");
-  expect(result.status).toBe(0);
-  expect(result.stdout).toContain(notice);
+it.each(["migrate", "reference", "seed"])("requires a connection for %s", (action) => {
+  const result = runCommand(action, "development", { DATABASE_URL: "" });
+  expect(result.status).toBe(1);
+  expect(result.stderr).toContain("Invalid database configuration");
 });
 
 it("reports that user management is pending", () => {
