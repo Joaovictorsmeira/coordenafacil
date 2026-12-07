@@ -9,7 +9,7 @@
 ## 1. Estado atual (sobrescreva a cada sessão)
 
 - **Último bloco concluído:** 1 — Modelo de dados mínimo
-- **Bloco atual:** 2 — Login, permissões e auditoria. Aguardando autorização para iniciar.
+- **Bloco atual:** 2 — Login, permissões e auditoria, em andamento na branch `block-02-auth`.
 - **Última tag:** `block-01-done`
 - **Último commit principal de implementação:** `27d930e`
 - **Saúde:** `pnpm check` passou (42 testes Vitest e build); `pnpm e2e` passou (1 teste Chromium); `pnpm audit` registrou zero vulnerabilidades.
@@ -20,7 +20,18 @@
 
 > Atualize em cada checkpoint. Se a cota acabar, a outra ferramenta continua daqui.
 
-Nenhum bloco em execução. O diário contém os resultados e as decisões do Bloco 1.
+Plano do Bloco 2
+1. Compartilhar a matriz de permissões, contratos e ações de auditoria.
+2. Implementar sessões com token aleatório, expiração e troca obrigatória de senha.
+3. Proteger requisições com CSRF, limite por IP e bloqueio progressivo persistente.
+4. Implementar gestão de usuários e criação inicial da direção com senha provisória.
+5. Integrar políticas e auditoria ao Fastify, com respostas e logs sem segredos.
+6. Testar a matriz de rotas, expiração, bloqueios, CSRF e eventos no PostgreSQL local.
+7. Validar os comandos, atualizar a documentação e encerrar o bloco.
+
+Decisões de implementação
+- Bloqueios de login persistem em tabela própria com chave HMAC do par conta/IP, sem armazenar o e-mail ou IP nessa tabela. `AUTH_SECRET` protege essa chave.
+- `@fastify/cookie`, `@fastify/helmet` e `@fastify/rate-limit` implementam as proteções previstas no blueprint. Alternativa considerada, implementação manual dos mesmos protocolos.
 
 ---
 
