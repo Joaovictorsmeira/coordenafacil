@@ -25,7 +25,7 @@ export const ptBR = {
   savePassword: "Salvar nova senha",
   saving: "Salvando…",
   passwordSaved: "Sua nova senha foi salva.",
-  greeting: "Olá",
+  greeting: (name: string) => `Olá, ${name}`,
   startPrompt: "O que você precisa fazer?",
   futureNotice: "As funções abaixo serão liberadas nas próximas etapas.",
   soon: "Em breve",

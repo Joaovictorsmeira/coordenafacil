@@ -65,7 +65,7 @@ test("required password change and accessible status pages", async ({ page }) =>
   await audit(page);
 });
 
-test("slow or unavailable server displays recovery screen and recovers", async ({ page }) => {
+test("unavailable server displays recovery screen and recovers", async ({ page }) => {
   let available = false;
   await page.route("**/health", async (route) => {
     if (available) await route.continue();
@@ -77,6 +77,22 @@ test("slow or unavailable server displays recovery screen and recovers", async (
   await audit(page);
   available = true;
   await page.getByRole("button", { name: ptBR.retry }).click();
+  await expect(page.getByRole("heading", { name: ptBR.loginTitle })).toBeVisible();
+});
+
+test("a delayed health response keeps the recovery message visible", async ({ page }) => {
+  let release: () => void = () => {};
+  const waiting = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/health", async (route) => {
+    await waiting;
+    await route.continue();
+  });
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: ptBR.wakingTitle })).toBeVisible();
+  await expect(page.getByText(ptBR.waking, { exact: true })).toBeVisible();
+  release();
   await expect(page.getByRole("heading", { name: ptBR.loginTitle })).toBeVisible();
 });
 

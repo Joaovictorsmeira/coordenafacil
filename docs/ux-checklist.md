@@ -1,0 +1,43 @@
+# Revisão de interface do CoordenaFácil
+
+Use esta lista ao criar ou alterar uma tela. Os princípios vêm do BLUEPRINT, seção 4. A revisão do Bloco 3 cobre login, troca de senha, início, acesso negado, página não encontrada e recuperação da conexão.
+
+1. [x] Cada formulário tem uma ação principal. Entrar e salvar a nova senha usam o botão verde.
+2. [x] As tarefas atuais usam uma tela. Stepper apresenta “Passo X de Y” para os fluxos das próximas etapas.
+3. [x] A fonte base é 18 px. A− e A+ variam entre 100% e 200%, com preferência local. O início e os formulários foram verificados em 360 px com 200% de letra.
+4. [x] Botões e links de ação têm altura mínima de 3 rem, equivalente a 54 px na configuração inicial. Os rótulos de campos e da opção de mostrar a senha também são acionáveis.
+5. [x] Botões têm texto. Os nomes acessíveis dos controles A− e A+ incluem o texto visível e a explicação da ação.
+6. [x] As combinações de texto têm contraste superior a 4,5 para 1. Erros e disponibilidade incluem mensagens escritas.
+7. [x] A interface usa português cotidiano. Os textos ficam em apps/web/src/strings/pt-BR.ts.
+8. [x] Erros de validação, conexão e acesso informam uma ação possível. Códigos técnicos da API passam pelo dicionário de mensagens.
+9. [x] UndoToast e ConfirmDialog estão disponíveis para operações futuras. O diálogo recebe um verbo específico de confirmação e permite voltar pelo teclado.
+10. [x] O cabeçalho mantém Início visível. Dentro da sessão, mostra o nome e Sair. A recuperação de conexão e o tratamento de erro também têm acesso ao início.
+11. [x] O início exibe de dois a cinco cartões conforme o papel. As funções dos próximos blocos aparecem desabilitadas e identificadas como “Em breve”.
+12. [x] A navegação permanece visível. O layout foi verificado sem rolagem horizontal em 360 px, inclusive com a letra em 200%.
+13. [x] Há aviso antes da expiração e opção de continuar. A entrada após expiração acontece em um diálogo, mantendo o formulário montado para a mesma conta.
+14. [x] As telas usam rótulos, foco visível, elementos nativos e navegação por teclado. Os testes axe exigem zero violações sérias ou críticas.
+15. [x] A abertura consulta health com limite de cinco segundos e tenta novamente em caso de falha. A tela de recuperação apresenta a mensagem “O sistema está acordando” e um botão para tentar de novo.
+
+## Tokens e contraste
+
+A fonte Atkinson Hyperlegible Next acompanha o build. Os tokens de cor, espaçamento e raio estão em apps/web/src/style.css. As razões abaixo foram calculadas pela luminância relativa WCAG.
+
+| Uso | Texto | Fundo | Contraste |
+|---|---|---|---|
+| Botão principal e cabeçalho | #ffffff | #16493b | 10,24 para 1 |
+| Texto principal | #173c31 | #f7f8f3 | 11,39 para 1 |
+| Texto auxiliar | #435b51 | #ffffff | 7,36 para 1 |
+| Faixa de demonstração | #362a09 | #ffe8a8 | 11,64 para 1 |
+| Mensagem de erro | #79191d | #fff0ee | 9,62 para 1 |
+
+## Verificação automatizada
+
+- pnpm check executa os testes de componentes e a análise de JSX que detecta textos e rótulos fixos.
+- pnpm e2e usa banco local descartável, o servidor compilado e Chromium. Verifica entrada, troca obrigatória de senha, saída, acesso negado, teclado, axe, servidor lento ou indisponível, tamanho dos botões, preferência de letra e preservação do formulário na nova entrada.
+- O teste de PWA verifica que o manifesto e o service worker são servidos e que Cache Storage contém o casco, com as respostas da API e health atendidas pela rede.
+
+## Estado guardado no aparelho
+
+Somente a preferência do tamanho de letra é persistida pela interface atual. Dados da sessão, token CSRF e campos preenchidos ficam em memória. Sair ou recarregar a página descarta esses campos. A preservação após expiração vale durante a nova entrada na mesma conta, sem recarregar a página. Uma entrada com outra conta remonta as páginas.
+
+A avaliação exploratória com usuários e o teste em celular físico seguem o roteiro de docs/AVALIACAO.md.

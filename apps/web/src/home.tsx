@@ -17,9 +17,7 @@ export function Home() {
   return (
     <section className="home-page">
       <p className="eyebrow">{ptBR.roleNames[session.user.role]}</p>
-      <h1>
-        {ptBR.greeting}, {session.user.name.split(" ")[0]}.
-      </h1>
+      <h1>{ptBR.greeting(session.user.name)}</h1>
       <p className="intro">{ptBR.startPrompt}</p>
       {location.state?.passwordSaved && <Alert tone="success">{ptBR.passwordSaved}</Alert>}
       <p className="future-notice">{ptBR.futureNotice}</p>

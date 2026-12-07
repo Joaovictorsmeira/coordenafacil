@@ -1,3 +1,4 @@
+import type { Role } from "@coordenafacil/shared";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
 import { expect, it, vi } from "vitest";
@@ -14,9 +15,10 @@ import {
 import { Home } from "./home.tsx";
 import { ptBR } from "./strings/pt-BR.ts";
 
+const identity = vi.hoisted(() => ({ role: "teacher" as Role }));
 vi.mock("./lib/session.tsx", () => ({
   useSession: () => ({
-    session: { user: { id: "fixture", name: "Pessoa Fictícia", role: "teacher" } },
+    session: { user: { id: "fixture", name: "Pessoa Fictícia", role: identity.role } },
   }),
 }));
 it("renders the teacher's two future functions and password link", () => {
@@ -54,4 +56,20 @@ it("renders labels, semantics and feedback in the reusable components", () => {
   expect(html).toContain('role="alert"');
   expect(html).toContain('for="');
   expect(html).toContain(ptBR.undo);
+});
+
+it.each([
+  ["secretary", 3],
+  ["coordination", 4],
+  ["direction", 5],
+] as const)("shows the expected home actions for %s", (role, count) => {
+  identity.role = role;
+  const html = renderToStaticMarkup(
+    <MemoryRouter>
+      <Home />
+    </MemoryRouter>,
+  );
+  expect(html).toContain(ptBR.roleNames[role]);
+  expect((html.match(/disabled/g) ?? []).length).toBe(count);
+  expect(html.includes(ptBR.tiles.users)).toBe(role === "direction");
 });

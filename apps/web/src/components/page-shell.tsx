@@ -101,3 +101,22 @@ export function PageShell({ children }: { children: ReactNode }) {
     </>
   );
 }
+
+export function GuestHeader() {
+  return (
+    <header className="topbar">
+      <div className="header-content">
+        <a className="brand" href="/">
+          <span className="book" aria-hidden="true" />
+          {ptBR.appName}
+        </a>
+        <nav aria-label={ptBR.home}>
+          <a className="home-link" href="/">
+            {ptBR.home}
+          </a>
+          <FontControls />
+        </nav>
+      </div>
+    </header>
+  );
+}

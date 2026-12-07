@@ -1,8 +1,8 @@
 import { type Action, healthSchema, permissionMatrix, type Role } from "@coordenafacil/shared";
 import { useQuery } from "@tanstack/react-query";
-import { type ReactNode, useEffect, useRef } from "react";
+import { type ReactNode, useEffect, useLayoutEffect, useRef } from "react";
 import { Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
-import { PageShell } from "./components/page-shell.tsx";
+import { GuestHeader, PageShell } from "./components/page-shell.tsx";
 import { Alert, Button } from "./components/ui.tsx";
 import { Home } from "./home.tsx";
 import { environmentSchema, http } from "./lib/http.ts";
@@ -51,16 +51,13 @@ function LoginRoute() {
 function ReadyApp() {
   const { loading, session } = useSession(),
     location = useLocation();
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (loading || (!session && location.pathname !== "/entrar")) return;
-    const timer = requestAnimationFrame(() => {
-      const heading = document.querySelector<HTMLElement>("main h1");
-      if (heading) {
-        heading.tabIndex = -1;
-        heading.focus();
-      }
-    });
-    return () => cancelAnimationFrame(timer);
+    const heading = document.querySelector<HTMLElement>("main h1");
+    if (heading) {
+      heading.tabIndex = -1;
+      heading.focus();
+    }
   }, [loading, location.pathname, session]);
   return (
     <PageShell>
@@ -114,15 +111,18 @@ export function App() {
           <ReadyApp />
         </SessionProvider>
       ) : (
-        <main className="content waking-page">
-          <span className="book" aria-hidden="true" />
-          <h1>{ptBR.wakingTitle}</h1>
-          <Alert>{ptBR.waking}</Alert>
-          <progress aria-label={ptBR.connecting} />
-          <Button variant="secondary" onClick={() => startup.refetch()}>
-            {ptBR.retry}
-          </Button>
-        </main>
+        <>
+          <GuestHeader />
+          <main className="content waking-page">
+            <span className="book" aria-hidden="true" />
+            <h1>{ptBR.wakingTitle}</h1>
+            <Alert>{ptBR.waking}</Alert>
+            <progress aria-label={ptBR.connecting} />
+            <Button variant="secondary" onClick={() => startup.refetch()}>
+              {ptBR.retry}
+            </Button>
+          </main>
+        </>
       )}
     </>
   );
