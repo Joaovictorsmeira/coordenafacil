@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
+    "test": "vitest run --fileParallelism=false",
     "build": "tsc -p tsconfig.build.json",
     "dev": "node --watch --env-file-if-exists=../../.env src/dev.ts",
     "start": "node --env-file-if-exists=../../.env dist/server.js"

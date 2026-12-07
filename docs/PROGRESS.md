@@ -11,9 +11,9 @@
 - **Último bloco concluído:** 3 — Fundação da interface
 - **Bloco atual:** 4 — Ocorrências com acompanhamento, em andamento na branch `block-04-occurrences`.
 - **Última tag:** `block-03-done`
-- **Último commit principal de implementação:** `36456b6`
-- **Saúde:** Bloco 4 passou em 12 testes Chromium e auditoria sem vulnerabilidades. Verificação geral em andamento; último bloco completo passou em 154 testes Vitest.
-- **Próximo passo:** continuar as telas e testes do Bloco 4 na branch atual.
+- **Último checkpoint de implementação:** `64e222a`
+- **Saúde:** `pnpm check` passou com 183 testes Vitest e build; `pnpm e2e` passou com 12 testes Chromium; `pnpm audit` sem vulnerabilidades.
+- **Próximo passo:** receber a decisão sobre busca por POST, integrar a rota e o campo no primeiro passo, testar a busca e concluir o Bloco 4. Permanecer na branch atual até cumprir esse item.
 - **Ambiente local:** Docker Desktop 4.101.0 com Docker Engine 29.10.1. O PostgreSQL 17 aceita conexões independentes nos bancos de desenvolvimento e de teste.
 
 ### Em andamento (checkpoints da sessão atual)
@@ -36,7 +36,7 @@ Checkpoint da interface
 - Assistente de três telas, listas e filtros, detalhe, correção, anotações, responsável, retorno, histórico e configuração SIGE implementados. Nove testes da web passaram, incluindo conversão de fuso e UUIDv7. A API passou em 22 testes após incluir a correção de registros com aluno/tipo desativado.
 - Os 12 e2e passaram, medindo três telas e oito interações do professor, com axe nas telas novas, exclusão confirmada, reabertura, retorno, SIGE e reenvio após resposta incerta. A primeira rodada revelou estouro de linha no texto do fuso a 200%, espera prematura da linha do tempo e corrida de navegação durante o logout nos testes novos. Correções aplicadas. O teste inicial de login atingiu o limite total de 30 segundos com navegador frio e passou na repetição sem alterar suas asserções ou prazo.
 - A busca no banco foi preparada independentemente do transporte HTTP. Usa word_similarity com limiar 0,3 para encontrar um primeiro nome dentro do nome completo, com ordenação estável e até 20 resultados mínimos. Os 24 testes de modelo passaram, com extensões em public e extensions. Serviço transacional e contratos prontos, endpoint e campo de busca aguardam a decisão de privacidade. Nenhuma dependência adicionada.
-- A suíte completa encontrou timeout de cinco segundos em dois testes de autenticação enquanto vários arquivos geravam e verificavam hashes Argon2 reais ao mesmo tempo. A execução dos arquivos da API foi serializada para evitar concorrência de CPU/memória no computador de quatro núcleos. Asserções, algoritmos, parâmetros e prazos dos testes foram preservados. Nova execução de pnpm check em andamento.
+- A suíte completa encontrou timeout de cinco segundos em dois testes de autenticação enquanto vários arquivos geravam e verificavam hashes Argon2 reais ao mesmo tempo. A execução dos arquivos da API foi serializada para evitar concorrência de CPU/memória no computador de quatro núcleos. Asserções, algoritmos, parâmetros e prazos dos testes foram preservados. A repetição de pnpm check passou com 183 testes e build. Os 12 e2e e a auditoria sem vulnerabilidades também passaram. Checkpoints de código em 5696a63 e 64e222a.
 
 Decisão pendente
 - O bloco especifica busca de nome em query string, e o AGENTS.md proíbe dados pessoais em URLs. Foi proposta busca POST com o nome no corpo, aguardando resposta. As demais entregas seguem em implementação.
@@ -149,6 +149,7 @@ O Bloco 3 prepara somente o casco PWA. VitePWA gera o manifesto e o service work
 | D-002 | 2026-12-07 | Testes de banco criam bancos descartáveis exclusivamente no PostgreSQL local | Validar migration em banco vazio e isolar efeitos | Limpar tabelas compartilhadas entre testes | Implementada |
 | D-003 | 2026-12-07 | Bloqueios persistentes por HMAC de conta/IP, protegidos por AUTH_SECRET | Preservar o bloqueio entre reinícios e evitar identificadores brutos nessa tabela | Bloqueio apenas em memória | Implementada |
 | D-004 | 2026-12-07 | Token CSRF derivado do token de sessão e recebido no login ou auth/me | Vincular o cabeçalho à sessão e permitir recuperar o token após recarregar a página | Token compartilhado entre sessões | Implementada |
+| D-005 | 2026-12-07 | Busca de aluno por POST /api/students/search com q no corpo | O AGENTS.md proíbe dados pessoais em URLs, e o Bloco 4 prevê GET com nome na query string | Manter GET como está no plano | Proposta, aguardando o humano |
 
 Decisões grandes ganham arquivo próprio em `docs/adr/NNNN-titulo.md`.
 
@@ -192,6 +193,8 @@ Decisões grandes ganham arquivo próprio em `docs/adr/NNNN-titulo.md`.
 ---
 
 ## 7. Pendências do humano (fora do código)
+
+**Bloco 4:** decidir a proposta D-005. O restante da fatia de ocorrências está implementado e validado. A rota HTTP e o campo de busca ainda não foram integrados por dependerem dessa decisão.
 
 **Agora (antes ou junto do Bloco 0):**
 - [ ] **Descobrir se a escola-piloto é estadual (usa o SIGE)** e **o que a coordenação ainda faz fora do SIGE** (papel, Word, mensagens, boca a boca). Essa resposta decide o recorte do projeto.
@@ -255,6 +258,16 @@ Decisões grandes ganham arquivo próprio em `docs/adr/NNNN-titulo.md`.
 ```
 
 ### Entradas
+
+### 2026-12-07 — Bloco 4, checkpoint de ocorrências — Codex / GPT-6
+
+Resultado parcial, aguardando a decisão D-005. Registro em três passos, listas, correção, histórico, linha do tempo, responsável, anotações, retorno, estados, exclusão lógica e configuração SIGE estão implementados. O professor registra em três telas e oito interações no e2e. A busca no PostgreSQL já tolera acentos, caixa e erro no primeiro nome dentro do nome completo, com até 20 resultados. Sua rota HTTP e o campo na interface aguardam a escolha do humano entre o GET do plano e o POST proposto para manter nomes fora de URLs.
+
+Contratos ficam em shared/occurrences.ts, regras em policies e modules/occurrences, e as páginas em apps/web/src/pages. Criação usa idempotência com lock por id e UUIDv7 no navegador. Mudanças por recurso usam FOR UPDATE e transação com auditoria. Registros antigos continuam corrigíveis após desativar o aluno ou tipo. Os cinco exemplos do seed foram conferidos com AVALIACAO e já correspondem ao roteiro.
+
+pnpm check passou com 183 testes Vitest e build. pnpm e2e passou com 12 cenários Chromium, incluindo axe nas telas novas, 360 px com letra a 200%, reenvio após resposta incerta, SIGE, permissão, reabertura e exclusão confirmada. pnpm audit não encontrou vulnerabilidades. A suíte da API executa arquivos em sequência para evitar disputa de recursos entre hashes Argon2 reais. Não foram reduzidas asserções, parâmetros de segurança ou prazos dos testes. O build mantém os avisos conhecidos de use client.
+
+Código salvo na branch block-04-occurrences, sem merge, tag nova ou push. Para retomar, ler AGENTS e este estado, receber a decisão D-005 e integrar a busca ao assistente. Depois testar autorização da rota e busca pelo navegador, rodar os comandos de verificação e finalizar o bloco. Não reiniciar os blocos concluídos.
 
 ### 2026-12-07 — Bloco 3 concluído — Codex / GPT-6.1-sol
 
