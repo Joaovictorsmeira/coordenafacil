@@ -1,3 +1,4 @@
+import { timingSafeEqual } from "node:crypto";
 import cookie from "@fastify/cookie";
 import rateLimit from "@fastify/rate-limit";
 import type { FastifyInstance } from "fastify";
@@ -52,7 +53,11 @@ export async function registerAuthentication(
     }
     if (!["GET", "HEAD", "OPTIONS"].includes(request.method)) {
       const expected = login ? "login" : csrfToken(request.auth?.token ?? "");
-      if (request.headers["x-csrf-token"] !== expected) throw new ApiError(403, "CSRF_REQUIRED");
+      const provided = request.headers["x-csrf-token"];
+      const supplied = Buffer.from(typeof provided === "string" ? provided : "");
+      const expectedBytes = Buffer.from(expected);
+      if (supplied.length !== expectedBytes.length || !timingSafeEqual(supplied, expectedBytes))
+        throw new ApiError(403, "CSRF_REQUIRED");
     }
     if (
       request.auth?.user.mustChangePassword &&

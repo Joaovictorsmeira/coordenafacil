@@ -107,7 +107,7 @@ Detalhes e limites em `docs/BLUEPRINT.md` §9 e §14. O resumo que você **não 
 | `pnpm db:seed:reference` | adiciona tipos de ocorrência e configurações iniciais ausentes, em qualquer ambiente |
 | `pnpm db:seed` | adiciona dados fictícios em `development`/`demo`; recusa `production` e preserva os registros existentes |
 | `pnpm db:reset` | recria `coordenafacil_dev` no Docker local, aplica migrations e dados de referência; exige `development` |
-| `pnpm admin:create` | entrada reservada; retorna erro até o módulo de usuários permitir criar a primeira conta de direção |
+| `pnpm admin:create` | cria a primeira direção usando ADMIN_NAME e ADMIN_EMAIL, exibe senha provisória uma vez e exige troca no primeiro acesso |
 | `pnpm dev` | sobe API e web em modo desenvolvimento |
 | `pnpm check` | formatação + lint + tipos + testes unitários e de integração + build |
 | `pnpm e2e` | testes ponta a ponta (Playwright) |

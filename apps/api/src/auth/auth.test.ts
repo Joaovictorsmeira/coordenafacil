@@ -264,7 +264,7 @@ describe("authentication and route authorization", () => {
     ).toBe(false);
   });
   it("rejects common passwords and missing or cross-session CSRF headers", async () => {
-    for (const word of ["1234567890", "password123", "short"])
+    for (const word of ["1234567890", "password123", "short", "          ", "         a"])
       expect(() => validatePassword(word)).toThrow();
     const actor = await account(),
       other = await account();

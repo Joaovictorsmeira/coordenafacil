@@ -17,7 +17,7 @@ type AppEnvironment = ReturnType<typeof readConfig>["APP_ENV"];
 export function buildApp(
   environment: AppEnvironment,
   webRoot?: string,
-  options: { auth?: AuthService; logStream?: Writable } = {},
+  options: { auth?: AuthService; logStream?: Writable; input?: NodeJS.ProcessEnv } = {},
 ) {
   const app = Fastify({
     bodyLimit: 16384,
@@ -56,19 +56,17 @@ export function buildApp(
     await secured.register(helmet);
     let auth = options.auth;
     if (!auth) {
+      const input = options.input ?? process.env;
       const connection = connectDatabase({
-        ...process.env,
+        ...input,
         APP_ENV: environment,
         DATABASE_URL:
-          process.env.DATABASE_URL ??
+          input.DATABASE_URL ??
           (environment === "development"
             ? "postgresql://coordenafacil:local_dev@127.0.0.1:5432/coordenafacil_dev"
             : undefined),
       });
-      auth = new AuthService(
-        connection.db,
-        readAuthSecret({ ...process.env, APP_ENV: environment }),
-      );
+      auth = new AuthService(connection.db, readAuthSecret({ ...input, APP_ENV: environment }));
       secured.addHook("onClose", () => connection.client.end());
     }
     await registerAuthentication(secured, auth, environment !== "development");

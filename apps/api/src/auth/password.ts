@@ -29,7 +29,7 @@ const commonPasswords = new Set([
 ]);
 export function validatePassword(value: string) {
   const normalized = value.normalize("NFKC").toLowerCase().trim();
-  if (value.length < 10 || value.length > 1024 || commonPasswords.has(normalized)) {
+  if (normalized.length < 10 || value.length > 1024 || commonPasswords.has(normalized)) {
     throw new ApiError(400, "WEAK_PASSWORD");
   }
 }
