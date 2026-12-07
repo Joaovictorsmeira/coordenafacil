@@ -1,4 +1,5 @@
 import { databaseCommand } from "../apps/api/src/db/commands.ts";
+import { ApiError } from "../apps/api/src/errors.ts";
 
 try {
   await databaseCommand(process.argv[2], process.env);
@@ -13,9 +14,11 @@ try {
   ];
   const message = error instanceof Error ? error.message : "";
   console.error(
-    messages.includes(message)
-      ? message
-      : "Falha no comando de banco. Verifique o ambiente e a conexão.",
+    error instanceof ApiError
+      ? error.code
+      : messages.includes(message)
+        ? message
+        : "Falha no comando de banco. Verifique o ambiente e a conexão.",
   );
   process.exitCode = 1;
 }

@@ -14,7 +14,7 @@ describe("public API", () => {
 
   it("returns a stable error for an unknown API route", async () => {
     const response = await app.inject("/api/missing");
-    expect(response.statusCode).toBe(404);
-    expect(response.json()).toEqual({ code: "NOT_FOUND", message: "Resource not found" });
+    expect(response.statusCode).toBe(401);
+    expect(response.json()).toEqual({ code: "UNAUTHENTICATED", message: "UNAUTHENTICATED" });
   });
 });

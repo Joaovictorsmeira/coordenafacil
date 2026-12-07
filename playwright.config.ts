@@ -7,7 +7,14 @@ export default defineConfig({
   webServer: {
     command: "node apps/api/dist/server.js",
     url: `${baseURL}/health`,
-    env: { APP_ENV: "demo", STORAGE_DRIVER: "supabase", PORT: "4174", HOST: "127.0.0.1" },
+    env: {
+      APP_ENV: "demo",
+      STORAGE_DRIVER: "supabase",
+      PORT: "4174",
+      HOST: "127.0.0.1",
+      AUTH_SECRET: "playwright-only-auth-secret-2026!",
+      DATABASE_URL: "postgresql://coordenafacil:local_dev@127.0.0.1:5432/coordenafacil_test",
+    },
     reuseExistingServer: false,
   },
 });

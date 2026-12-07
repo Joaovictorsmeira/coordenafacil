@@ -1,37 +1,92 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import type { Writable } from "node:stream";
 import type { Health } from "@coordenafacil/shared";
+import helmet from "@fastify/helmet";
 import fastifyStatic from "@fastify/static";
-import Fastify from "fastify";
-import type { readConfig } from "./config.ts";
+import Fastify, { LogController } from "fastify";
+import { ZodError } from "zod";
+import { registerAuthentication } from "./auth/plugin.ts";
+import { AuthService } from "./auth/service.ts";
+import { readAuthSecret, type readConfig } from "./config.ts";
+import { connectDatabase } from "./db/connection.ts";
+import { ApiError } from "./errors.ts";
+import { loggerOptions } from "./logger.ts";
 
 type AppEnvironment = ReturnType<typeof readConfig>["APP_ENV"];
-
-export function buildApp(environment: AppEnvironment, webRoot?: string) {
-  const app = Fastify();
-  app.get("/health", async (): Promise<Health> => ({ status: "ok" }));
+export function buildApp(
+  environment: AppEnvironment,
+  webRoot?: string,
+  options: { auth?: AuthService; logStream?: Writable; input?: NodeJS.ProcessEnv } = {},
+) {
+  const app = Fastify({
+    bodyLimit: 16384,
+    trustProxy: environment === "development" ? false : (_address: string, hop: number) => hop < 1,
+    logController: new LogController({ disableRequestLogging: true }),
+    logger: { ...loggerOptions, ...(options.logStream ? { stream: options.logStream } : {}) },
+  });
+  app.setErrorHandler((error, _request, reply) => {
+    if (error instanceof ZodError)
+      return reply.code(400).send({ code: "INVALID_INPUT", message: "INVALID_INPUT" });
+    const status =
+      error instanceof ApiError
+        ? error.statusCode
+        : error &&
+            typeof error === "object" &&
+            "statusCode" in error &&
+            typeof error.statusCode === "number" &&
+            error.statusCode < 500
+          ? error.statusCode
+          : 500;
+    const code =
+      error instanceof ApiError
+        ? error.code
+        : status === 429
+          ? "RATE_LIMITED"
+          : status < 500
+            ? "INVALID_REQUEST"
+            : "INTERNAL_ERROR";
+    if (status === 500) app.log.error({ code }, "Request failed");
+    return reply.code(status).send({ code, message: code });
+  });
   app.setNotFoundHandler((_request, reply) =>
     reply.code(404).send({ code: "NOT_FOUND", message: "Resource not found" }),
   );
-
-  if (webRoot) {
-    app.register(async (web) => {
+  app.register(async (secured) => {
+    await secured.register(helmet);
+    let auth = options.auth;
+    if (!auth) {
+      const input = options.input ?? process.env;
+      const connection = connectDatabase({
+        ...input,
+        APP_ENV: environment,
+        DATABASE_URL:
+          input.DATABASE_URL ??
+          (environment === "development"
+            ? "postgresql://coordenafacil:local_dev@127.0.0.1:5432/coordenafacil_dev"
+            : undefined),
+      });
+      auth = new AuthService(connection.db, readAuthSecret({ ...input, APP_ENV: environment }));
+      secured.addHook("onClose", () => connection.client.end());
+    }
+    await registerAuthentication(secured, auth, environment !== "development");
+    secured.get("/health", async (): Promise<Health> => ({ status: "ok" }));
+    if (webRoot) {
       const template = await readFile(join(webRoot, "index.html"), "utf8");
       const html = template.replace('data-app-env="development"', `data-app-env="${environment}"`);
-      await web.register(fastifyStatic, {
+      await secured.register(fastifyStatic, {
         root: join(webRoot, "assets"),
         prefix: "/assets/",
         immutable: true,
         maxAge: "1y",
       });
-      web.get("/*", (request, reply) => {
+      secured.get("/*", (request, reply) => {
         const path = request.url.split("?", 1)[0] ?? "/";
-        if (path === "/api" || path.startsWith("/api/") || path.includes(".")) {
+        if (path === "/api" || path.startsWith("/api/") || path.includes("."))
           return reply.callNotFound();
-        }
         return reply.type("text/html").header("Cache-Control", "no-store").send(html);
       });
-    });
-  }
+    }
+  });
   return app;
 }

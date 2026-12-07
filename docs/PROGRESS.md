@@ -8,19 +8,19 @@
 
 ## 1. Estado atual (sobrescreva a cada sessão)
 
-- **Último bloco concluído:** 1 — Modelo de dados mínimo
-- **Bloco atual:** 2 — Login, permissões e auditoria. Aguardando autorização para iniciar.
-- **Última tag:** `block-01-done`
-- **Último commit principal de implementação:** `27d930e`
-- **Saúde:** `pnpm check` passou (42 testes Vitest e build); `pnpm e2e` passou (1 teste Chromium); `pnpm audit` registrou zero vulnerabilidades.
-- **Próximo passo:** após autorização, ler o Bloco 2 em `docs/BLOCKS.md` e registrar o plano antes de implementar.
+- **Último bloco concluído:** 2 — Login, permissões e auditoria
+- **Bloco atual:** 3 — Fundação da interface. Aguardando autorização para iniciar.
+- **Última tag:** `block-02-done`
+- **Último commit principal de implementação:** `0d2bb57`
+- **Saúde:** `pnpm check` passou (149 testes Vitest e build); `pnpm e2e` passou (1 teste Chromium, após repetir um timeout do axe); `pnpm audit` registrou zero vulnerabilidades.
+- **Próximo passo:** após autorização, ler o Bloco 3 em `docs/BLOCKS.md` e registrar o plano antes de implementar.
 - **Ambiente local:** Docker Desktop 4.101.0 com Docker Engine 29.10.1. O PostgreSQL 17 aceita conexões independentes nos bancos de desenvolvimento e de teste.
 
 ### Em andamento (checkpoints da sessão atual)
 
 > Atualize em cada checkpoint. Se a cota acabar, a outra ferramenta continua daqui.
 
-Nenhum bloco em execução. O diário contém os resultados e as decisões do Bloco 1.
+Nenhum bloco em execução. O diário contém a implementação e a verificação do Bloco 2.
 
 ---
 
@@ -30,7 +30,7 @@ Nenhum bloco em execução. O diário contém os resultados e as decisões do Bl
 |---|---|---|---|---|---|
 | 0 | Base do projeto | ✅ concluído | Codex / GPT-6 | 2026-12-07 | `block-00-done` |
 | 1 | Modelo de dados mínimo | ✅ concluído | Codex / GPT-6.1-sol | 2026-12-07 | `block-01-done` |
-| 2 | Login, permissões e auditoria | ⬜ | | | |
+| 2 | Login, permissões e auditoria | ✅ concluído | Codex / GPT-6.1-sol | 2026-12-07 | `block-02-done` |
 | 3 | Fundação da interface | ⬜ | | | |
 | 4 | Ocorrências com acompanhamento (caso fictício completo) | ⬜ | | | |
 | 5 | Publicação de demonstração (Supabase + Render) | ⬜ | | | |
@@ -68,10 +68,20 @@ RLS está habilitado nas dez tabelas, sem políticas. A migration revoga privil�
 `db:reset` recria apenas o banco de desenvolvimento no Docker local, aplica migrations e referências. `db:seed:reference` adiciona apenas tipos e configurações ausentes, preservando ajustes da escola. `db:seed` cria dados pt-BR fictícios com Faker, IDs estáveis e senha argon2id. A transação e o advisory lock permitem repetir o seed e preservam dados existentes. SIGE, anexos e voz começam desativados. O prazo de retenção permanece pendente de definição com a escola.
 
 ### Autenticação, permissões e auditoria
-As contas fictícias já têm senha argon2id compatível com o blueprint. O login, a matriz de permissões e a auditoria de endpoints entram no módulo de acesso. `admin:create` informa a indisponibilidade até esse módulo. Os cinco casos e sua nota fictícia ganham entradas de auditoria durante o seed, sem conteúdo sensível.
+O módulo `apps/api/src/auth` implementa login, consulta da sessão, logout e troca de senha. O cookie session é HttpOnly, SameSite=Lax e Secure fora de development. O token aleatório de 32 bytes fica somente no cookie e seu SHA-256 é guardado em sessions. A expiração absoluta é de 12 horas, com 2 horas de inatividade. As constantes e o relógio injetável ficam em auth/service.ts.
+
+O token CSRF é derivado do token de sessão e retornado no login e em auth/me. O login exige `x-csrf-token: login` e os demais POSTs exigem o token CSRF da sessão, comparado em tempo constante. O servidor mantém CORS fechado. Contas com must_change_password podem apenas consultar a sessão, trocar a senha e sair. A troca rotaciona a sessão e invalida todas as anteriores.
+
+As senhas usam argon2id, mínimo de 10 caracteres úteis e uma lista embutida de senhas comuns em auth/password.ts. Login inválido e conta desativada retornam o mesmo código INVALID_CREDENTIALS. Cinco falhas por conta/IP geram espera inicial de 15 minutos, crescente até 24 horas. A migration 0002 cria login_throttles com RLS e revogação condicional, persistindo somente HMAC do par conta/IP, contagem e prazo de bloqueio. Um login bem-sucedido limpa o bloqueio desse par. O limite adicional por IP é de 20 tentativas por minuto.
+
+A matriz de permissões, os contratos públicos e as ações oficiais de auditoria estão em packages/shared/src/auth.ts. O servidor usa policies/can, requireAuth e requirePermission. As rotas de gestão em modules/users permitem listar, criar, desativar e redefinir senha somente pela direção. A senha provisória aparece na resposta de criação ou redefinição. Desativação e redefinição invalidam as sessões existentes.
+
+`pnpm admin:create` lê ADMIN_NAME e ADMIN_EMAIL do ambiente, cria a primeira direção e exibe a senha provisória uma vez. Uma transação com advisory lock impede duas criações iniciais concorrentes. As contas fictícias de demonstração já têm uma direção.
+
+O serviço audit/logAudit valida a estrutura e os metadados com Zod. Login, logout, falhas de login, troca de senha, criação, listagem, desativação e redefinição são auditados. As mudanças de banco e seus eventos compartilham transações. Falhas de login são confirmadas na transação antes do retorno 401. A API retorna erros estáveis e genéricos. Pino usa redação de segredos e dados pessoais, serializers mínimos e logging automático de requisições desativado. Helmet está habilitado.
 
 ### API
-`GET /health` é público e devolve `{ "status": "ok" }` para verificar o processo. O prefixo `/api` está reservado. Uma rota desconhecida da API devolve HTTP 404 e o código `NOT_FOUND`.
+`GET /health` é público. O login POST /api/auth/login é público com cabeçalho CSRF. GET /api/auth/me, POST /api/auth/logout e POST /api/auth/password exigem sessão. GET e POST /api/users, POST /api/users/:id/deactivate e POST /api/users/:id/password-reset exigem direção. Todos os POSTs exigem CSRF. Rota API desconhecida exige sessão e então devolve NOT_FOUND. O README contém os corpos de entrada e um exemplo completo em PowerShell.
 
 ### Interface
 A página `/` exibe o nome do projeto e um link de início acessível pelo teclado. O modo `demo` exibe o aviso de dados fictícios. Textos em `apps/web/src/strings/pt-BR.ts`. O Vite encaminha `/health` e `/api` para o Fastify durante o desenvolvimento. O Fastify serve a página e seus arquivos compilados na mesma origem. HTML usa `no-store` e arquivos versionados usam cache longo.
@@ -79,7 +89,7 @@ A página `/` exibe o nome do projeto e um link de início acessível pelo tecla
 ### Testes
 `pnpm check` executa Biome, tipos, Vitest e build. Os testes de integração de `src/db/model.test.ts` usam PostgreSQL real. Criam bancos descartáveis com prefixo `coordenafacil_test_` e removem somente esses bancos ao final. A conexão-base de teste exige host local e nome `coordenafacil_test`, com usuário capaz de criar bancos. As mesmas verificações rodam com extensões em public e extensions. Os testes cobrem integridade, RLS, revogação condicional de privilégios, auditoria imutável, busca, rollback e repetição dos seeds, senha e migrations concorrentes. As simulações de papéis anon/authenticated são revertidas em transação.
 
-Para um arquivo, use `pnpm --filter @coordenafacil/api test src/db/model.test.ts`. Os testes existentes cobrem contrato, configuração, API e página inicial. `pnpm e2e` verifica o serviço compilado no navegador.
+Para um arquivo, use `pnpm --filter @coordenafacil/api test src/db/model.test.ts`. O helper apps/api/test/database.ts disponibiliza bancos temporários para novas suítes. A suíte auth/auth.test.ts gera a matriz de cada rota cadastrada com todos os papéis e sem sessão. Um teste compara esse catálogo com as rotas registradas, para detectar novas rotas sem cobertura. policies/policies.test.ts cobre todas as ações e papéis, inclusive autoria, janela de edição e retirada por possível duplicidade. Os testes existentes também cobrem contrato, configuração, API e página inicial. `pnpm e2e` verifica o serviço compilado no navegador.
 
 ### Publicação (Supabase + Render)
 _(preencher no Bloco 5: URL da demonstração, região escolhida, como migrar, como retomar o projeto pausado, variáveis no Render — **nomes, nunca valores**)_
@@ -88,7 +98,7 @@ _(preencher no Bloco 5: URL da demonstração, região escolhida, como migrar, c
 _(preencher nos Blocos 9, 10 e 11; se o Bloco 9 for pulado, escreva por quê)_
 
 ### Variáveis de ambiente
-`APP_ENV` seleciona `development`, `demo` ou `production`. `STORAGE_DRIVER` aceita `local` no desenvolvimento e exige `supabase` nos ambientes publicados. `PORT` (padrão 3000) e `HOST` controlam o servidor. `DATABASE_URL` e `TEST_DATABASE_URL` em `.env.example` documentam as conexões dos dois bancos locais para o próximo bloco. Somente o nome do ambiente é enviado à página.
+`APP_ENV` seleciona development, demo ou production. STORAGE_DRIVER aceita local em desenvolvimento e exige supabase nos ambientes publicados. PORT e HOST controlam o servidor. DATABASE_URL aponta para o banco da aplicação. TEST_DATABASE_URL exige o banco local coordenafacil_test. AUTH_SECRET exige pelo menos 32 caracteres aleatórios nos ambientes publicados. Em desenvolvimento, a ausência desse segredo usa uma chave pública exclusiva dos dados fictícios. ADMIN_NAME e ADMIN_EMAIL são entradas apenas para admin:create. Somente o nome do ambiente é enviado à página.
 
 ---
 
@@ -100,6 +110,8 @@ _(preencher nos Blocos 9, 10 e 11; se o Bloco 9 for pulado, escreva por quê)_
 |---|---|---|---|---|---|
 | D-001 | 2026-12-07 | Seed usa IDs derivados de chaves estáveis, transação e advisory lock | Repetição e concorrência preservam registros e senhas | Apagar e reinserir dados | Implementada |
 | D-002 | 2026-12-07 | Testes de banco criam bancos descartáveis exclusivamente no PostgreSQL local | Validar migration em banco vazio e isolar efeitos | Limpar tabelas compartilhadas entre testes | Implementada |
+| D-003 | 2026-12-07 | Bloqueios persistentes por HMAC de conta/IP, protegidos por AUTH_SECRET | Preservar o bloqueio entre reinícios e evitar identificadores brutos nessa tabela | Bloqueio apenas em memória | Implementada |
+| D-004 | 2026-12-07 | Token CSRF derivado do token de sessão e recebido no login ou auth/me | Vincular o cabeçalho à sessão e permitir recuperar o token após recarregar a página | Token compartilhado entre sessões | Implementada |
 
 Decisões grandes ganham arquivo próprio em `docs/adr/NNNN-titulo.md`.
 
@@ -122,11 +134,15 @@ Decisões grandes ganham arquivo próprio em `docs/adr/NNNN-titulo.md`.
 | `@faker-js/faker` | 1 | Dados fictícios reprodutíveis em pt-BR | Dados pessoais escritos manualmente |
 | `argon2` | 1 | Senhas de demonstração com argon2id | Hash provisório incompatível com o login |
 | esbuild 0.25.12 no carregador legado do drizzle-kit | 1 | Override elimina GHSA-67mh-4wv8-2f99 na dependência transitiva. A geração de migrations foi verificada após o ajuste | Manter a versão vulnerável solicitada pelo carregador |
+| `@fastify/cookie` | 2 | Processar e emitir cookies com os atributos previstos | Implementação manual do protocolo |
+| `@fastify/helmet` | 2 | Cabeçalhos de segurança padronizados | Manutenção manual dos cabeçalhos |
+| `@fastify/rate-limit` | 2 | Limitar tentativas por IP | Contador HTTP próprio |
 
 ---
 
 ## 6. Ideias e dívidas técnicas (fora do escopo do bloco em que apareceram)
 
+- Adicionar limpeza periódica de sessões expiradas e chaves antigas de bloqueio, alinhada ao trabalho de retenção.
 - O drizzle-kit ainda traz dois pacotes transitivos descontinuados, `@esbuild-kit/core-utils` e `@esbuild-kit/esm-loader`. O esbuild vulnerável solicitado por eles foi substituído por override. A auditoria atual passou. Rever a necessidade do override ao atualizar o drizzle-kit.
 
 ---
@@ -195,6 +211,20 @@ Decisões grandes ganham arquivo próprio em `docs/adr/NNNN-titulo.md`.
 ```
 
 ### Entradas
+
+### 2026-12-07 — Bloco 2 concluído — Codex / GPT-6.1-sol
+
+Foram implementados login, consulta da sessão, logout, troca obrigatória de senha e gestão de usuários pela direção. O comando admin:create cria a primeira direção com senha provisória exibida uma vez. As senhas usam argon2id e a política rejeita senhas curtas, apenas espaços e itens da lista comum. Cookies, CSRF, expiração, políticas centrais e auditoria estão conectados ao Fastify. As respostas não contêm hashes de senha.
+
+A migration 0002 cria login_throttles para bloquear o par conta/IP de forma persistente e sem armazenar esses identificadores brutos. AUTH_SECRET é obrigatório ao publicar. Os papéis de acesso e eventos oficiais são compartilhados pelo pacote shared. O README documenta o contrato da API e o fluxo de cookies e CSRF para o Bloco 3.
+
+`pnpm check` passou com 149 testes e build. A suíte cobre cada rota e papel, ausência de sessão, autoria e prazo de edição nas políticas, cookies seguros, bloqueio progressivo e por IP, expiração, troca de senha, CSRF, CORS fechado, revogação de sessões, auditoria e redação dos logs. A criação inicial foi testada em banco vazio pelo comando real, inclusive com APP_ENV=production sobre dados exclusivamente fictícios e locais.
+
+`pnpm e2e` passou com 1 cenário. Houve um timeout inicial durante a avaliação do axe. A repetição com os mesmos testes e verificações passou em 7,7 segundos. `pnpm audit` registrou zero vulnerabilidades. A comparação do drizzle-kit confirmou que o schema e as migrations correspondem.
+
+A migration foi aplicada ao banco local de desenvolvimento. Pela origem do Vite, um login de direção fictícia permitiu listar os seis usuários e sair com HTTP 204. O exemplo PowerShell foi ajustado para enviar JSON também no logout.
+
+A implementação segue o blueprint. Sessões expiradas e chaves antigas de bloqueio ainda precisam de rotina periódica de limpeza. Os testes de contas e permissões do usuário final pela interface entram com o Bloco 3. O próximo passo é a fundação da interface.
 
 ### 2026-12-07 — Bloco 1 concluído — Codex / GPT-6.1-sol
 

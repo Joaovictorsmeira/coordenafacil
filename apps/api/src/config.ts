@@ -43,3 +43,11 @@ export function readDatabaseUrl(input: NodeJS.ProcessEnv, test = false) {
   }
   return result.data;
 }
+
+export function readAuthSecret(input: NodeJS.ProcessEnv) {
+  const value =
+    input.AUTH_SECRET ||
+    (input.APP_ENV === "development" ? "development-only-auth-secret-2026!" : undefined);
+  if (!value || value.length < 32) throw new Error("Invalid authentication configuration");
+  return value;
+}
