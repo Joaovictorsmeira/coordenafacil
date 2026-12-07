@@ -15,6 +15,7 @@ export async function registerAuthentication(
   app: FastifyInstance,
   auth: AuthService,
   secure: boolean,
+  environment: "development" | "demo" | "production",
 ) {
   await app.register(cookie);
   await app.register(rateLimit, {
@@ -46,6 +47,7 @@ export async function registerAuthentication(
     const path = request.url.split("?")[0] ?? "";
     if (!path.startsWith("/api/") && path !== "/api") return;
     reply.header("Cache-Control", "no-store");
+    if (request.method === "GET" && path === "/api/public/config") return;
     const login = path === "/api/auth/login" && request.method === "POST";
     if (!login) {
       request.auth = await auth.authenticate(request.cookies.session);
@@ -68,6 +70,7 @@ export async function registerAuthentication(
   });
   registerAuthRoutes(app, auth, secure);
   registerUserRoutes(app, new UserService(auth.db));
+  app.get("/api/public/config", async () => ({ environment }));
   app.all("/api/*", (_request, reply) => reply.callNotFound());
   app.all("/api", (_request, reply) => reply.callNotFound());
 }

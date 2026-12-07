@@ -8,19 +8,19 @@
 
 ## 1. Estado atual (sobrescreva a cada sessão)
 
-- **Último bloco concluído:** 2 — Login, permissões e auditoria
-- **Bloco atual:** 3 — Fundação da interface. Aguardando autorização para iniciar.
-- **Última tag:** `block-02-done`
-- **Último commit principal de implementação:** `0d2bb57`
-- **Saúde:** `pnpm check` passou (149 testes Vitest e build); `pnpm e2e` passou (1 teste Chromium, após repetir um timeout do axe); `pnpm audit` registrou zero vulnerabilidades.
-- **Próximo passo:** após autorização, ler o Bloco 3 em `docs/BLOCKS.md` e registrar o plano antes de implementar.
+- **Último bloco concluído:** 3 — Fundação da interface
+- **Bloco atual:** 4 — Ocorrências com acompanhamento. Aguardando autorização para iniciar.
+- **Última tag:** `block-03-done`
+- **Último commit principal de implementação:** `36456b6`
+- **Saúde:** `pnpm check` passou (154 testes Vitest e build); `pnpm e2e` passou (8 testes Chromium); `pnpm audit` registrou zero vulnerabilidades.
+- **Próximo passo:** após autorização, ler o Bloco 4 em `docs/BLOCKS.md` e registrar o plano antes de implementar.
 - **Ambiente local:** Docker Desktop 4.101.0 com Docker Engine 29.10.1. O PostgreSQL 17 aceita conexões independentes nos bancos de desenvolvimento e de teste.
 
 ### Em andamento (checkpoints da sessão atual)
 
 > Atualize em cada checkpoint. Se a cota acabar, a outra ferramenta continua daqui.
 
-Nenhum bloco em execução. O diário contém a implementação e a verificação do Bloco 2.
+Nenhum bloco em execução. O diário registra a implementação e a verificação do Bloco 3.
 
 ---
 
@@ -31,7 +31,7 @@ Nenhum bloco em execução. O diário contém a implementação e a verificaçã
 | 0 | Base do projeto | ✅ concluído | Codex / GPT-6 | 2026-12-07 | `block-00-done` |
 | 1 | Modelo de dados mínimo | ✅ concluído | Codex / GPT-6.1-sol | 2026-12-07 | `block-01-done` |
 | 2 | Login, permissões e auditoria | ✅ concluído | Codex / GPT-6.1-sol | 2026-12-07 | `block-02-done` |
-| 3 | Fundação da interface | ⬜ | | | |
+| 3 | Fundação da interface | ✅ concluído | Codex / GPT-6.1-sol | 2026-12-07 | `block-03-done` |
 | 4 | Ocorrências com acompanhamento (caso fictício completo) | ⬜ | | | |
 | 5 | Publicação de demonstração (Supabase + Render) | ⬜ | | | |
 | 6 | Alunos, turmas, transferência e importação CSV | ⬜ | | | |
@@ -59,11 +59,11 @@ Node.js 26, pnpm 10.34.9 e Docker Compose v2. Copie `.env.example` para `.env`. 
 `apps/api` contém o Fastify e a configuração de ambiente, `apps/web` contém o React com Vite e `packages/shared` contém o contrato Zod. `scripts` reúne os comandos de banco, `e2e` contém o teste no navegador e `.github/workflows/check.yml` define a verificação do GitHub Actions.
 
 ### Banco de dados
-O Compose define PostgreSQL 17 com volume persistente e porta 5432 em `127.0.0.1`. Os bancos locais são `coordenafacil_dev` e `coordenafacil_test`. O schema Drizzle fica em `apps/api/src/db/schema.ts` e as migrations em `apps/api/src/db/migrations`. As dez tabelas são users, sessions, students, school_classes, enrollments, occurrence_types, occurrences, occurrence_notes, audit_log e settings.
+O Compose define PostgreSQL 17 com volume persistente e porta 5432 em `127.0.0.1`. Os bancos locais são `coordenafacil_dev` e `coordenafacil_test`. O schema Drizzle fica em `apps/api/src/db/schema.ts` e as migrations em `apps/api/src/db/migrations`. As tabelas da fatia vertical são users, sessions, students, school_classes, enrollments, occurrence_types, occurrences, occurrence_notes, audit_log e settings. O Bloco 2 acrescentou login_throttles.
 
 As migrations criam as extensões pg_trgm e unaccent, resolvem o schema real de cada extensão e criam o índice GIN sobre `normalize_name(full_name)`. A função normaliza acentos e caixa para a busca com limiar 0,3. Mudanças futuras no dicionário unaccent exigem revisar o índice. Matrículas validam o período e permitem apenas uma linha ativa por aluno. A matrícula administrativa do aluno é única quando preenchida.
 
-RLS está habilitado nas dez tabelas, sem políticas. A migration revoga privilégios dos papéis anon/authenticated quando existem. O registro de auditoria bloqueia UPDATE, DELETE e TRUNCATE por trigger. O executor serializa migrations com advisory lock na conexão única do pool e usa transações do Drizzle.
+RLS está habilitado nas onze tabelas, sem políticas. As migrations revogam privilégios dos papéis anon/authenticated quando existem. O registro de auditoria bloqueia UPDATE, DELETE e TRUNCATE por trigger. O executor serializa migrations com advisory lock na conexão única do pool e usa transações do Drizzle.
 
 `db:reset` recria apenas o banco de desenvolvimento no Docker local, aplica migrations e referências. `db:seed:reference` adiciona apenas tipos e configurações ausentes, preservando ajustes da escola. `db:seed` cria dados pt-BR fictícios com Faker, IDs estáveis e senha argon2id. A transação e o advisory lock permitem repetir o seed e preservam dados existentes. SIGE, anexos e voz começam desativados. O prazo de retenção permanece pendente de definição com a escola.
 
@@ -81,10 +81,18 @@ A matriz de permissões, os contratos públicos e as ações oficiais de auditor
 O serviço audit/logAudit valida a estrutura e os metadados com Zod. Login, logout, falhas de login, troca de senha, criação, listagem, desativação e redefinição são auditados. As mudanças de banco e seus eventos compartilham transações. Falhas de login são confirmadas na transação antes do retorno 401. A API retorna erros estáveis e genéricos. Pino usa redação de segredos e dados pessoais, serializers mínimos e logging automático de requisições desativado. Helmet está habilitado.
 
 ### API
-`GET /health` é público. O login POST /api/auth/login é público com cabeçalho CSRF. GET /api/auth/me, POST /api/auth/logout e POST /api/auth/password exigem sessão. GET e POST /api/users, POST /api/users/:id/deactivate e POST /api/users/:id/password-reset exigem direção. Todos os POSTs exigem CSRF. Rota API desconhecida exige sessão e então devolve NOT_FOUND. O README contém os corpos de entrada e um exemplo completo em PowerShell.
+`GET /health` é público. GET /api/public/config é público e informa somente o ambiente. O login POST /api/auth/login é público com cabeçalho CSRF. GET /api/auth/me, POST /api/auth/logout e POST /api/auth/password exigem sessão. GET e POST /api/users, POST /api/users/:id/deactivate e POST /api/users/:id/password-reset exigem direção. Todos os POSTs exigem CSRF. Rota API desconhecida exige sessão e então devolve NOT_FOUND. O README contém os corpos de entrada e um exemplo completo em PowerShell.
 
 ### Interface
-A página `/` exibe o nome do projeto e um link de início acessível pelo teclado. O modo `demo` exibe o aviso de dados fictícios. Textos em `apps/web/src/strings/pt-BR.ts`. O Vite encaminha `/health` e `/api` para o Fastify durante o desenvolvimento. O Fastify serve a página e seus arquivos compilados na mesma origem. HTML usa `no-store` e arquivos versionados usam cache longo.
+React Router controla /entrar, /trocar-senha, /, /sem-permissao e a página não encontrada. O início tem de dois a cinco cartões por papel, desabilitados para funções dos próximos blocos. A rota /usuarios verifica a permissão e mostra a página de acesso negado para os demais papéis. A gestão visual de usuários será construída na etapa correspondente.
+
+O cliente lib/http.ts usa fetch na mesma origem, valida respostas com Zod, envia CSRF em POSTs e notifica expiração. lib/session.tsx mantém sessão e formulários somente em memória, mostra aviso um minuto antes do prazo e abre nova entrada em diálogo ao expirar. O formulário permanece montado para a mesma conta. Outra conta remonta a página. Sair e recarregar descartam os campos.
+
+TanStack Query controla a abertura. A aplicação consulta /health e GET /api/public/config com limite de cinco segundos. A falha mantém a tela de recuperação e novas tentativas. O endpoint público devolve apenas o ambiente e participa da matriz automática de rotas. Login e auth/me também devolvem idleExpiresAt para o aviso de inatividade. A faixa de demonstração acompanha todas as telas.
+
+Os componentes estão em apps/web/src/components. Os tokens de cor e espaçamento usam CSS e Tailwind. A fonte Atkinson Hyperlegible Next é local, com base 18 px. A preferência de 100% a 200% é o único dado persistido em localStorage. Foco de página é aplicado no layout para preservar a navegação imediata pelo teclado. A checklist e as razões de contraste ficam em docs/ux-checklist.md.
+
+Todos os textos estão em strings/pt-BR.ts. O teste AST de JSX acusa texto visível ou rótulo fixo fora desse dicionário. O Vite encaminha health e API ao Fastify em desenvolvimento. O serviço compilado serve HTML, manifesto e service worker com no-store, e os assets versionados com cache longo.
 
 ### Testes
 `pnpm check` executa Biome, tipos, Vitest e build. Os testes de integração de `src/db/model.test.ts` usam PostgreSQL real. Criam bancos descartáveis com prefixo `coordenafacil_test_` e removem somente esses bancos ao final. A conexão-base de teste exige host local e nome `coordenafacil_test`, com usuário capaz de criar bancos. As mesmas verificações rodam com extensões em public e extensions. Os testes cobrem integridade, RLS, revogação condicional de privilégios, auditoria imutável, busca, rollback e repetição dos seeds, senha e migrations concorrentes. As simulações de papéis anon/authenticated são revertidas em transação.
@@ -95,7 +103,7 @@ Para um arquivo, use `pnpm --filter @coordenafacil/api test src/db/model.test.ts
 _(preencher no Bloco 5: URL da demonstração, região escolhida, como migrar, como retomar o projeto pausado, variáveis no Render — **nomes, nunca valores**)_
 
 ### Offline, duplicidade e voz
-_(preencher nos Blocos 9, 10 e 11; se o Bloco 9 for pulado, escreva por quê)_
+O Bloco 3 prepara somente o casco PWA. VitePWA gera o manifesto e o service worker com runtime Workbox embutido. O precache contém HTML, JavaScript, CSS, fontes WOFF2 e ícone. Navegações para API e health são excluídas do fallback, e não há cache de respostas da API. Offline com registros e sincronização fica para o Bloco 9, sujeito à confirmação da escola.
 
 ### Variáveis de ambiente
 `APP_ENV` seleciona development, demo ou production. STORAGE_DRIVER aceita local em desenvolvimento e exige supabase nos ambientes publicados. PORT e HOST controlam o servidor. DATABASE_URL aponta para o banco da aplicação. TEST_DATABASE_URL exige o banco local coordenafacil_test. AUTH_SECRET exige pelo menos 32 caracteres aleatórios nos ambientes publicados. Em desenvolvimento, a ausência desse segredo usa uma chave pública exclusiva dos dados fictícios. ADMIN_NAME e ADMIN_EMAIL são entradas apenas para admin:create. Somente o nome do ambiente é enviado à página.
@@ -137,12 +145,19 @@ Decisões grandes ganham arquivo próprio em `docs/adr/NNNN-titulo.md`.
 | `@fastify/cookie` | 2 | Processar e emitir cookies com os atributos previstos | Implementação manual do protocolo |
 | `@fastify/helmet` | 2 | Cabeçalhos de segurança padronizados | Manutenção manual dos cabeçalhos |
 | `@fastify/rate-limit` | 2 | Limitar tentativas por IP | Contador HTTP próprio |
+| `react-router-dom` | 3 | Rotas da interface previstas no blueprint | Roteamento manual |
+| `@tanstack/react-query` | 3 | Estado e repetição da abertura da aplicação | Ciclo próprio de tentativas |
+| `tailwindcss`, `@tailwindcss/vite` | 3 | Tokens e integração de estilos prevista no blueprint | Gerador próprio de utilitários |
+| `vite-plugin-pwa`, `workbox-window` | 3 | Manifesto, precache e registro do casco PWA | Service worker manual |
+| `@fontsource/atkinson-hyperlegible-next` | 3 | Fonte legível hospedada na mesma origem | Consulta a fonte de terceiros |
+| glob 14.0.6 na dependência do workbox-build | 3 | Corrigir quatro alertas moderados de glob/minimatch. Build e precache foram verificados após o override | Manter as versões vulneráveis pedidas pelo Workbox |
 
 ---
 
 ## 6. Ideias e dívidas técnicas (fora do escopo do bloco em que apareceram)
 
 - Adicionar limpeza periódica de sessões expiradas e chaves antigas de bloqueio, alinhada ao trabalho de retenção.
+- O build da SPA emite avisos de diretivas “use client” de dependências. O build e os testes de navegador passam. Rever esses avisos ao atualizar Vite e Rolldown.
 - O drizzle-kit ainda traz dois pacotes transitivos descontinuados, `@esbuild-kit/core-utils` e `@esbuild-kit/esm-loader`. O esbuild vulnerável solicitado por eles foi substituído por override. A auditoria atual passou. Rever a necessidade do override ao atualizar o drizzle-kit.
 
 ---
@@ -211,6 +226,22 @@ Decisões grandes ganham arquivo próprio em `docs/adr/NNNN-titulo.md`.
 ```
 
 ### Entradas
+
+### 2026-12-07 — Bloco 3 concluído — Codex / GPT-6.1-sol
+
+Foram implementados o login no navegador, troca de senha obrigatória, início por papel, acesso negado, página não encontrada e recuperação de conexão. Os componentes solicitados estão em components, com fonte local, tokens de contraste e tamanho ajustável. A checklist dos quinze princípios está em docs/ux-checklist.md. Os cartões das funções futuras aparecem desabilitados e identificados como “Em breve”.
+
+O cliente HTTP valida respostas e envia CSRF. A sessão fica em memória. O aviso de expiração permite continuar, e a nova entrada acontece em diálogo sem desmontar o formulário da mesma conta. A preferência de letra é o único dado persistido pela interface. O novo endpoint público informa apenas o ambiente. idleExpiresAt foi acrescentado às respostas de sessão para o aviso.
+
+O casco PWA usa manifesto, fonte e ícone locais e precache de arquivos estáticos. As respostas da API e health usam a rede. O Fastify agora serve index.html, manifesto, ícone e service worker explicitamente, com os cabeçalhos de cache adequados.
+
+A verificação pnpm check passou com 154 testes e build. Oito e2e passaram com banco local descartável e servidor compilado. Cobrem login real, troca obrigatória, saída, permissão, teclado, axe nas páginas, indisponibilidade, atraso na resposta, 360 px, letra a 200%, tamanho dos botões, faixa de demonstração, preservação de formulário e ausência da API no Cache Storage. O teste AST exige textos e rótulos centralizados.
+
+As primeiras rodadas encontraram rótulos acessíveis que omitiam o texto A−/A+, campos duplicados no diálogo fechado e ausência de index.html para o precache. Foram corrigidos. Outro teste revelou que o foco agendado podia chegar depois da navegação e interferir com a saída por teclado. O foco passou ao efeito de layout e o fluxo completo passou.
+
+A aparência foi inspecionada em desktop e em 360 px com 200% de letra. O login e a saída também passaram pelo servidor de desenvolvimento em 127.0.0.1:5173. A auditoria atual registrou zero vulnerabilidades após atualizar a dependência transitiva glob do Workbox. O build ainda emite avisos de diretivas “use client” das dependências, registrados como dívida.
+
+A implementação segue o blueprint. A validação com usuários e celular físico permanece no roteiro de avaliação. O próximo passo é o Bloco 4, ocorrências com acompanhamento.
 
 ### 2026-12-07 — Bloco 2 concluído — Codex / GPT-6.1-sol
 

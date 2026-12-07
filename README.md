@@ -1,6 +1,6 @@
 # CoordenaFácil
 
-Sistema de apoio à coordenação escolar, com página inicial, modelo de dados e API de login e gestão de usuários.
+Sistema de apoio à coordenação escolar, com login pelo navegador, troca de senha, início por papel e API de acesso e gestão de usuários.
 
 ## Rodar no computador
 
@@ -21,7 +21,7 @@ O desenvolvimento e os testes usam dados fictícios. Os comandos de banco e cont
 
 ## Dados fictícios e migrations
 
-`pnpm db:seed` cria 1 direção, 1 coordenação, 1 secretaria, 3 professores, 6 turmas, 120 alunos, 5 históricos de transferência e 5 casos do roteiro de avaliação. As contas usam os e-mails `direction@demo.example`, `coordination@demo.example`, `secretary@demo.example` e `teacher1@demo.example` até `teacher3@demo.example`. Todas usam inicialmente a senha de demonstração `Demo-escola-2026!`, armazenada como hash argon2id. Essas contas fictícias podem entrar diretamente pela API. As telas de login entram no Bloco 3.
+`pnpm db:seed` cria 1 direção, 1 coordenação, 1 secretaria, 3 professores, 6 turmas, 120 alunos, 5 históricos de transferência e 5 casos do roteiro de avaliação. As contas usam os e-mails `direction@demo.example`, `coordination@demo.example`, `secretary@demo.example` e `teacher1@demo.example` até `teacher3@demo.example`. Todas usam inicialmente a senha de demonstração `Demo-escola-2026!`, armazenada como hash argon2id. Use essas contas no login do navegador ou pela API.
 
 Repetir o seed preserva registros e senhas existentes. `APP_ENV=production` recusa o seed fictício antes da conexão. `pnpm db:seed:reference` pode rodar em qualquer ambiente e adiciona apenas tipos de ocorrência e configurações ausentes. O SIGE, os anexos de atestado e a transcrição por voz começam desativados.
 
@@ -53,9 +53,22 @@ As sessões expiram após 12 horas ou 2 horas de inatividade. As constantes fica
 | POST | /api/users | Direção e CSRF, com name, email e role |
 | POST | /api/users/:id/deactivate | Direção e CSRF |
 | POST | /api/users/:id/password-reset | Direção e CSRF |
+| GET | /api/public/config | Público, informa somente o ambiente |
 
 Contas criadas ou redefinidas pela direção recebem uma senha provisória somente na resposta da operação. Até a troca, podem consultar a sessão, trocar a senha e sair. As respostas da API usam códigos de erro estáveis. A matriz e a lista oficial de eventos de auditoria ficam em `packages/shared/src/auth.ts`.
 
 ## Primeira conta de direção
 
 Em um banco já migrado que ainda não tenha conta de direção, configure `ADMIN_NAME` e `ADMIN_EMAIL` no ambiente e execute `pnpm admin:create`. O comando exibe uma senha provisória uma vez. A primeira entrada exige trocá-la. Repetir o comando com uma direção existente retorna `ADMIN_EXISTS`. As contas fictícias do seed já incluem uma direção.
+
+## Interface e casco PWA
+
+O login fica em `/entrar`, a troca de senha em `/trocar-senha` e o início em `/`. O início mostra as funções previstas para cada papel. Os cartões identificados como “Em breve” serão habilitados nos respectivos blocos.
+
+Os controles A− e A+ guardam apenas a preferência do tamanho de letra no aparelho. A fonte acompanha a aplicação. As sessões e os campos preenchidos ficam em memória. Quando a sessão expira, a nova entrada pela mesma conta mantém o formulário aberto. Recarregar a página ou sair descarta os campos.
+
+Ao abrir, a aplicação consulta `/health` e o ambiente público, com tempo limite de cinco segundos por pedido. Se a conexão falhar, mostra “O sistema está acordando” e tenta novamente. Em demonstração, a faixa de dados fictícios aparece em todas as telas.
+
+O manifesto e o service worker são gerados no build. O precache contém somente HTML, JavaScript, CSS, fonte e ícone. As rotas `/api` e `/health` usam a rede. O modo de registrar ocorrências offline entra no Bloco 9.
+
+Use [docs/ux-checklist.md](docs/ux-checklist.md) ao revisar uma tela. Os textos ficam em `apps/web/src/strings/pt-BR.ts`, os tokens em `apps/web/src/style.css` e os componentes reutilizáveis em `apps/web/src/components`.

@@ -68,7 +68,11 @@ describe("authentication and route authorization", () => {
       headers: { cookie: `session=${session.token}`, "x-csrf-token": csrfToken(session.token) },
     };
   }
-  const catalog = [...authRoutes, ...userRoutes];
+  const catalog = [
+    ...authRoutes,
+    ...userRoutes,
+    { method: "GET", url: "/api/public/config", public: true } as const,
+  ];
   it("includes every registered API route in the authorization matrix", () => {
     expect([...discovered].sort()).toEqual(catalog.map((r) => `${r.method} ${r.url}`).sort());
   });
