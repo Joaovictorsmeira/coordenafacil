@@ -1,18 +1,28 @@
 import { execFileSync } from "node:child_process";
+import { createUserSchema } from "@coordenafacil/shared";
 import { readConfig, readDatabaseUrl } from "../config.ts";
+import { ApiError } from "../errors.ts";
+import { UserService } from "../modules/users/service.ts";
 import { connectDatabase } from "./connection.ts";
 import { migrateDatabase } from "./migrate.ts";
 import { seedDemo, seedReference } from "./seed.ts";
 
 export async function databaseCommand(action: string | undefined, input: NodeJS.ProcessEnv) {
   const config = readConfig(input);
-  if (action === "admin")
-    throw new Error("A criação de contas ficará disponível com o módulo de usuários.");
+  const adminInput =
+    action === "admin"
+      ? createUserSchema.safeParse({
+          name: input.ADMIN_NAME,
+          email: input.ADMIN_EMAIL,
+          role: "direction",
+        })
+      : null;
+  if (adminInput && !adminInput.success) throw new ApiError(400, "ADMIN_INPUT_REQUIRED");
   if (action === "seed" && config.APP_ENV === "production")
     throw new Error("Seed fictício recusado em produção.");
   if (action === "reset" && config.APP_ENV !== "development")
     throw new Error("Reset permitido somente em desenvolvimento.");
-  if (!["migrate", "reference", "seed", "reset"].includes(action ?? ""))
+  if (!["migrate", "reference", "seed", "reset", "admin"].includes(action ?? ""))
     throw new Error("Comando de banco desconhecido.");
   if (action === "reset") {
     const endpoint =
@@ -51,6 +61,10 @@ export async function databaseCommand(action: string | undefined, input: NodeJS.
   }
   const { db, client } = connectDatabase(input);
   try {
+    if (action === "admin" && adminInput?.success) {
+      const result = await new UserService(db).create(null, adminInput.data, true);
+      console.info(result.temporaryPassword);
+    }
     if (action === "migrate" || action === "reset") await migrateDatabase(db);
     if (action === "reference" || action === "reset") await seedReference(db);
     if (action === "seed") await seedDemo(db, config.APP_ENV);

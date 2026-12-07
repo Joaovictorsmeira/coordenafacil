@@ -1,8 +1,20 @@
 import { spawnSync } from "node:child_process";
 import { describe, expect, it } from "vitest";
-import { readConfig, readDatabaseUrl } from "./config.ts";
+import { readAuthSecret, readConfig, readDatabaseUrl } from "./config.ts";
 
 describe("application environment", () => {
+  it("requires an authentication secret in published environments", () => {
+    for (const APP_ENV of ["demo", "production"]) {
+      expect(() => readAuthSecret({ APP_ENV })).toThrow("Invalid authentication configuration");
+      expect(() => readAuthSecret({ APP_ENV, AUTH_SECRET: "short" })).toThrow();
+      expect(
+        readAuthSecret({ APP_ENV, AUTH_SECRET: "fixture-auth-secret-with-32-characters" }),
+      ).toHaveLength(38);
+    }
+    expect(
+      readAuthSecret({ APP_ENV: "development", AUTH_SECRET: "" }).length,
+    ).toBeGreaterThanOrEqual(32);
+  });
   it("restricts integration tests to the local test database", () => {
     expect(readDatabaseUrl({}, true)).toContain("/coordenafacil_test");
     for (const value of [

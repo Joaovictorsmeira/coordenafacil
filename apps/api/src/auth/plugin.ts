@@ -1,0 +1,68 @@
+import cookie from "@fastify/cookie";
+import rateLimit from "@fastify/rate-limit";
+import type { FastifyInstance } from "fastify";
+import { ZodError } from "zod";
+import { logAudit } from "../audit/index.ts";
+import { ApiError } from "../errors.ts";
+import { registerUserRoutes } from "../modules/users/routes.ts";
+import { UserService } from "../modules/users/service.ts";
+import { registerAuthRoutes } from "./routes.ts";
+import { type AuthService, csrfToken } from "./service.ts";
+import "./types.ts";
+
+export async function registerAuthentication(
+  app: FastifyInstance,
+  auth: AuthService,
+  secure: boolean,
+) {
+  await app.register(cookie);
+  await app.register(rateLimit, {
+    global: false,
+    errorResponseBuilder: () => ({
+      statusCode: 429,
+      code: "RATE_LIMITED",
+      message: "RATE_LIMITED",
+    }),
+  });
+  app.decorateRequest("auth", null);
+  app.addHook("onError", async (request, _reply, error) => {
+    const login = request.method === "POST" && request.url.split("?")[0] === "/api/auth/login";
+    const alreadyAudited = error instanceof ApiError && error.code === "INVALID_CREDENTIALS";
+    if (
+      login &&
+      !alreadyAudited &&
+      (error instanceof ZodError || (error.statusCode && error.statusCode < 500))
+    ) {
+      await logAudit(auth.db, {
+        actor: null,
+        action: "auth.login_failed",
+        entity: "auth",
+        meta: { reason: error.statusCode === 429 ? "blocked" : "invalid_credentials" },
+      });
+    }
+  });
+  app.addHook("onRequest", async (request, reply) => {
+    const path = request.url.split("?")[0] ?? "";
+    if (!path.startsWith("/api/") && path !== "/api") return;
+    reply.header("Cache-Control", "no-store");
+    const login = path === "/api/auth/login" && request.method === "POST";
+    if (!login) {
+      request.auth = await auth.authenticate(request.cookies.session);
+      if (!request.auth) throw new ApiError(401, "UNAUTHENTICATED");
+    }
+    if (!["GET", "HEAD", "OPTIONS"].includes(request.method)) {
+      const expected = login ? "login" : csrfToken(request.auth?.token ?? "");
+      if (request.headers["x-csrf-token"] !== expected) throw new ApiError(403, "CSRF_REQUIRED");
+    }
+    if (
+      request.auth?.user.mustChangePassword &&
+      !["/api/auth/me", "/api/auth/password", "/api/auth/logout"].includes(path)
+    ) {
+      throw new ApiError(403, "PASSWORD_CHANGE_REQUIRED");
+    }
+  });
+  registerAuthRoutes(app, auth, secure);
+  registerUserRoutes(app, new UserService(auth.db));
+  app.all("/api/*", (_request, reply) => reply.callNotFound());
+  app.all("/api", (_request, reply) => reply.callNotFound());
+}

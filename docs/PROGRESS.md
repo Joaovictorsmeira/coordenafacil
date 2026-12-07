@@ -29,6 +29,11 @@ Plano do Bloco 2
 6. Testar a matriz de rotas, expiração, bloqueios, CSRF e eventos no PostgreSQL local.
 7. Validar os comandos, atualizar a documentação e encerrar o bloco.
 
+Checkpoint
+- Login, sessões, CSRF, políticas, gestão de usuários, auditoria e admin:create implementados. `pnpm check` passou com 149 testes e build.
+- Foram testados o bloqueio persistente, expiração absoluta e por inatividade, revogação das sessões, senhas provisórias, matriz de rotas, CORS fechado e redação dos logs.
+- Falta concluir documentação e teste do serviço compilado no navegador.
+
 Decisões de implementação
 - Bloqueios de login persistem em tabela própria com chave HMAC do par conta/IP, sem armazenar o e-mail ou IP nessa tabela. `AUTH_SECRET` protege essa chave.
 - `@fastify/cookie`, `@fastify/helmet` e `@fastify/rate-limit` implementam as proteções previstas no blueprint. Alternativa considerada, implementação manual dos mesmos protocolos.

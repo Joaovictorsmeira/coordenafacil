@@ -16,6 +16,6 @@ test("serves the accessible home and public API on the same origin", async ({ pa
   expect(health.ok()).toBe(true);
   expect(await health.json()).toEqual({ status: "ok" });
   const missing = await request.get("/api/missing");
-  expect(missing.status()).toBe(404);
-  expect(await missing.json()).toMatchObject({ code: "NOT_FOUND" });
+  expect(missing.status()).toBe(401);
+  expect(await missing.json()).toMatchObject({ code: "UNAUTHENTICATED" });
 });

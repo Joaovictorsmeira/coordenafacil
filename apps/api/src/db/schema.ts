@@ -48,6 +48,12 @@ export const sessions = pgTable("sessions", {
   lastSeenAt: timestamp("last_seen_at", { withTimezone: true }).notNull().defaultNow(),
 }).enableRLS();
 
+export const loginThrottles = pgTable("login_throttles", {
+  key: text().primaryKey(),
+  failures: integer().notNull(),
+  blockedUntil: timestamp("blocked_until", { withTimezone: true }),
+}).enableRLS();
+
 export const students = pgTable(
   "students",
   {
