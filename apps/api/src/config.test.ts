@@ -1,0 +1,34 @@
+import { spawnSync } from "node:child_process";
+import { describe, expect, it } from "vitest";
+import { readConfig } from "./config.ts";
+
+describe("application environment", () => {
+  it("uses APP_ENV independently of NODE_ENV", () => {
+    expect(
+      readConfig({ APP_ENV: "demo", NODE_ENV: "production", STORAGE_DRIVER: "supabase" }).APP_ENV,
+    ).toBe("demo");
+    expect(readConfig({ APP_ENV: "development" }).STORAGE_DRIVER).toBe("local");
+  });
+
+  it.each(["demo", "production"])("requires private storage in %s", (mode) => {
+    expect(() => readConfig({ APP_ENV: mode, STORAGE_DRIVER: "local" })).toThrow("STORAGE_DRIVER");
+    expect(readConfig({ APP_ENV: mode, STORAGE_DRIVER: "supabase" }).APP_ENV).toBe(mode);
+  });
+
+  it("rejects missing environments and invalid ports", () => {
+    expect(() => readConfig({})).toThrow("APP_ENV");
+    expect(() => readConfig({ APP_ENV: "development", PORT: "0" })).toThrow("PORT");
+  });
+
+  it("exits before listening when APP_ENV is invalid", () => {
+    const child = spawnSync(process.execPath, ["src/server.ts"], {
+      cwd: new URL("../", import.meta.url),
+      env: { ...process.env, APP_ENV: "invalid" },
+      timeout: 15000,
+      encoding: "utf8",
+    });
+    expect(child.error).toBeUndefined();
+    expect(child.status).toBe(1);
+    expect(child.stderr).toContain("Invalid environment configuration: APP_ENV");
+  }, 20000);
+});

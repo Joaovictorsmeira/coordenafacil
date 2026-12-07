@@ -1,0 +1,42 @@
+name: Verificações
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: coordenafacil
+          POSTGRES_PASSWORD: local_dev
+          POSTGRES_DB: coordenafacil_dev
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Preparar banco de testes no serviço local
+        env:
+          PGHOST: 127.0.0.1
+          PGUSER: coordenafacil
+          PGPASSWORD: local_dev
+        run: |
+          psql -v ON_ERROR_STOP=1 -d coordenafacil_dev -f scripts/init-test-db.sql
+          psql -v ON_ERROR_STOP=1 -d coordenafacil_test -c 'SELECT current_database()'
+      - run: pnpm check
+      - run: pnpm exec playwright install --with-deps --only-shell chromium
+      - run: pnpm e2e
