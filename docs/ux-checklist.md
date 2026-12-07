@@ -2,7 +2,7 @@
 
 Use esta lista ao criar ou alterar uma tela. Os princípios vêm do BLUEPRINT, seção 4. A revisão do Bloco 3 cobre login, troca de senha, início, acesso negado, página não encontrada e recuperação da conexão.
 
-A revisão em andamento do Bloco 4 inclui o assistente de três passos, confirmação de registro, listas, detalhe e linha do tempo, correção, histórico e meus retornos. Os testes de navegador verificam essas telas com axe, o fluxo completo e a contagem de telas e interações do professor. A exclusão lógica pede confirmação com o verbo “Sim, excluir”.
+A revisão concluída do Bloco 4 inclui o assistente de três passos, busca com resultados mínimos, confirmação de registro, listas, detalhe e linha do tempo, correção, histórico e meus retornos. Os 14 testes de navegador verificam essas telas com axe, o fluxo completo e a contagem de telas e interações do professor. A busca foi verificada com acentos, erro de digitação, falha de conexão e cancelamento ao editar o nome. A exclusão lógica pede confirmação com o verbo “Sim, excluir”.
 
 1. [x] Cada formulário tem uma ação principal. Entrar e salvar a nova senha usam o botão verde.
 2. [x] O registro de ocorrência usa três passos identificados pelo Stepper, com revisão antes de salvar. A confirmação oferece registrar outra ou voltar ao início.

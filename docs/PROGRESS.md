@@ -8,45 +8,26 @@
 
 ## 1. Estado atual (sobrescreva a cada sessão)
 
-- **Último bloco concluído:** 3 — Fundação da interface
-- **Bloco atual:** 4 — Ocorrências com acompanhamento, em andamento na branch `block-04-occurrences`.
-- **Última tag:** `block-03-done`
-- **Último checkpoint de implementação:** `64e222a`
-- **Saúde:** `pnpm check` passou com 183 testes Vitest e build; `pnpm e2e` passou com 12 testes Chromium; `pnpm audit` sem vulnerabilidades.
-- **Próximo passo:** integrar a busca por POST autorizada pelo humano, testar API e interface, conferir o aceite e concluir o Bloco 4.
+- **Último bloco concluído:** 4 — Ocorrências com acompanhamento
+- **Bloco atual:** nenhum em andamento. Bloco 4 concluído, pronto para revisão.
+- **Última tag:** `block-04-done`
+- **Último checkpoint de implementação:** `2bd90c9`
+- **Saúde:** `pnpm check` passou com 186 testes Vitest e build; `pnpm e2e` passou com 14 testes Chromium; `pnpm audit` sem vulnerabilidades.
+- **Próximo passo:** Bloco 5 — Publicação de demonstração com Supabase e Render, após o humano mandar seguir.
 - **Ambiente local:** Docker Desktop 4.101.0 com Docker Engine 29.10.1. O PostgreSQL 17 aceita conexões independentes nos bancos de desenvolvimento e de teste.
 
 ### Em andamento (checkpoints da sessão atual)
 
 > Atualize em cada checkpoint. Se a cota acabar, a outra ferramenta continua daqui.
 
-Plano do Bloco 4
-1. Compartilhar contratos de ocorrências e ampliar os eventos de auditoria.
-2. Implementar leitura mínima de alunos e API de ocorrências com políticas por recurso.
-3. Garantir criação idempotente, edição em 24 horas, estados e acompanhamento transacional.
-4. Construir assistente em três telas, listas, detalhe, histórico e meus retornos.
-5. Integrar retorno por data e configuração opcional do SIGE.
-6. Testar permissões, filtros, auditoria e o caso completo pelo navegador.
-7. Atualizar documentação, executar as verificações e concluir o bloco.
+Nenhuma atividade em andamento. Todos os critérios do Bloco 4 foram conferidos.
 
-Checkpoint da API
-- Contratos, políticas por recurso e endpoints de ocorrências e leitura mínima de alunos implementados. A busca por POST foi integrada após autorização, com matriz de todos os papéis, 401 sem sessão, 403 sem CSRF, validação, limite de 20 resultados, auditoria e teste de acentos e erro de digitação. A suíte de ocorrências passou com 25 testes PostgreSQL.
-
-Checkpoint da interface
-- Assistente de três telas, listas e filtros, detalhe, correção, anotações, responsável, retorno, histórico e configuração SIGE implementados. Nove testes da web passaram, incluindo conversão de fuso e UUIDv7. A API passou em 22 testes após incluir a correção de registros com aluno/tipo desativado.
-- Os 12 e2e passaram, medindo três telas e oito interações do professor, com axe nas telas novas, exclusão confirmada, reabertura, retorno, SIGE e reenvio após resposta incerta. A primeira rodada revelou estouro de linha no texto do fuso a 200%, espera prematura da linha do tempo e corrida de navegação durante o logout nos testes novos. Correções aplicadas. O teste inicial de login atingiu o limite total de 30 segundos com navegador frio e passou na repetição sem alterar suas asserções ou prazo.
-- A busca usa word_similarity com limiar 0,3 para encontrar um primeiro nome dentro do nome completo, com ordenação estável e até 20 resultados mínimos. Os 24 testes de modelo passaram, com extensões em public e extensions. Endpoint e campo integrados; a mudança do termo cancela a requisição anterior e descarta seus resultados. Nenhuma dependência adicionada.
-- A suíte completa encontrou timeout de cinco segundos em dois testes de autenticação enquanto vários arquivos geravam e verificavam hashes Argon2 reais ao mesmo tempo. A execução dos arquivos da API foi serializada para evitar concorrência de CPU/memória no computador de quatro núcleos. Asserções, algoritmos, parâmetros e prazos dos testes foram preservados. A repetição de pnpm check passou com 183 testes e build. Os 12 e2e e a auditoria sem vulnerabilidades também passaram. Checkpoints de código em 5696a63 e 64e222a.
-
-Decisão autorizada nesta sessão
-- O humano autorizou escolher a melhor implementação com os dados fictícios. A proposta D-005 foi aprovada e a busca usará POST com o nome no corpo, mantendo a proteção preparada para o uso futuro pela escola.
-- Plano de conclusão: cadastrar a rota e validar sessão, CSRF e entrada; integrar o campo com resultados mínimos e tratamento de falha; testar acentos, erro de digitação, limite e navegador; executar check, e2e e audit; atualizar documentação, fazer merge local e criar a tag.
-
-Conferência de aceite do Bloco 4
-- Prontos e exercitados no navegador: registro em três telas, listas por papel, filtros, detalhe, correção, histórico, assumir, anotar, definir retorno, resolver, reabrir, excluir logicamente e controlar o campo SIGE pela direção.
-- Prontos e testados na API: matriz completa das rotas, isolamento entre professores, prazo de edição, estados, idempotência concorrente, ordenação de retornos, filtros por fuso e auditoria por ação.
-- Seed conferido com AVALIACAO: terceiro atraso, conflito, mal-estar, registro positivo e caso grave com anotação e retorno. Os exemplos existentes já correspondem ao roteiro.
-- Busca e contrato POST implementados. Os 14 e2e passaram, incluindo acentos, erro de digitação, ausência de nomes em URLs, falha de conexão e cancelamento da busca ao editar o nome. Pendente neste checkpoint: executar a verificação geral antes do merge e da tag.
+- Registro em três telas, listas e filtros, detalhe, histórico, correção, responsável, anotações, retorno, estados, exclusão lógica e configuração SIGE concluídos.
+- Matriz das rotas, isolamento entre professores, edição em 24 horas, idempotência concorrente, filtros por fuso, ordenação de retornos e auditoria cobertos pela API.
+- Busca por POST autorizada e integrada, com até 20 resultados mínimos, acentos, caixa e erro de digitação. Mudar o termo cancela a requisição anterior e limpa os resultados.
+- Seed conferido com AVALIACAO: terceiro atraso, conflito, mal-estar, registro positivo e caso grave com anotação e retorno.
+- Verificação final: 186 testes Vitest, build, 14 e2e com axe e auditoria sem vulnerabilidades. O fluxo de referência do professor usa três telas e oito interações.
+- Checkpoints: 5696a63, 64e222a, e85f02c e 2bd90c9. Sem novas dependências. O diário abaixo registra as correções e a decisão D-005.
 
 ---
 
@@ -58,7 +39,7 @@ Conferência de aceite do Bloco 4
 | 1 | Modelo de dados mínimo | ✅ concluído | Codex / GPT-6.1-sol | 2026-12-07 | `block-01-done` |
 | 2 | Login, permissões e auditoria | ✅ concluído | Codex / GPT-6.1-sol | 2026-12-07 | `block-02-done` |
 | 3 | Fundação da interface | ✅ concluído | Codex / GPT-6.1-sol | 2026-12-07 | `block-03-done` |
-| 4 | Ocorrências com acompanhamento (caso fictício completo) | 🟡 em andamento | Codex / GPT-6.1-sol | 2026-12-07 | |
+| 4 | Ocorrências com acompanhamento (caso fictício completo) | ✅ concluído | Codex / GPT-6 | 2026-12-07 | `block-04-done` |
 | 5 | Publicação de demonstração (Supabase + Render) | ⬜ | | | |
 | 6 | Alunos, turmas, transferência e importação CSV | ⬜ | | | |
 | 7 | Documentos em PDF com verificação (inclui Relatório/Ata) | ⬜ | | | |
@@ -127,7 +108,7 @@ Todos os textos estão em strings/pt-BR.ts. O teste AST de JSX acusa texto visí
 ### Testes
 `pnpm check` executa Biome, tipos, Vitest e build. Os testes de integração de `src/db/model.test.ts` usam PostgreSQL real. Criam bancos descartáveis com prefixo `coordenafacil_test_` e removem somente esses bancos ao final. A conexão-base de teste exige host local e nome `coordenafacil_test`, com usuário capaz de criar bancos. As mesmas verificações rodam com extensões em public e extensions. Os testes cobrem integridade, RLS, revogação condicional de privilégios, auditoria imutável, busca, rollback e repetição dos seeds, senha e migrations concorrentes. As simulações de papéis anon/authenticated são revertidas em transação.
 
-Para um arquivo, use `pnpm --filter @coordenafacil/api test src/db/model.test.ts`. O helper apps/api/test/database.ts disponibiliza bancos temporários para novas suítes. A suíte auth/auth.test.ts gera a matriz de cada rota cadastrada com todos os papéis e sem sessão. Um teste compara esse catálogo com as rotas registradas, para detectar novas rotas sem cobertura. policies/policies.test.ts cobre todas as ações e papéis, inclusive autoria, janela de edição e retirada por possível duplicidade. Os testes existentes também cobrem contrato, configuração, API e página inicial. `pnpm e2e` verifica o serviço compilado no navegador.
+Para um arquivo, use `pnpm --filter @coordenafacil/api test src/db/model.test.ts`. O helper apps/api/test/database.ts disponibiliza bancos temporários para novas suítes. A matriz de papéis e ausência de sessão é gerada nas suítes auth/auth.test.ts e modules/occurrences/occurrences.test.ts, esta última cobrindo também students. Um teste compara o catálogo completo com as rotas registradas para detectar rotas sem cobertura. Todos os papéis podem consultar alunos mínimos; a busca POST também exige CSRF. policies/policies.test.ts cobre todas as ações e papéis, inclusive autoria, janela de edição e retirada por possível duplicidade. A API executa arquivos de teste em sequência para evitar disputa entre hashes Argon2 reais, preservando os parâmetros, asserções e prazos dos testes. `pnpm e2e` verifica o serviço compilado no navegador.
 
 ### Publicação (Supabase + Render)
 _(preencher no Bloco 5: URL da demonstração, região escolhida, como migrar, como retomar o projeto pausado, variáveis no Render — **nomes, nunca valores**)_
@@ -259,6 +240,18 @@ Decisões grandes ganham arquivo próprio em `docs/adr/NNNN-titulo.md`.
 ```
 
 ### Entradas
+
+### 2026-12-07 — Bloco 4 concluído — Codex / GPT-6
+
+O caso fictício completo está implementado, do registro pelo professor até assumir, anotar, combinar retorno e resolver pela coordenação. Inclui listas com filtros, correção, histórico do aluno, linha do tempo, reabertura, exclusão lógica e o campo SIGE controlado pela direção. O professor vê só seus registros; a secretaria não acessa ocorrências. O servidor confere o recurso e a janela de 24 horas, com auditoria transacional e criação idempotente por id.
+
+O humano autorizou a melhor implementação com dados fictícios. A decisão D-005 mudou a busca planejada para POST com q no corpo, mantendo nomes fora de URLs. BLUEPRINT, BLOCKS e README foram atualizados. A busca devolve somente id, nome e turma atual de até 20 alunos, aceita acentos, caixa e erro de digitação e exige sessão e CSRF. Todos os quatro papéis podem consultar esses dados mínimos. A interface cancela a busca anterior ao editar o termo, descarta seus resultados e permite tentar novamente após uma falha. Não houve novas dependências.
+
+pnpm check passou com 186 testes Vitest e build, pnpm e2e com 14 testes Chromium e pnpm audit sem vulnerabilidades. Os e2e cobrem o caso completo, três telas e oito interações no fluxo de referência do professor, axe nas telas novas, 360 px e letra a 200%, reenvio idempotente, SIGE, permissões, reabertura, exclusão e comportamento da busca. As suítes usam exclusivamente PostgreSQL local descartável e dados fictícios. Os cinco casos do seed já correspondiam a AVALIACAO e foram mantidos.
+
+As rodadas anteriores revelaram estouro de linha no texto do fuso a 200%, espera prematura da linha do tempo e navegação antes do fim do logout nos testes. Foram corrigidos. A suíte da API foi serializada após disputa entre hashes Argon2 causar timeout em testes de login, preservando algoritmo, parâmetros, asserções e prazos. A rodada final passou. O build mantém os avisos conhecidos de use client das dependências.
+
+Fechamento local na main com merge sem fast-forward e tag block-04-done, sem push. Para testar manualmente: entrar como teacher1@demo.example e registrar um caso com busca; sair e entrar como coordination@demo.example; assumir, anotar, salvar retorno e resolver. A senha inicial das contas fictícias é a do README. Próximo passo: Bloco 5, publicação de demonstração com Supabase e Render, quando o humano mandar seguir.
 
 ### 2026-12-07 — Bloco 4, checkpoint de ocorrências — Codex / GPT-6
 
