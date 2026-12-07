@@ -9,7 +9,7 @@
 ## 1. Estado atual (sobrescreva a cada sessão)
 
 - **Último bloco concluído:** 3 — Fundação da interface
-- **Bloco atual:** 4 — Ocorrências com acompanhamento. Aguardando autorização para iniciar.
+- **Bloco atual:** 4 — Ocorrências com acompanhamento, em andamento na branch `block-04-occurrences`.
 - **Última tag:** `block-03-done`
 - **Último commit principal de implementação:** `36456b6`
 - **Saúde:** `pnpm check` passou (154 testes Vitest e build); `pnpm e2e` passou (8 testes Chromium); `pnpm audit` registrou zero vulnerabilidades.
@@ -20,7 +20,17 @@
 
 > Atualize em cada checkpoint. Se a cota acabar, a outra ferramenta continua daqui.
 
-Nenhum bloco em execução. O diário registra a implementação e a verificação do Bloco 3.
+Plano do Bloco 4
+1. Compartilhar contratos de ocorrências e ampliar os eventos de auditoria.
+2. Implementar leitura mínima de alunos e API de ocorrências com políticas por recurso.
+3. Garantir criação idempotente, edição em 24 horas, estados e acompanhamento transacional.
+4. Construir assistente em três telas, listas, detalhe, histórico e meus retornos.
+5. Integrar retorno por data e configuração opcional do SIGE.
+6. Testar permissões, filtros, auditoria e o caso completo pelo navegador.
+7. Atualizar documentação, executar as verificações e concluir o bloco.
+
+Decisão pendente
+- O bloco especifica busca de nome em query string, e o AGENTS.md proíbe dados pessoais em URLs. Foi proposta busca POST com o nome no corpo, aguardando resposta. As demais entregas seguem em implementação.
 
 ---
 
