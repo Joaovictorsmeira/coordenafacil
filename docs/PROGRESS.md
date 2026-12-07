@@ -9,18 +9,34 @@
 ## 1. Estado atual (sobrescreva a cada sessão)
 
 - **Último bloco concluído:** 4 — Ocorrências com acompanhamento
-- **Bloco atual:** nenhum em andamento. Bloco 4 concluído, pronto para revisão.
+- **Bloco atual:** revisão da seleção de aluno do Bloco 4, na branch `block-04-student-selection`, solicitada pelo humano.
 - **Última tag:** `block-04-done`
 - **Último checkpoint de implementação:** `2bd90c9`
 - **Saúde:** `pnpm check` passou com 186 testes Vitest e build; `pnpm e2e` passou com 14 testes Chromium; `pnpm audit` sem vulnerabilidades.
-- **Próximo passo:** Bloco 5 — Publicação de demonstração com Supabase e Render, após o humano mandar seguir.
+- **Próximo passo:** concluir a simplificação da seleção de aluno antes do Bloco 5.
 - **Ambiente local:** Docker Desktop 4.101.0 com Docker Engine 29.10.1. O PostgreSQL 17 aceita conexões independentes nos bancos de desenvolvimento e de teste.
 
 ### Em andamento (checkpoints da sessão atual)
 
 > Atualize em cada checkpoint. Se a cota acabar, a outra ferramenta continua daqui.
 
-Nenhuma atividade em andamento. Todos os critérios do Bloco 4 foram conferidos.
+Plano da revisão solicitada
+1. Mostrar sugestões automaticamente enquanto a pessoa digita o nome.
+2. Após escolher o aluno, exibir somente sua identificação e a opção de trocar.
+3. Manter a escolha pela turma como alternativa dentro do mesmo passo.
+4. Definir com o humano como guardar nome e turma informados manualmente pela coordenação.
+5. Implementar a entrada manual conforme essa decisão, com validação e auditoria.
+6. Testar busca, teclado, acessibilidade, preenchimento manual e o fluxo completo.
+7. Atualizar documentação e concluir a revisão em novo merge, preservando a tag original.
+
+A pergunta pendente trata do histórico: guardar automaticamente o aluno mínimo para os próximos registros ou guardar os dados somente naquela ocorrência. A decisão muda o vínculo dos registros e está sendo esclarecida enquanto a revisão visual avança.
+
+Checkpoint da seleção
+- Sugestões automáticas após duas letras e pausa de 300 ms, com cancelamento da busca anterior e nova tentativa em falha.
+- Seleção mostra uma identificação única, com troca pelo teclado e foco preservado. A escolha por turma fica como alternativa e os recentes somem enquanto se digita.
+- Os 14 e2e existentes passaram após adaptar o fluxo; um novo cenário passou cobrindo debounce, limite mínimo, seleção sem repetição e troca pelo teclado. pnpm check passou com 186 testes e build, e pnpm audit sem vulnerabilidades. A revisão visual confirmou a identificação única. Entrada manual aguarda a definição acima.
+
+Verificação do Bloco 4 original
 
 - Registro em três telas, listas e filtros, detalhe, histórico, correção, responsável, anotações, retorno, estados, exclusão lógica e configuração SIGE concluídos.
 - Matriz das rotas, isolamento entre professores, edição em 24 horas, idempotência concorrente, filtros por fuso, ordenação de retornos e auditoria cobertos pela API.

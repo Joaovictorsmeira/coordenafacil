@@ -3,7 +3,7 @@ import {
   studentSearchResultsSchema,
   studentSearchSchema,
 } from "@coordenafacil/shared";
-import { type FormEvent, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { codeOf, http } from "../lib/http.ts";
 import { errorMessage, ptBR } from "../strings/pt-BR.ts";
 import { Alert, Button, ChoiceButtons, TextField } from "./ui.tsx";
@@ -12,33 +12,34 @@ const t = ptBR.occurrences;
 export function StudentSearch({
   selectedId,
   onSelect,
+  focusOnMount = false,
+  onQueryChange,
 }: {
   selectedId: string | undefined;
   onSelect: (student: StudentSummary) => void;
+  focusOnMount?: boolean;
+  onQueryChange?: (active: boolean) => void;
 }) {
   const [query, setQuery] = useState(""),
     [results, setResults] = useState<StudentSummary[]>(),
     [pending, setPending] = useState(false),
     [error, setError] = useState("");
   const request = useRef<AbortController | null>(null);
+  const container = useRef<HTMLDivElement>(null);
   useEffect(() => () => request.current?.abort(), []);
+  useEffect(() => {
+    if (focusOnMount) container.current?.querySelector("input")?.focus();
+  }, [focusOnMount]);
   function change(value: string) {
     request.current?.abort();
+    onQueryChange?.(value.trim().length > 0);
     setQuery(value);
     setResults(undefined);
     setPending(false);
     setError("");
   }
-  async function search(event: FormEvent) {
-    event.preventDefault();
-    const input = studentSearchSchema.safeParse({ q: query });
-    if (!input.success) {
-      setError(t.searchInvalid);
-      return;
-    }
-    request.current?.abort();
-    const controller = new AbortController();
-    request.current = controller;
+  const search = useCallback(async (term: string, controller: AbortController) => {
+    if (controller.signal.aborted) return;
     setPending(true);
     setError("");
     setResults(undefined);
@@ -46,7 +47,7 @@ export function StudentSearch({
       const data = await http(
         "/api/students/search",
         studentSearchResultsSchema,
-        input.data,
+        { q: term },
         controller.signal,
       );
       if (!controller.signal.aborted) setResults(data.students);
@@ -55,9 +56,28 @@ export function StudentSearch({
     } finally {
       if (!controller.signal.aborted) setPending(false);
     }
+  }, []);
+  useEffect(() => {
+    const input = studentSearchSchema.safeParse({ q: query });
+    if (!input.success) return;
+    const controller = new AbortController();
+    request.current = controller;
+    const timer = setTimeout(() => void search(input.data.q, controller), 300);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [query, search]);
+  function retry() {
+    const input = studentSearchSchema.safeParse({ q: query });
+    if (!input.success) return;
+    request.current?.abort();
+    const controller = new AbortController();
+    request.current = controller;
+    void search(input.data.q, controller);
   }
   return (
-    <form className="student-search" onSubmit={search}>
+    <div className="student-search" ref={container}>
       <TextField
         label={t.searchName}
         hint={t.searchHint}
@@ -67,10 +87,15 @@ export function StudentSearch({
         value={query}
         onChange={(event) => change(event.target.value)}
       />
-      <Button type="submit" variant="secondary" disabled={pending}>
-        {pending ? t.searching : t.search}
-      </Button>
-      {error && <Alert tone="error">{error}</Alert>}
+      {pending && <p role="status">{t.searching}</p>}
+      {error && (
+        <>
+          <Alert tone="error">{error}</Alert>
+          <Button variant="secondary" onClick={retry}>
+            {ptBR.retry}
+          </Button>
+        </>
+      )}
       {results &&
         (results.length ? (
           <ChoiceButtons
@@ -88,6 +113,6 @@ export function StudentSearch({
         ) : (
           <Alert>{t.searchEmpty}</Alert>
         ))}
-    </form>
+    </div>
   );
 }
