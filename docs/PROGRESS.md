@@ -9,12 +9,12 @@
 ## 1. Estado atual (sobrescreva a cada sessão)
 
 - **Bloco atual:** 0 — Base do projeto
-- **Status:** aguardando Docker Desktop na branch `block-00-base`; implementação e verificações da aplicação prontas.
+- **Status:** validação final em andamento na branch `block-00-base`.
 - **Última tag:** —
 - **Último commit de implementação:** `b9caadf`
 - **Saúde:** `pnpm check` passou (19 testes Vitest e build); `pnpm e2e` passou (1 teste Chromium); `pnpm audit` registrou zero vulnerabilidades.
 - **Próximo passo:** concluir a verificação do Bloco 0 em um clone limpo com Docker.
-- **Bloqueio local:** o instalador por usuário do Docker detectou que o recurso do Windows “Plataforma de Máquina Virtual” está desativado. O usuário está cuidando da instalação. Aguardar o mecanismo do Docker responder.
+- **Ambiente local:** Docker Desktop instalado e mecanismo Linux ativo. Na primeira inicialização em um volume vazio, o PostgreSQL ainda preparava o banco quando o Compose o marcou como indisponível. O período inicial foi ampliado para cinco minutos. A consulta de saúde continua obrigatória.
 
 ### Em andamento (checkpoints da sessão atual)
 
