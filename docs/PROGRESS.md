@@ -13,7 +13,7 @@
 - **Última tag:** `block-03-done`
 - **Último checkpoint de implementação:** `64e222a`
 - **Saúde:** `pnpm check` passou com 183 testes Vitest e build; `pnpm e2e` passou com 12 testes Chromium; `pnpm audit` sem vulnerabilidades.
-- **Próximo passo:** receber a decisão sobre busca por POST, integrar a rota e o campo no primeiro passo, testar a busca e concluir o Bloco 4. Permanecer na branch atual até cumprir esse item.
+- **Próximo passo:** integrar a busca por POST autorizada pelo humano, testar API e interface, conferir o aceite e concluir o Bloco 4.
 - **Ambiente local:** Docker Desktop 4.101.0 com Docker Engine 29.10.1. O PostgreSQL 17 aceita conexões independentes nos bancos de desenvolvimento e de teste.
 
 ### Em andamento (checkpoints da sessão atual)
@@ -30,22 +30,23 @@ Plano do Bloco 4
 7. Atualizar documentação, executar as verificações e concluir o bloco.
 
 Checkpoint da API
-- Contratos, políticas por recurso e endpoints de ocorrências e leitura mínima de alunos implementados. Os 21 testes de integração passaram com PostgreSQL local, cobrindo a matriz de papéis, idempotência concorrente, edição em 24 horas, estados, filtros, retornos, SIGE e auditoria. Busca por nome aguarda a decisão abaixo.
+- Contratos, políticas por recurso e endpoints de ocorrências e leitura mínima de alunos implementados. A busca por POST foi integrada após autorização, com matriz de todos os papéis, 401 sem sessão, 403 sem CSRF, validação, limite de 20 resultados, auditoria e teste de acentos e erro de digitação. A suíte de ocorrências passou com 25 testes PostgreSQL.
 
 Checkpoint da interface
 - Assistente de três telas, listas e filtros, detalhe, correção, anotações, responsável, retorno, histórico e configuração SIGE implementados. Nove testes da web passaram, incluindo conversão de fuso e UUIDv7. A API passou em 22 testes após incluir a correção de registros com aluno/tipo desativado.
 - Os 12 e2e passaram, medindo três telas e oito interações do professor, com axe nas telas novas, exclusão confirmada, reabertura, retorno, SIGE e reenvio após resposta incerta. A primeira rodada revelou estouro de linha no texto do fuso a 200%, espera prematura da linha do tempo e corrida de navegação durante o logout nos testes novos. Correções aplicadas. O teste inicial de login atingiu o limite total de 30 segundos com navegador frio e passou na repetição sem alterar suas asserções ou prazo.
-- A busca no banco foi preparada independentemente do transporte HTTP. Usa word_similarity com limiar 0,3 para encontrar um primeiro nome dentro do nome completo, com ordenação estável e até 20 resultados mínimos. Os 24 testes de modelo passaram, com extensões em public e extensions. Serviço transacional e contratos prontos, endpoint e campo de busca aguardam a decisão de privacidade. Nenhuma dependência adicionada.
+- A busca usa word_similarity com limiar 0,3 para encontrar um primeiro nome dentro do nome completo, com ordenação estável e até 20 resultados mínimos. Os 24 testes de modelo passaram, com extensões em public e extensions. Endpoint e campo integrados; a mudança do termo cancela a requisição anterior e descarta seus resultados. Nenhuma dependência adicionada.
 - A suíte completa encontrou timeout de cinco segundos em dois testes de autenticação enquanto vários arquivos geravam e verificavam hashes Argon2 reais ao mesmo tempo. A execução dos arquivos da API foi serializada para evitar concorrência de CPU/memória no computador de quatro núcleos. Asserções, algoritmos, parâmetros e prazos dos testes foram preservados. A repetição de pnpm check passou com 183 testes e build. Os 12 e2e e a auditoria sem vulnerabilidades também passaram. Checkpoints de código em 5696a63 e 64e222a.
 
-Decisão pendente
-- O bloco especifica busca de nome em query string, e o AGENTS.md proíbe dados pessoais em URLs. Foi proposta busca POST com o nome no corpo, aguardando resposta. As demais entregas seguem em implementação.
+Decisão autorizada nesta sessão
+- O humano autorizou escolher a melhor implementação com os dados fictícios. A proposta D-005 foi aprovada e a busca usará POST com o nome no corpo, mantendo a proteção preparada para o uso futuro pela escola.
+- Plano de conclusão: cadastrar a rota e validar sessão, CSRF e entrada; integrar o campo com resultados mínimos e tratamento de falha; testar acentos, erro de digitação, limite e navegador; executar check, e2e e audit; atualizar documentação, fazer merge local e criar a tag.
 
 Conferência de aceite do Bloco 4
 - Prontos e exercitados no navegador: registro em três telas, listas por papel, filtros, detalhe, correção, histórico, assumir, anotar, definir retorno, resolver, reabrir, excluir logicamente e controlar o campo SIGE pela direção.
 - Prontos e testados na API: matriz completa das rotas, isolamento entre professores, prazo de edição, estados, idempotência concorrente, ordenação de retornos, filtros por fuso e auditoria por ação.
 - Seed conferido com AVALIACAO: terceiro atraso, conflito, mal-estar, registro positivo e caso grave com anotação e retorno. Os exemplos existentes já correspondem ao roteiro.
-- Pendente: autorização para ajustar o transporte da busca, endpoint e integração do campo no primeiro passo, testes de autorização da nova rota e busca pelo navegador. Não fazer merge nem criar block-04-done antes disso.
+- Busca e contrato POST implementados. Os 14 e2e passaram, incluindo acentos, erro de digitação, ausência de nomes em URLs, falha de conexão e cancelamento da busca ao editar o nome. Pendente neste checkpoint: executar a verificação geral antes do merge e da tag.
 
 ---
 
@@ -107,7 +108,7 @@ O serviço audit/logAudit valida a estrutura e os metadados com Zod. Login, logo
 
 ### API
 
-O Bloco 4 registra os módulos occurrences e students. GET /api/students/lookup expõe somente id, nome e turma atual, com turmas e recentes. Ocorrências têm opções, criação idempotente, lista paginada de 50 itens, detalhe, correção, assumir para a conta atual, data de retorno, anotação, estados e exclusão lógica. SIGE começa desligado e somente a direção muda a configuração. O README descreve as rotas e entradas. Listas auditam cada ocorrência devolvida; leituras e alterações compartilham a transação com a auditoria. A repetição concorrente de criação serializa pelo id; alterações e checagens por recurso usam FOR UPDATE.
+O Bloco 4 registra os módulos occurrences e students. GET /api/students/lookup expõe somente id, nome e turma atual, com turmas e recentes. POST /api/students/search recebe q no corpo, com 2 a 200 caracteres, e devolve até 20 alunos mínimos com auditoria de leitura. Todos os papéis podem ler esses dados mínimos. Ocorrências têm opções, criação idempotente, lista paginada de 50 itens, detalhe, correção, assumir para a conta atual, data de retorno, anotação, estados e exclusão lógica. SIGE começa desligado e somente a direção muda a configuração. O README descreve as rotas e entradas. Listas auditam cada ocorrência devolvida; leituras e alterações compartilham a transação com a auditoria. A repetição concorrente de criação serializa pelo id; alterações e checagens por recurso usam FOR UPDATE.
 `GET /health` é público. GET /api/public/config é público e informa somente o ambiente. O login POST /api/auth/login é público com cabeçalho CSRF. GET /api/auth/me, POST /api/auth/logout e POST /api/auth/password exigem sessão. GET e POST /api/users, POST /api/users/:id/deactivate e POST /api/users/:id/password-reset exigem direção. Todos os POSTs exigem CSRF. Rota API desconhecida exige sessão e então devolve NOT_FOUND. O README contém os corpos de entrada e um exemplo completo em PowerShell.
 
 ### Interface
@@ -149,7 +150,7 @@ O Bloco 3 prepara somente o casco PWA. VitePWA gera o manifesto e o service work
 | D-002 | 2026-12-07 | Testes de banco criam bancos descartáveis exclusivamente no PostgreSQL local | Validar migration em banco vazio e isolar efeitos | Limpar tabelas compartilhadas entre testes | Implementada |
 | D-003 | 2026-12-07 | Bloqueios persistentes por HMAC de conta/IP, protegidos por AUTH_SECRET | Preservar o bloqueio entre reinícios e evitar identificadores brutos nessa tabela | Bloqueio apenas em memória | Implementada |
 | D-004 | 2026-12-07 | Token CSRF derivado do token de sessão e recebido no login ou auth/me | Vincular o cabeçalho à sessão e permitir recuperar o token após recarregar a página | Token compartilhado entre sessões | Implementada |
-| D-005 | 2026-12-07 | Busca de aluno por POST /api/students/search com q no corpo | O AGENTS.md proíbe dados pessoais em URLs, e o Bloco 4 prevê GET com nome na query string | Manter GET como está no plano | Proposta, aguardando o humano |
+| D-005 | 2026-12-07 | Busca de aluno por POST /api/students/search com q no corpo | Manter nomes fora de URLs e preparar o uso futuro pela escola | Manter GET como estava no plano | Aprovada pelo humano e implementada |
 
 Decisões grandes ganham arquivo próprio em `docs/adr/NNNN-titulo.md`.
 
@@ -194,7 +195,7 @@ Decisões grandes ganham arquivo próprio em `docs/adr/NNNN-titulo.md`.
 
 ## 7. Pendências do humano (fora do código)
 
-**Bloco 4:** decidir a proposta D-005. O restante da fatia de ocorrências está implementado e validado. A rota HTTP e o campo de busca ainda não foram integrados por dependerem dessa decisão.
+**Bloco 4:** a decisão D-005 foi autorizada. Não há outra decisão humana necessária para concluir a implementação desta fatia.
 
 **Agora (antes ou junto do Bloco 0):**
 - [ ] **Descobrir se a escola-piloto é estadual (usa o SIGE)** e **o que a coordenação ainda faz fora do SIGE** (papel, Word, mensagens, boca a boca). Essa resposta decide o recorte do projeto.

@@ -5,7 +5,9 @@ import {
   type Role,
   roleSchema,
   studentLookupSchema,
+  studentSearchResultsSchema,
 } from "@coordenafacil/shared";
+import { fakerPT_BR as faker } from "@faker-js/faker";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createTestDatabase } from "../../../test/database.ts";
@@ -96,6 +98,7 @@ describe("occurrences API and integrity", () => {
         if (route.url.endsWith("/settings")) payload = { sigeEnabled: false };
         if (route.url.endsWith("/follow-up")) payload = { followUpDueDate: "2026-12-08" };
         if (route.url.endsWith("/notes")) payload = { text: "Acompanhamento fictício." };
+        if (route.url === "/api/students/search") payload = { q: "joao" };
         const response = await app.inject({
           method: route.method,
           url: route.url.replace(":id", record.id),
@@ -289,6 +292,73 @@ describe("occurrences API and integrity", () => {
     expect(created?.sigeRegisteredAt?.toISOString()).toBe(now.toISOString());
     await service.configure(actor("direction"), false);
     expect((await service.options(actor("teacher"))).sigeEnabled).toBe(false);
+  });
+  it("searches full fictitious names with accents and typos, limits data and audits the read", async () => {
+    faker.seed(4004);
+    const ids: string[] = [];
+    for (let i = 0; i < 24; i++) {
+      const id = randomUUID();
+      ids.push(id);
+      await fixture.client`INSERT INTO students(id,full_name) VALUES(${id},${faker.person.fullName({ firstName: "João" })})`;
+    }
+    const user = actor("teacher");
+    const before =
+      await fixture.client`SELECT id FROM audit_log WHERE action='student.view' AND actor_id=${user.id}`;
+    for (const q of ["JOAO", "João", "Joaum"]) {
+      const response = await app.inject({
+        method: "POST",
+        url: "/api/students/search",
+        headers: user.headers,
+        payload: { q },
+      });
+      expect(response.statusCode).toBe(200);
+      expect(response.headers["cache-control"]).toBe("no-store");
+      const data = studentSearchResultsSchema.parse(response.json());
+      expect(data.students).toHaveLength(20);
+      expect(data.students.some((student) => ids.includes(student.id))).toBe(true);
+      expect(response.body).not.toMatch(/guardian|registrationNumber|birthDate|password/);
+    }
+    const events =
+      await fixture.client`SELECT id,meta FROM audit_log WHERE action='student.view' AND actor_id=${user.id}`;
+    expect(events).toHaveLength(before.length + 3);
+    expect(JSON.stringify(events)).not.toMatch(/JOAO|João|Joaum/);
+  });
+  it("validates search input and CSRF, and exposes no GET search", async () => {
+    const user = actor("teacher");
+    for (const payload of [
+      {},
+      { q: " " },
+      { q: "a" },
+      { q: "x".repeat(201) },
+      { q: "joao", guardian: true },
+    ]) {
+      const response = await app.inject({
+        method: "POST",
+        url: "/api/students/search",
+        headers: user.headers,
+        payload,
+      });
+      expect(response.statusCode).toBe(400);
+      expect(response.json().code).toBe("INVALID_INPUT");
+    }
+    const forbidden = await app.inject({
+      method: "POST",
+      url: "/api/students/search",
+      headers: { cookie: user.headers.cookie ?? "" },
+      payload: { q: "joao" },
+    });
+    expect(forbidden.statusCode).toBe(403);
+    expect(forbidden.json().code).toBe("CSRF_REQUIRED");
+    expect(
+      (await app.inject({ url: "/api/students/search", headers: user.headers })).statusCode,
+    ).toBe(404);
+    const empty = await app.inject({
+      method: "POST",
+      url: "/api/students/search",
+      headers: user.headers,
+      payload: { q: "zzzzzzzzzzzzzzzzzz" },
+    });
+    expect(studentSearchResultsSchema.parse(empty.json()).students).toEqual([]);
   });
   it("allows correcting historical records after student or type deactivation", async () => {
     const item = await create();

@@ -86,6 +86,7 @@ A direção pode habilitar **Mostrar campo de lançamento no SIGE** no final da 
 | Método | Rota | Entrada / comportamento |
 |---|---|---|
 | GET | /api/students/lookup | Alunos ativos com id, nome e turma atual, turmas e até cinco alunos recentes da própria conta |
+| POST | /api/students/search | q com 2 a 200 caracteres no corpo, ignora acentos e caixa e tolera erro de digitação, até 20 alunos mínimos |
 | GET | /api/occurrences/options | Tipos ativos, fuso, opção SIGE e pessoas disponíveis nos filtros de gestão |
 | GET | /api/occurrences | studentId, typeId, status, from, to, authorId, assignedTo, mineReturns=true, page |
 | POST | /api/occurrences | studentId, typeId, occurredAt, description opcional, id e client_created_at opcionais, sigeRegisteredAt opcional |
@@ -102,4 +103,4 @@ Todas essas rotas exigem sessão. POST também exige CSRF. Datas de horário usa
 
 As mudanças e seus eventos de auditoria compartilham a mesma transação. Listas auditam cada ocorrência devolvida, e detalhes auditam a leitura. A auditoria guarda ação, conta, horário e identificador. Os cinco cenários do seed correspondem ao roteiro de [avaliação](docs/AVALIACAO.md).
 
-A integração da busca por nome está pendente da decisão registrada em [PROGRESS](docs/PROGRESS.md), devido ao conflito entre a rota GET planejada e a regra de manter dados pessoais fora de URLs. A seleção por turma e os alunos recentes estão disponíveis.
+A busca por nome aparece no primeiro passo, junto da seleção por turma e dos alunos recentes. O envio usa POST para manter os nomes fora de URLs. Alterar o nome digitado cancela a busca anterior e limpa os resultados anteriores. Quando a busca falha, a pessoa pode tentar novamente ou escolher pela turma.

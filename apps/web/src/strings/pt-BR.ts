@@ -79,7 +79,16 @@ export const ptBR = {
     who: "Quem?",
     what: "O que aconteceu?",
     review: "Revisar e salvar",
-    whoHelp: "Escolha a turma e depois o aluno. Confira o nome antes de continuar.",
+    whoHelp:
+      "Busque pelo nome ou escolha a turma e depois o aluno. Confira o nome antes de continuar.",
+    searchName: "Buscar pelo nome",
+    searchHint:
+      "Digite pelo menos duas letras. A busca encontra nomes com ou sem acento e aceita pequenos erros.",
+    search: "Buscar aluno",
+    searching: "Buscando alunos…",
+    searchResults: "Alunos encontrados em todas as turmas",
+    searchEmpty: "Não encontramos esse aluno. Confira o nome ou escolha a turma abaixo.",
+    searchInvalid: "Digite pelo menos duas letras do nome e toque em Buscar aluno.",
     recent: "Escolhidos recentemente",
     class: "Turma",
     student: "Aluno",

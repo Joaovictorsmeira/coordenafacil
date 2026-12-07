@@ -8,6 +8,7 @@ import {
 import { useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { LoadState, SelectField } from "../components/occurrence-fields.tsx";
+import { StudentSearch } from "../components/student-search.tsx";
 import { Alert, Button, ChoiceButtons, Stepper, TextArea, TextField } from "../components/ui.tsx";
 import { codeOf, http } from "../lib/http.ts";
 import { occurrenceId } from "../lib/occurrence-id.ts";
@@ -146,6 +147,13 @@ export function RegisterOccurrencePage() {
           {step === 1 && (
             <>
               <p>{t.whoHelp}</p>
+              <StudentSearch
+                selectedId={student?.id}
+                onSelect={(item) => {
+                  setStudent(item);
+                  setClassId(item.classId ?? "none");
+                }}
+              />
               {!!lookup.data.recentStudentIds.length && (
                 <fieldset className="choices">
                   <legend>{t.recent}</legend>

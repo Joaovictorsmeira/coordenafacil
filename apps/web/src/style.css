@@ -489,6 +489,13 @@ dialog::backdrop {
 .task-card .choices {
   margin-bottom: 1.7rem;
 }
+.student-search {
+  margin-bottom: 1.7rem;
+}
+.student-search > .button {
+  width: auto;
+  margin-bottom: 1rem;
+}
 .choices legend {
   font-weight: 600;
   margin-bottom: 0.75rem;

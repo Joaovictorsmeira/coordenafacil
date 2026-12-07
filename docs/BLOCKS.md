@@ -143,7 +143,7 @@
 **Objetivo:** o coração do sistema, **de ponta a ponta com alunos fictícios**: registrar → assumir → anotar → definir retorno → resolver. Ao final, dá para colocar o sistema na mão de uma pessoa.
 
 **Entregas**
-- Leitura de alunos para essa fatia: `GET /api/students/lookup` (lista mínima: id, nome, turma atual) e `GET /api/students/search?q=` (ignora acento e caixa, **tolera erro de digitação**, máx. 20). Dados do responsável nunca saem desses endpoints. (Cadastro e importação ficam no Bloco 6.)
+- Leitura de alunos para essa fatia: `GET /api/students/lookup` (lista mínima: id, nome, turma atual) e `POST /api/students/search` com `{ "q": "nome" }` no corpo (ignora acento e caixa, **tolera erro de digitação**, máx. 20). O transporte por POST mantém nomes fora de URLs, conforme decisão D-005 aprovada pelo humano. Dados do responsável nunca saem desses endpoints. (Cadastro e importação ficam no Bloco 6.)
 - API de ocorrências: criar, listar (filtros: aluno, tipo, status, período, autor, responsável), ver, editar, mudar status, anotar acompanhamento, excluir (lógico). **`id` e `client_created_at` aceitos do cliente, criação idempotente pelo `id`** (prepara o offline sem refazer migration).
 - **Assumir acompanhamento:** botão grande "Vou cuidar deste caso" grava `assigned_to`; **data de retorno** opcional (`follow_up_due_date`) com atalhos ("Amanhã", "Em 3 dias", "Em 1 semana", escolher data). Auditado.
 - Visibilidade: professor vê **só as próprias**; coordenação/direção veem todas; secretaria não vê. Edição pelo autor até 24 h; coordenação/direção sempre.

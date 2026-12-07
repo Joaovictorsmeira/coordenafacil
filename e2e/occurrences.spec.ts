@@ -2,8 +2,16 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 import { returnDay, schoolDay } from "../apps/web/src/lib/school-time.ts";
 import { ptBR } from "../apps/web/src/strings/pt-BR.ts";
+import { studentLookupSchema } from "../packages/shared/src/occurrences.ts";
 
 const t = ptBR.occurrences;
+async function searchFixture(page: Page) {
+  const response = await page.request.get("/api/students/lookup");
+  const lookup = studentLookupSchema.parse(await response.json());
+  const student = lookup.students.find((item) => /\p{M}/u.test(item.fullName.normalize("NFD")));
+  if (!student) throw new Error("Missing accented fictitious name");
+  return student;
+}
 async function audit(page: Page) {
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations.filter((v) => v.impact === "serious" || v.impact === "critical")).toEqual([]);
@@ -246,4 +254,96 @@ test("secretary cannot open occurrence screens and only direction controls SIGE"
   await login(page, "coordination@demo.example");
   await page.goto("/ocorrencias");
   await expect(page.getByText(t.sigeSettings, { exact: true })).toHaveCount(0);
+});
+
+test("student search accepts accents and a typo without putting the name in URLs", async ({
+  page,
+}) => {
+  test.setTimeout(60000);
+  await login(page);
+  const student = await searchFixture(page);
+  const term = student.fullName.normalize("NFD").replace(/\p{M}/gu, "").toUpperCase();
+  const requests: { method: string; query: string; body: unknown }[] = [];
+  page.on("request", (request) => {
+    const url = new URL(request.url());
+    if (url.pathname === "/api/students/search")
+      requests.push({ method: request.method(), query: url.search, body: request.postDataJSON() });
+  });
+  await page.goto("/ocorrencias/nova");
+  await page.getByLabel(t.searchName, { exact: true }).fill(term);
+  await page.getByRole("button", { name: t.search, exact: true }).click();
+  const results = page.getByRole("group", { name: t.searchResults, exact: true });
+  const choice = `${student.fullName} · ${student.className ?? t.noClass}`;
+  await expect(results.getByRole("button", { name: choice, exact: true })).toBeVisible();
+  expect(await results.getByRole("button").count()).toBeLessThanOrEqual(20);
+  await audit(page);
+  const typo = `${term.slice(0, 2)}X${term.slice(2)}`;
+  await page.getByLabel(t.searchName, { exact: true }).fill(typo);
+  await page.getByRole("button", { name: t.search, exact: true }).click();
+  await results.getByRole("button", { name: choice, exact: true }).click();
+  await expect(page.locator(".selected-student")).toContainText(student.fullName);
+  await page.getByRole("button", { name: t.next, exact: true }).click();
+  await expect(page.getByRole("heading", { name: t.what, exact: true })).toBeVisible();
+  expect(requests).toEqual([
+    { method: "POST", query: "", body: { q: term } },
+    { method: "POST", query: "", body: { q: typo } },
+  ]);
+  expect(new URL(page.url()).search).toBe("");
+});
+
+test("student search recovers after failure and cancels results for an edited name", async ({
+  page,
+}) => {
+  test.setTimeout(60000);
+  await login(page);
+  const student = await searchFixture(page);
+  await page.goto("/ocorrencias/nova");
+  await page.getByRole("button", { name: t.search, exact: true }).click();
+  await expect(page.getByText(t.searchInvalid, { exact: true })).toBeVisible();
+  await page.route("**/api/students/search", (route) => route.abort());
+  await page.getByLabel(t.searchName, { exact: true }).fill(student.fullName);
+  await page.getByRole("button", { name: t.search, exact: true }).click();
+  await expect(page.getByText(ptBR.errors.NETWORK, { exact: true })).toBeVisible();
+  await page.unroute("**/api/students/search");
+  let release: () => void = () => {},
+    started: () => void = () => {},
+    finished: () => void = () => {};
+  const waiting = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const firstStarted = new Promise<void>((resolve) => {
+    started = resolve;
+  });
+  const firstFinished = new Promise<void>((resolve) => {
+    finished = resolve;
+  });
+  await page.route("**/api/students/search", async (route) => {
+    if (route.request().postDataJSON().q !== student.fullName) return route.continue();
+    const response = await route.fetch();
+    started();
+    await waiting;
+    try {
+      await route.fulfill({ response });
+    } finally {
+      finished();
+    }
+  });
+  await page.getByRole("button", { name: t.search, exact: true }).click();
+  await firstStarted;
+  try {
+    const canceled = page.waitForEvent(
+      "requestfailed",
+      (request) => new URL(request.url()).pathname === "/api/students/search",
+    );
+    await page.getByLabel(t.searchName, { exact: true }).fill("zzzzzzzzzzzzzzzz");
+    await canceled;
+    await page.getByRole("button", { name: t.search, exact: true }).click();
+    await expect(page.getByText(t.searchEmpty, { exact: true })).toBeVisible();
+  } finally {
+    release();
+  }
+  await firstFinished;
+  await expect(page.getByRole("group", { name: t.searchResults, exact: true })).toHaveCount(0);
+  await expect(page.getByText(ptBR.errors.NETWORK, { exact: true })).toHaveCount(0);
+  await audit(page);
 });
