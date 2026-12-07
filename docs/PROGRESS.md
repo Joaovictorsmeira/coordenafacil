@@ -9,7 +9,7 @@
 ## 1. Estado atual (sobrescreva a cada sessão)
 
 - **Último bloco concluído:** 2 — Login, permissões e auditoria
-- **Bloco atual:** 3 — Fundação da interface. Aguardando autorização para iniciar.
+- **Bloco atual:** 3 — Fundação da interface, em andamento na branch `block-03-interface`.
 - **Última tag:** `block-02-done`
 - **Último commit principal de implementação:** `0d2bb57`
 - **Saúde:** `pnpm check` passou (149 testes Vitest e build); `pnpm e2e` passou (1 teste Chromium, após repetir um timeout do axe); `pnpm audit` registrou zero vulnerabilidades.
@@ -20,7 +20,19 @@
 
 > Atualize em cada checkpoint. Se a cota acabar, a outra ferramenta continua daqui.
 
-Nenhum bloco em execução. O diário contém a implementação e a verificação do Bloco 2.
+Plano do Bloco 3
+1. Definir tokens visuais e componentes acessíveis com preferência de tamanho de letra.
+2. Criar cliente HTTP com CSRF, sessão em memória, aviso de expiração e preservação dos formulários durante nova entrada.
+3. Construir login, troca de senha, início por papel, acesso negado e página não encontrada.
+4. Adicionar identificação pública do ambiente e recuperação de servidor indisponível.
+5. Preparar manifesto e precache exclusivo do casco PWA.
+6. Testar fluxos reais, teclado, contraste, textos centralizados e largura a 200%.
+7. Documentar, executar as verificações e concluir o bloco.
+
+Decisões do bloco
+- A identidade verde existente será ampliada com fonte legível hospedada junto da aplicação.
+- Os cartões de funções dos próximos blocos aparecerão desabilitados, com indicação de disponibilidade futura. As telas dessas funções entram nos blocos previstos.
+- React Router, TanStack Query, Tailwind e vite-plugin-pwa seguem o blueprint. A fonte Atkinson Hyperlegible Next será servida localmente, evitando requisições de fontes a terceiros.
 
 ---
 
