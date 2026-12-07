@@ -8,29 +8,19 @@
 
 ## 1. Estado atual (sobrescreva a cada sessão)
 
-- **Bloco atual:** 0 — Base do projeto
-- **Status:** validação final em andamento na branch `block-00-base`.
-- **Última tag:** —
-- **Último commit de implementação:** `b9caadf`
+- **Último bloco concluído:** 0 — Base do projeto
+- **Bloco atual:** 1 — Modelo de dados mínimo. Aguardando autorização para iniciar.
+- **Última tag:** `block-00-done`
+- **Último commit de implementação:** `53042af`
 - **Saúde:** `pnpm check` passou (19 testes Vitest e build); `pnpm e2e` passou (1 teste Chromium); `pnpm audit` registrou zero vulnerabilidades.
-- **Próximo passo:** concluir a verificação do Bloco 0 em um clone limpo com Docker.
-- **Ambiente local:** Docker Desktop instalado e mecanismo Linux ativo. Na primeira inicialização em um volume vazio, o PostgreSQL ainda preparava o banco quando o Compose o marcou como indisponível. O período inicial foi ampliado para cinco minutos. A consulta de saúde continua obrigatória.
+- **Próximo passo:** após autorização, ler o Bloco 1 em `docs/BLOCKS.md` e registrar o plano antes de implementar.
+- **Ambiente local:** Docker Desktop 4.101.0 com Docker Engine 29.10.1. O PostgreSQL 17 aceita conexões independentes nos bancos de desenvolvimento e de teste.
 
 ### Em andamento (checkpoints da sessão atual)
 
 > Atualize em cada checkpoint. Se a cota acabar, a outra ferramenta continua daqui.
 
-Plano do bloco:
-1. Montar o workspace pnpm, o TypeScript estrito e a verificação com Biome.
-2. Implementar o contrato compartilhado, a configuração de ambiente e a rota pública de saúde com testes.
-3. Criar a página inicial acessível e testar sua renderização e o acesso à API pelo navegador.
-4. Preparar PostgreSQL local isolado para desenvolvimento e testes, comandos e CI.
-5. Validar a instalação em um clone limpo, documentar os resultados e encerrar o bloco quando os critérios passarem.
-
-- Pronto: três pacotes, interface, `/health`, comandos, Compose, CI e teste de navegador. Desenvolvimento verificado em 320 e 1280 px, com consulta real a `/health` pela interface. A compilação passou pelo axe e pela navegação por teclado.
-- Falta: no clone limpo, rodar `pnpm db:up`, confirmar acesso a `coordenafacil_dev` e `coordenafacil_test` com `docker compose exec -T db psql`, e repetir `pnpm check` com os bancos disponíveis. Depois atualizar o diário, fazer o merge e criar `block-00-done`.
-- Verificações: em clone limpo, instalação pelo lockfile, `pnpm check`, `pnpm e2e` e `pnpm audit` passaram. `pnpm db:up` encerrou com código 1 por falta do executável `docker` no Windows.
-- Primeiro comando para quem continuar: `docker version` para confirmar que o mecanismo do Docker responde.
+Nenhum bloco em execução. O diário abaixo contém a verificação final do Bloco 0.
 
 ---
 
@@ -38,7 +28,7 @@ Plano do bloco:
 
 | Bloco | Nome | Status | Ferramenta / modelo | Data | Tag |
 |---|---|---|---|---|---|
-| 0 | Base do projeto | ⏸️ aguardando Docker | Codex / GPT-6 | 2026-12-05 | |
+| 0 | Base do projeto | ✅ concluído | Codex / GPT-6 | 2026-12-07 | `block-00-done` |
 | 1 | Modelo de dados mínimo | ⬜ | | | |
 | 2 | Login, permissões e auditoria | ⬜ | | | |
 | 3 | Fundação da interface | ⬜ | | | |
@@ -191,6 +181,14 @@ Decisões grandes ganham arquivo próprio em `docs/adr/NNNN-titulo.md`.
 ```
 
 ### Entradas
+
+### 2026-12-07 — Bloco 0 concluído — Codex / GPT-6
+
+O primeiro `pnpm db:up` retornou erro enquanto o PostgreSQL inicializava um volume vazio no Windows. O processo terminou e os dois bancos aceitaram consultas. O Compose agora tolera até cinco minutos de inicialização antes de contar falhas. A primeira consulta de saúde bem-sucedida libera o serviço imediatamente.
+
+Na repetição em clone limpo, com um novo volume, `pnpm install --frozen-lockfile` e `pnpm db:up` passaram. Duas conexões pelo `psql` confirmaram o nome de cada banco com `SELECT current_database()`. Com o PostgreSQL ativo, `pnpm check` passou na formatação, lint, tipos, 19 testes e build. `pnpm e2e` passou em um cenário Chromium que cobre a página inicial, teclado, acessibilidade e API na mesma origem. `pnpm audit` informou zero vulnerabilidades conhecidas.
+
+A interface e a rota `/health` também responderam via `pnpm dev`. A arquitetura segue o blueprint. A primeira execução no GitHub Actions depende da publicação do repositório. O próximo bloco é o modelo de dados mínimo.
 
 ### 2026-12-05 — Bloco 0, base do projeto — Codex / GPT-6
 
