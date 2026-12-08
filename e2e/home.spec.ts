@@ -17,6 +17,8 @@ async function noHorizontalScroll(page: Page) {
 }
 
 test("real login, keyboard navigation and logout", async ({ page, request }) => {
+  // Cold Chromium startup and several axe scans share this test's total budget.
+  test.setTimeout(60000);
   await page.goto("/");
   await expect(page.getByRole("heading", { name: ptBR.loginTitle })).toBeVisible();
   await expect(page.getByText(ptBR.demoNotice)).toBeVisible();

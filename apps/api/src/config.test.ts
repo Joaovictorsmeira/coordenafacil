@@ -42,6 +42,30 @@ describe("application environment", () => {
     expect(() => readConfig({})).toThrow("APP_ENV");
     expect(() => readConfig({ APP_ENV: "development", PORT: "0" })).toThrow("PORT");
   });
+  it.each(["demo", "production"])(
+    "exits before loading the app with local storage in %s",
+    (APP_ENV) => {
+      const marker = "fixture-must-not-appear-in-errors";
+      const child = spawnSync(process.execPath, ["src/server.ts"], {
+        cwd: new URL("../", import.meta.url),
+        env: {
+          ...process.env,
+          APP_ENV,
+          STORAGE_DRIVER: "local",
+          AUTH_SECRET: marker,
+          DATABASE_URL: marker,
+        },
+        timeout: 15000,
+        encoding: "utf8",
+      });
+      expect(child.error).toBeUndefined();
+      expect(child.status).toBe(1);
+      expect(child.stderr).toContain("STORAGE_DRIVER");
+      expect(child.stdout).not.toContain("CoordenaFácil:");
+      expect(child.stderr).not.toContain(marker);
+    },
+    20000,
+  );
 
   it("exits before listening when APP_ENV is invalid", () => {
     const child = spawnSync(process.execPath, ["src/server.ts"], {

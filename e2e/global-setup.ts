@@ -3,8 +3,13 @@ import { once } from "node:events";
 import { seedDemo } from "../apps/api/src/db/seed.ts";
 import { UserService } from "../apps/api/src/modules/users/service.ts";
 import { createTestDatabase } from "../apps/api/test/database.ts";
+import { publishedBaseUrl, verifyPublishedDemo } from "./published-config.ts";
 
 export default async function setup() {
+  if (process.env.E2E_BASE_URL) {
+    await verifyPublishedDemo(publishedBaseUrl(process.env.E2E_BASE_URL));
+    return;
+  }
   const fixture = await createTestDatabase();
   let server: ReturnType<typeof spawn> | undefined;
   try {

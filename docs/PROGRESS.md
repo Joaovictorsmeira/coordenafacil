@@ -9,11 +9,11 @@
 ## 1. Estado atual (sobrescreva a cada sessão)
 
 - **Último bloco concluído:** 4 — Ocorrências com acompanhamento
-- **Bloco atual:** 5 — Publicação de demonstração, em andamento na branch `block-05-demo-deploy`.
+- **Bloco atual:** 5 — Preparação local concluída na branch `block-05-demo-deploy`; publicação e validação remota pendentes.
 - **Última tag:** `block-04-ux-done` (revisão da seleção; `block-04-done` preservada).
 - **Último checkpoint de implementação:** `1377baf`
-- **Saúde:** revisão passou em `pnpm check` com 186 testes e build, 14 e2e completos e um novo cenário de debounce e teclado executado isoladamente. `pnpm audit` sem vulnerabilidades.
-- **Próximo passo:** preparar configuração, verificações e roteiro de publicação; depois o humano cria e configura os serviços e informa a URL para validação remota.
+- **Saúde:** `pnpm check` passou com 203 testes Vitest e build; `pnpm e2e` passou com 17 cenários locais; `pnpm audit` sem vulnerabilidades. Validações contra os serviços publicados ainda não foram executadas.
+- **Próximo passo:** o humano executa docs/deploy.md, criando/configurando os serviços e guardando as variáveis localmente e no Render. Ao receber a URL pública, rodar fumaça e exposição real, testar retomada e registrar a região do Supabase antes do merge e da tag do Bloco 5.
 - **Ambiente local:** Docker Desktop 4.101.0 com Docker Engine 29.10.1. O PostgreSQL 17 aceita conexões independentes nos bancos de desenvolvimento e de teste.
 
 ### Em andamento (checkpoints da sessão atual)
@@ -31,6 +31,19 @@ Plano do Bloco 5
 8. Após receber a URL, validar fumaça e exposição no serviço publicado antes de concluir o bloco.
 
 O humano autorizou iniciar o Bloco 5. Os passos de criação de contas e uso dos painéis são dele, conforme AGENTS.md e o próprio bloco. A implementação local será preparada antes dessa passagem. A entrada manual continua adiada para a etapa de alunos e turmas.
+
+Checkpoint de preparação
+- render.yaml preparado para serviço único, Node 26, pnpm fixo, ambiente demo, segredos externos e publicação manual. Início usa Node diretamente; migrations continuam explícitas.
+- Verificador de exposição preparado com chave pública validada, onze tabelas, falha segura e ausência de conteúdo/segredos no resultado. Cache e fallback SPA cobertos, incluindo correção de /health/* que antes podia receber HTML.
+- Fumaça reutiliza os fluxos originais e E2E_BASE_URL seleciona somente os dois cenários publicados, com guarda de ambiente demo e sem abrir banco remoto. Os dois cenários passaram na execução local.
+- docs/deploy.md contém o roteiro para o humano. Não há remoto Git configurado e a URL pública ainda não foi fornecida.
+- A primeira execução e2e passou em 16 cenários e atingiu o orçamento total de 30 segundos no teste antigo de primeira abertura, durante axe/foco antes do login. Esse orçamento foi ampliado para 60 segundos para inicialização fria; asserções e tempos de espera individuais foram preservados. A repetição passou nos 17 cenários, incluindo a fumaça sobre servidor local. pnpm check passou com 203 testes e build; auditoria sem vulnerabilidades.
+- A seleção remota foi conferida com E2E_BASE_URL e Playwright --list: somente os dois cenários publicados aparecem. Testes unitários verificaram que o setup remoto não chama o banco de testes nem migrations, e recusa ambiente production e contas fora de demo.example.
+
+Passagem ao humano
+- Cumprir docs/deploy.md. A criação de contas/projetos e o uso dos painéis são tarefas humanas por AGENTS.md, seção 5b, e BLOCKS.md, Bloco 5. Não pedir credenciais na conversa.
+- Sem URL pública, não marcar o bloco concluído, não fazer merge e não criar block-05-done. Manter a branch atual.
+- Critérios pendentes: URL HTTPS e faixa demo, caso completo e busca no Supabase, exposição real, região escolhida e comportamento após ociosidade. A observação da primeira visita também deve considerar a página de carregamento do próprio Render.
 
 Checkpoint da seleção
 - Sugestões automáticas após duas letras e pausa de 300 ms, com cancelamento da busca anterior e nova tentativa em falha.
@@ -57,7 +70,7 @@ Verificação do Bloco 4 original
 | 2 | Login, permissões e auditoria | ✅ concluído | Codex / GPT-6.1-sol | 2026-12-07 | `block-02-done` |
 | 3 | Fundação da interface | ✅ concluído | Codex / GPT-6.1-sol | 2026-12-07 | `block-03-done` |
 | 4 | Ocorrências com acompanhamento (caso fictício completo) | ✅ concluído | Codex / GPT-6 | 2026-12-07 | `block-04-done` |
-| 5 | Publicação de demonstração (Supabase + Render) | ⬜ | | | |
+| 5 | Publicação de demonstração (Supabase + Render) | 🟡 preparação local pronta; publicação pendente | Codex / GPT-6 | 2026-12-08 | |
 | 6 | Alunos, turmas, transferência e importação CSV | ⬜ | | | |
 | 7 | Documentos em PDF com verificação (inclui Relatório/Ata) | ⬜ | | | |
 | 8 | Atestados | ⬜ | | | |
@@ -128,7 +141,16 @@ Todos os textos estão em strings/pt-BR.ts. O teste AST de JSX acusa texto visí
 Para um arquivo, use `pnpm --filter @coordenafacil/api test src/db/model.test.ts`. O helper apps/api/test/database.ts disponibiliza bancos temporários para novas suítes. A matriz de papéis e ausência de sessão é gerada nas suítes auth/auth.test.ts e modules/occurrences/occurrences.test.ts, esta última cobrindo também students. Um teste compara o catálogo completo com as rotas registradas para detectar rotas sem cobertura. Todos os papéis podem consultar alunos mínimos; a busca POST também exige CSRF. policies/policies.test.ts cobre todas as ações e papéis, inclusive autoria, janela de edição e retirada por possível duplicidade. A API executa arquivos de teste em sequência para evitar disputa entre hashes Argon2 reais, preservando os parâmetros, asserções e prazos dos testes. `pnpm e2e` verifica o serviço compilado no navegador.
 
 ### Publicação (Supabase + Render)
-_(preencher no Bloco 5: URL da demonstração, região escolhida, como migrar, como retomar o projeto pausado, variáveis no Render — **nomes, nunca valores**)_
+
+Preparação local do Bloco 5 concluída e testada. render.yaml define um único Web Service gratuito em Virginia, Node 26, pnpm 10.34.9 instalado no build, APP_ENV=demo, NODE_ENV=production, HOST=0.0.0.0 e STORAGE_DRIVER=supabase. DATABASE_URL e AUTH_SECRET são preenchidos no painel com sync:false. O serviço acompanha a branch do Blueprint, com auto deploy desligado. O build inclui dependências de desenvolvimento para compilar; o início usa node apps/api/dist/server.js. Migrations e seed são comandos explícitos. O serviço não cria contas nem executa migrations ao subir.
+
+O roteiro docs/deploy.md orienta GitHub, Supabase, pooler de sessão com SSL, conta inicial, seed, Data API desativada, configuração Render, retomada e verificação. Não há remoto Git configurado. URL e região efetiva do Supabase ainda estão pendentes. Nenhuma credencial foi solicitada pela conversa ou salva no repositório. Não há upload neste bloco; não foi adicionada chave de serviço ou bucket.
+
+pnpm check:exposure usa SUPABASE_URL e SUPABASE_ANON_KEY do ambiente, aceitando somente chave pública anon ou publishable e host HTTPS do Supabase. Valida a chave pela configuração pública antes de testar as onze tabelas. Faz leituras limitadas de id/key, recusa redirecionamentos e falha em exposição, acesso mesmo vazio, chave inválida, falha de rede ou resultado inconclusivo. O teste compara o inventário com o schema. Conteúdo, URL e chaves não são impressos. Essa verificação não adiciona Supabase Auth ao aplicativo.
+
+E2E_BASE_URL seleciona somente e2e/published.spec.ts. O setup exige ambiente demo antes das ações e não abre banco nem executa migrations. Os dois cenários reutilizam e2e/flows/occurrence-case.ts, com o caso completo e a busca com acentos/erro. Traces ficam desligados no modo remoto. Sem E2E_BASE_URL, os mesmos cenários rodam no PostgreSQL local junto da suíte normal. E2E_TEACHER_EMAIL, E2E_COORDINATION_EMAIL e E2E_PASSWORD podem fornecer credenciais fictícias específicas; e-mails são limitados ao domínio demo.example.
+
+A aplicação mostra a recuperação de conexão quando o casco já carregou. Em primeira visita ao serviço frio, o Render pode exibir sua própria página antes de entregar o HTML. O comportamento publicado precisa ser observado e registrado; ainda não foi validado. Não há pings para manter serviços acordados.
 
 ### Offline, duplicidade e voz
 O Bloco 3 prepara somente o casco PWA. VitePWA gera o manifesto e o service worker com runtime Workbox embutido. O precache contém HTML, JavaScript, CSS, fontes WOFF2 e ícone. Navegações para API e health são excluídas do fallback, e não há cache de respostas da API. Offline com registros e sincronização fica para o Bloco 9, sujeito à confirmação da escola.
@@ -181,6 +203,7 @@ Decisões grandes ganham arquivo próprio em `docs/adr/NNNN-titulo.md`.
 | `vite-plugin-pwa`, `workbox-window` | 3 | Manifesto, precache e registro do casco PWA | Service worker manual |
 | `@fontsource/atkinson-hyperlegible-next` | 3 | Fonte legível hospedada na mesma origem | Consulta a fonte de terceiros |
 | glob 14.0.6 na dependência do workbox-build | 3 | Corrigir quatro alertas moderados de glob/minimatch. Build e precache foram verificados após o override | Manter as versões vulneráveis pedidas pelo Workbox |
+| yaml 2.9.1 | 5 | Validar o render.yaml com parser YAML real nos testes | Comparação textual que não validaria a estrutura |
 
 ---
 

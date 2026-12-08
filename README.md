@@ -17,7 +17,7 @@ Use Node.js 26, pnpm 10.34.9 (`npm install --global pnpm@10.34.9`) e Docker com 
 - `pnpm build` e `pnpm start` servem a compilação em <http://127.0.0.1:3000>. O servidor exige `APP_ENV` explícito. Em `demo` e `production`, exige também `STORAGE_DRIVER=supabase`, `DATABASE_URL` e `AUTH_SECRET` aleatório com pelo menos 32 caracteres. Guarde o segredo em variáveis do ambiente.
 - `docker compose stop` para o banco e preserva os dados locais.
 
-O desenvolvimento e os testes usam dados fictícios. Os comandos de banco e contas e o estágio de cada um estão na seção 7 de [AGENTS.md](AGENTS.md). A publicação de demonstração no Render e no Supabase está prevista para o Bloco 5.
+O desenvolvimento e os testes usam dados fictícios. Os comandos de banco e contas e o estágio de cada um estão na seção 7 de [AGENTS.md](AGENTS.md). A preparação do Bloco 5 está em [docs/deploy.md](docs/deploy.md), com o Blueprint do Render e os passos de configuração do Supabase. A publicação depende da execução desses passos e da validação da URL pública.
 
 ## Dados fictícios e migrations
 
@@ -104,3 +104,11 @@ Todas essas rotas exigem sessão. POST também exige CSRF. Datas de horário usa
 As mudanças e seus eventos de auditoria compartilham a mesma transação. Listas auditam cada ocorrência devolvida, e detalhes auditam a leitura. A auditoria guarda ação, conta, horário e identificador. Os cinco cenários do seed correspondem ao roteiro de [avaliação](docs/AVALIACAO.md).
 
 A busca por nome mostra sugestões automaticamente após duas letras, com uma espera de 300 ms durante a digitação. O envio usa POST para manter nomes fora de URLs. Alterar o texto cancela a busca anterior e limpa seus resultados. Os recentes aparecem quando o campo está vazio; **Procurar pela turma** abre uma alternativa dentro do mesmo passo. Após escolher, somente nome e turma aparecem, com **Trocar aluno** para refazer a escolha. Uma falha mostra a opção de tentar novamente.
+
+## Verificar a publicação de demonstração
+
+`render.yaml` prepara um único Web Service gratuito, com Node.js 26, APP_ENV=demo, armazenamento supabase, health check e segredos externos. Migrations e seed são executados por comando explícito. O [roteiro de publicação](docs/deploy.md) descreve a sequência completa.
+
+`pnpm check:exposure` usa SUPABASE_URL e SUPABASE_ANON_KEY do ambiente para conferir as onze tabelas pela chave pública, sem imprimir dados ou credenciais. Chave inválida, serviço indisponível ou resposta inconclusiva fazem o comando falhar. Uma tabela acessível mesmo vazia também reprova.
+
+Com E2E_BASE_URL configurada para a URL HTTPS da demonstração, `pnpm exec playwright test` executa somente a fumaça publicada, reutilizando o caso completo e a busca do Bloco 4. Antes de criar registros, exige APP_ENV=demo. Sem essa variável, a suíte usa banco descartável local e inclui os mesmos dois cenários de fumaça. Não aponte testes de integração diretamente para o Supabase.

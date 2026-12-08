@@ -92,7 +92,13 @@ export function buildApp(
       }
       secured.get("/*", (request, reply) => {
         const path = request.url.split("?", 1)[0] ?? "/";
-        if (path === "/api" || path.startsWith("/api/") || path.includes("."))
+        if (
+          path === "/api" ||
+          path.startsWith("/api/") ||
+          path === "/health" ||
+          path.startsWith("/health/") ||
+          path.includes(".")
+        )
           return reply.callNotFound();
         return reply.type("text/html").header("Cache-Control", "no-store").send(html);
       });
