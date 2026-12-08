@@ -116,6 +116,8 @@ Com E2E_BASE_URL configurada para a URL HTTPS da demonstração, `pnpm exec play
 
 Secretaria, coordenação e direção acessam **Alunos e turmas** no início. Podem cadastrar e editar alunos, inativar/reativar, criar e editar turmas e transferir um aluno para outra turma com data. A transferência fecha o período anterior e abre o novo, mantendo o histórico. Inativar um aluno preserva seus registros; uma turma que já teve alunos não pode ser excluída.
 
+A lista mostra até dez alunos por página, com total e navegação acima e abaixo dos resultados. A busca por nome encontra alunos de todas as páginas, ignorando acentos e caixa; é combinada com turma atual e situação (ativos/inativos). Cada item mostra a turma e tem Editar aluno, que abre o formulário diretamente. Ao voltar da edição, os filtros e a página são mantidos em memória; sair ou trocar de conta limpa esse estado. A lista retorna somente identificação, matrícula administrativa, situação e turma; os contatos ficam no detalhe protegido.
+
 Coordenação e direção podem escolher **Digitar nome e turma** no primeiro passo da ocorrência. O cadastro mínimo só é criado junto com a ocorrência no último passo; sair antes não cria um aluno. A interface oferece cadastros com mesmo nome/turma e permite indicar explicitamente que é outra pessoa com o mesmo nome. A API conserva as permissões de cadastro e o identificador estável do envio, para repetir uma resposta perdida sem duplicar aluno, matrícula ou ocorrência. No POST /api/occurrences, o campo opcional newStudent contém fullName e classId; studentId deve ser o identificador novo e estável do aluno. Os demais campos do registro permanecem iguais. Nomes ficam no corpo, e o cadastro mantém os contatos vazios até eventual edição pela gestão.
 
 Em **Importar planilha**, escolha um CSV, o ano, o turno e a data de entrada. O fluxo tem três passos: escolher, revisar e confirmar. O modelo para baixar contém apenas o cabeçalho. Colunas obrigatórias: `nome`, `matricula`, `turma`; opcionais: `responsavel`, `telefone`. Aceita separadores `;` ou `,`, campos entre aspas e UTF-8/Windows-1252, com até 1 MB e 1.000 alunos. A matrícula é texto e preserva zeros à esquerda.
@@ -129,7 +131,8 @@ O professor continua vendo somente nome e turma nas buscas. Dados de responsáve
 | GET / POST | /api/school-classes | Listar / criar turmas |
 | POST | /api/school-classes/:id/edit | Editar turma |
 | POST | /api/school-classes/:id/delete | Excluir turma sem histórico |
-| GET / POST | /api/students | Listar cadastros (page de 100 itens) / cadastrar aluno |
+| GET / POST | /api/students | Listagem de dez itens por page / cadastrar aluno |
+| POST | /api/students/list | Busca e filtros no corpo: q, classId (UUID, none ou vazio), status (all, active ou inactive) e page; retorna items, total, page, pageSize e totalPages |
 | GET | /api/students/:id/details | Dados completos e períodos de turma |
 | POST | /api/students/:id/edit | Editar cadastro |
 | POST | /api/students/:id/active | Inativar ou reativar com active |

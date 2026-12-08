@@ -34,8 +34,8 @@ test("secretary previews an Excel CSV, imports it twice and preserves class hist
 }) => {
   test.setTimeout(120000);
   await login(page, "secretary@demo.example");
-  const original = await (await page.request.get("/api/students")).json();
-  const sample = original.items.find((s: { fullName: string }) =>
+  const original = await (await page.request.get("/api/students/lookup")).json();
+  const sample = original.students.find((s: { fullName: string }) =>
     /\p{M}/u.test(s.fullName.normalize("NFD")),
   );
   expect(sample).toBeTruthy();

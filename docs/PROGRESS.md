@@ -9,16 +9,30 @@
 ## 1. Estado atual (sobrescreva a cada sessão)
 
 - **Último bloco concluído:** 6 — Alunos, turmas, transferência, CSV e entrada manual aprovada
-- **Bloco atual:** 6 concluído; aguardando autorização para o Bloco 7.
+- **Bloco atual:** revisão de usabilidade do Bloco 6 em block-06-student-list-usability, a pedido do humano; não iniciar o Bloco 7.
 - **Última tag:** `block-06-done`
 - **Último checkpoint de implementação:** `d84db1a`
 - **Saúde:** `pnpm check` passou com 237 testes e build; `pnpm e2e` passou com 23 cenários; `pnpm audit` sem vulnerabilidades. Tipos dos testes e2e conferidos após os últimos ajustes. Bloco 5 permanece validado com 2 e2e remotos e 11 tabelas protegidas.
-- **Próximo passo:** no Render, selecionar a branch main e executar o deploy manual do Bloco 6. O humano autorizou e a ferramenta enviou a main e as tags ao GitHub; a configuração do painel continua humana. Bloco 7 — Documentos em PDF com verificação, quando o humano autorizar.
+- **Próximo passo:** validar a revisão da lista (dez por página, filtros globais e edição explícita), fazer merge/tag de revisão e enviar ao GitHub conforme autorização de push já concedida. O deploy manual no Render continua humano. Bloco 7 só após nova autorização.
 - **Ambiente local:** Docker Desktop 4.101.0 com Docker Engine 29.10.1. O PostgreSQL 17 aceita conexões independentes nos bancos de desenvolvimento e de teste.
 
 ### Em andamento (checkpoints da sessão atual)
 
 > Atualize em cada checkpoint. Se a cota acabar, a outra ferramenta continua daqui.
+
+Plano da revisão de usabilidade de alunos — autorizada pelo humano
+1. Tornar Editar aluno visível diretamente em cada item e abrir o formulário sem depender de descobrir o botão no detalhe.
+2. Reduzir a lista para dez alunos por página, com total, páginas e navegação acima e abaixo dos resultados.
+3. Aplicar busca global por nome e filtros de turma atual/situação no servidor, antes da paginação; nomes continuam no corpo de POST.
+4. Manter filtros somente em memória durante a navegação de edição e limpar o estado ao trocar de conta/sair.
+5. Cobrir autorização, paginação sem repetição, acentos, turma atual após transferência, filtros combinados e edição em e2e.
+6. Executar verificações, atualizar a documentação, integrar a revisão sem mover a tag original do bloco e enviar ao GitHub pela autorização de push já concedida nesta sessão. O painel do Render permanece humano.
+
+Checkpoint da revisão da lista
+- Implementados POST /api/students/list, limite fixo de dez, total/páginas, filtros combinados por nome sem acentos, turma atual e situação. A lista retorna identificação/turma; contatos e nascimento ficam no detalhe. Os testes novos falharam com 404 antes da rota e passaram após a implementação.
+- Editar aluno está explícito em cada item, abre o formulário e preserva filtros/página ao voltar por contexto React por conta/papel. Os filtros não vão para URL, histórico do navegador ou armazenamento local. A navegação de página restaura foco nos resultados.
+- pnpm check passou com 241 testes e build; audit sem vulnerabilidades. Dois e2e novos passaram com paginação, busca global, edição, retorno aos filtros, vazios/retentativa e layout a 390 px/200%. A suíte completa com 25 cenários está em execução; a troca de conta também foi incluída sem recarregar a página.
+- O Docker estava fechado; a ferramenta iniciou o Docker Desktop instalado por usuário e o PostgreSQL local existente, sem resetar volumes. Nenhuma alteração remota de banco ou migration foi feita.
 
 Plano da entrada manual aprovada — D-006
 1. O humano aprovou cadastrar automaticamente nome e turma para preservar o histórico; não pedir a escolha novamente.
@@ -166,7 +180,7 @@ React Router também controla /entrar, /trocar-senha, /, /sem-permissao e a pág
 
 O cliente lib/http.ts usa fetch na mesma origem, valida respostas com Zod, envia CSRF em POSTs e notifica expiração. lib/session.tsx mantém sessão e formulários somente em memória, mostra aviso um minuto antes do prazo e abre nova entrada em diálogo ao expirar. O formulário permanece montado para a mesma conta. Outra conta remonta a página. Sair e recarregar descartam os campos.
 
-O Bloco 6 habilita Alunos e turmas para secretaria, coordenação e direção. /alunos lista os cadastros em páginas de cem e filtra nomes da página sem enviá-los na URL. /alunos/novo, /alunos/:id e /turmas permitem cadastro, edição, inativação/reativação e transferência com histórico. /alunos/importar apresenta escolher arquivo, revisar e confirmar; aceita CSV do Excel com limites e preserva o arquivo somente em memória. O modelo público contém apenas o cabeçalho. As rotas novas e seus corpos estão no README; GET /api/students/:id/details evita colisão com a antiga busca exclusivamente por POST.
+O Bloco 6 habilita Alunos e turmas para secretaria, coordenação e direção. A revisão de /alunos limita a dez por página e procura por nome, turma atual e situação no servidor, antes de paginar, usando POST /api/students/list sem nomes na URL. Cada item mostra turma e acesso explícito a Editar aluno, que abre /alunos/:id/editar com o formulário ativo. Os filtros ficam em contexto React por conta/papel e sobrevivem à volta da edição, sem persistência no navegador. /alunos/novo, /alunos/:id e /turmas mantêm cadastro, edição, inativação/reativação e transferência com histórico. /alunos/importar apresenta escolher arquivo, revisar e confirmar; aceita CSV do Excel com limites e preserva o arquivo somente em memória. A lista devolve somente identificação e turma; contatos/nascimento ficam no detalhe protegido. O modelo público contém apenas o cabeçalho. As rotas novas e seus corpos estão no README; GET /api/students/:id/details evita colisão com a antiga busca exclusivamente por POST.
 
 Na ocorrência, coordenação e direção também podem digitar nome e escolher a turma no primeiro passo. O cadastro mínimo é criado junto com a ocorrência somente no terceiro passo, com aluno, matrícula e auditoria na mesma transação. Identificadores estáveis protegem a repetição de um envio com resposta perdida. Cadastros com nome/turma iguais são oferecidos para escolha explícita; criar um homônimo exige marcar que é outra pessoa. O professor continua usando somente a busca de alunos cadastrados.
 

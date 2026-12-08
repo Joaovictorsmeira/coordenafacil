@@ -271,4 +271,109 @@ describe("student management authorization and import integrity", () => {
     );
     expect(logs.every((r) => JSON.stringify(r.meta) === "{}")).toBe(true);
   });
+  it("filters the whole student registry before returning bounded pages without repeats", async () => {
+    const marker = faker.string.alphanumeric(12);
+    for (let i = 0; i < 13; i++)
+      await service.create(actor(), {
+        ...content(),
+        fullName: `${faker.person.fullName()} Árvore ${marker}`,
+      });
+    const request = async (page: number) =>
+      app.inject({
+        method: "POST",
+        url: "/api/students/list",
+        headers: actor().headers,
+        payload: { q: `arvore ${marker}`, page },
+      });
+    const first = await request(1),
+      second = await request(2);
+    expect(first.statusCode).toBe(200);
+    expect(second.statusCode).toBe(200);
+    expect(first.json()).toMatchObject({ page: 1, pageSize: 10, total: 13, totalPages: 2 });
+    expect(first.json().items).toHaveLength(10);
+    expect(second.json().items).toHaveLength(3);
+    const ids = [...first.json().items, ...second.json().items].map((s: { id: string }) => s.id);
+    expect(new Set(ids).size).toBe(13);
+    expect(first.body).not.toMatch(/guardianName|guardianPhone|birthDate/);
+    expect(first.json().items.every((s: { classId: string }) => s.classId === classId)).toBe(true);
+    const denied = await app.inject({
+      method: "POST",
+      url: "/api/students/list",
+      headers: actor("teacher").headers,
+      payload: { q: marker },
+    });
+    expect(denied.statusCode).toBe(403);
+    expect(denied.body).not.toContain(marker);
+  });
+  it("combines name, current class, status and unassigned filters and clamps empty pages", async () => {
+    const marker = faker.string.alphanumeric(12);
+    const active = await service.create(actor(), {
+      ...content(),
+      fullName: `${faker.person.fullName()} ${marker}`,
+    });
+    const inactive = await service.create(actor(), {
+      ...content(),
+      fullName: `${faker.person.fullName()} ${marker}`,
+    });
+    const unassigned = await service.create(actor(), {
+      ...content(),
+      fullName: `${faker.person.fullName()} ${marker}`,
+      classId: null,
+    });
+    await service.active(actor(), inactive.id, false);
+    const nextClass = await service.saveClass(actor(), {
+      name: faker.string.alphanumeric(12),
+      year: 2026,
+      shift: "afternoon",
+    });
+    await service.transfer(actor(), active.id, { classId: nextClass.id, startDate });
+    const list = async (filters: Record<string, unknown>) => {
+      const response = await app.inject({
+        method: "POST",
+        url: "/api/students/list",
+        headers: actor().headers,
+        payload: { q: marker, ...filters },
+      });
+      expect(response.statusCode).toBe(200);
+      return response.json();
+    };
+    expect((await list({ classId, status: "all" })).items.map((s: { id: string }) => s.id)).toEqual(
+      [inactive.id],
+    );
+    expect((await list({ classId, status: "active" })).items).toHaveLength(0);
+    const current = await list({ classId: nextClass.id, status: "active", page: 999 });
+    expect(current).toMatchObject({ page: 1, totalPages: 1, total: 1 });
+    expect(current.items[0]).toMatchObject({
+      id: active.id,
+      classId: nextClass.id,
+      className: nextClass.name,
+    });
+    expect((await list({ classId: "none" })).items.map((s: { id: string }) => s.id)).toEqual([
+      unassigned.id,
+    ]);
+  });
+  it("treats name wildcards literally and audits filtered student reads", async () => {
+    const marker = faker.string.alphanumeric(12);
+    await service.create(actor(), {
+      ...content(),
+      fullName: `${faker.person.fullName()} % ${marker}`,
+    });
+    await service.create(actor(), {
+      ...content(),
+      fullName: `${faker.person.fullName()} X ${marker}`,
+    });
+    const response = await app.inject({
+      method: "POST",
+      url: "/api/students/list",
+      headers: actor().headers,
+      payload: { q: `% ${marker}` },
+    });
+    expect(response.statusCode).toBe(200);
+    expect(response.json().total).toBe(1);
+    expect(response.json().items).toHaveLength(1);
+    const logs =
+      await fixture.client`SELECT meta FROM audit_log WHERE actor_id=${actor().id} AND action='student.view'`;
+    expect(logs.length).toBeGreaterThan(0);
+    expect(JSON.stringify(logs)).not.toContain(marker);
+  });
 });
