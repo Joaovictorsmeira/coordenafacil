@@ -36,7 +36,7 @@ Checkpoint de preparação
 - render.yaml preparado para serviço único, Node 26, pnpm fixo, ambiente demo, segredos externos e publicação manual. Início usa Node diretamente; migrations continuam explícitas.
 - Verificador de exposição preparado com chave pública validada, onze tabelas, falha segura e ausência de conteúdo/segredos no resultado. Cache e fallback SPA cobertos, incluindo correção de /health/* que antes podia receber HTML.
 - Fumaça reutiliza os fluxos originais e E2E_BASE_URL seleciona somente os dois cenários publicados, com guarda de ambiente demo e sem abrir banco remoto. Os dois cenários passaram na execução local.
-- docs/deploy.md contém o roteiro para o humano. Não há remoto Git configurado e a URL pública ainda não foi fornecida.
+- docs/deploy.md contém o roteiro para o humano. Ele publicou o código no GitHub; origin e origin/block-05-demo-deploy estão configurados. A URL pública do Render ainda não foi fornecida.
 - A primeira execução e2e passou em 16 cenários e atingiu o orçamento total de 30 segundos no teste antigo de primeira abertura, durante axe/foco antes do login. Esse orçamento foi ampliado para 60 segundos para inicialização fria; asserções e tempos de espera individuais foram preservados. A repetição passou nos 17 cenários, incluindo a fumaça sobre servidor local. pnpm check passou com 203 testes e build; auditoria sem vulnerabilidades.
 - A seleção remota foi conferida com E2E_BASE_URL e Playwright --list: somente os dois cenários publicados aparecem. Testes unitários verificaram que o setup remoto não chama o banco de testes nem migrations, e recusa ambiente production e contas fora de demo.example.
 
@@ -144,7 +144,7 @@ Para um arquivo, use `pnpm --filter @coordenafacil/api test src/db/model.test.ts
 
 Preparação local do Bloco 5 concluída e testada. render.yaml define um único Web Service gratuito em Virginia, Node 26, pnpm 10.34.9 instalado no build, APP_ENV=demo, NODE_ENV=production, HOST=0.0.0.0 e STORAGE_DRIVER=supabase. DATABASE_URL e AUTH_SECRET são preenchidos no painel com sync:false. O serviço acompanha a branch do Blueprint, com auto deploy desligado. O build inclui dependências de desenvolvimento para compilar; o início usa node apps/api/dist/server.js. Migrations e seed são comandos explícitos. O serviço não cria contas nem executa migrations ao subir.
 
-O roteiro docs/deploy.md orienta GitHub, Supabase, pooler de sessão com SSL, conta inicial, seed, Data API desativada, configuração Render, retomada e verificação. Não há remoto Git configurado. URL e região efetiva do Supabase ainda estão pendentes. Nenhuma credencial foi solicitada pela conversa ou salva no repositório. Não há upload neste bloco; não foi adicionada chave de serviço ou bucket.
+O roteiro docs/deploy.md orienta GitHub, Supabase, pooler de sessão com SSL, conta inicial, seed, Data API desativada, configuração Render, retomada e verificação. O humano publicou origin/block-05-demo-deploy no GitHub. URL do Render e região efetiva do Supabase ainda estão pendentes. Nenhuma credencial foi solicitada pela conversa ou salva no repositório. Não há upload neste bloco; não foi adicionada chave de serviço ou bucket.
 
 pnpm check:exposure usa SUPABASE_URL e SUPABASE_ANON_KEY do ambiente, aceitando somente chave pública anon ou publishable e host HTTPS do Supabase. Valida a chave pela configuração pública antes de testar as onze tabelas. Faz leituras limitadas de id/key, recusa redirecionamentos e falha em exposição, acesso mesmo vazio, chave inválida, falha de rede ou resultado inconclusivo. O teste compara o inventário com o schema. Conteúdo, URL e chaves não são impressos. Essa verificação não adiciona Supabase Auth ao aplicativo.
 
@@ -221,7 +221,7 @@ Decisões grandes ganham arquivo próprio em `docs/adr/NNNN-titulo.md`.
 
 **Revisão do Bloco 4:** nenhuma pendência humana. A entrada manual foi adiada. A busca automática e a remoção de repetições estão implementadas e testadas.
 
-**Bloco 5, agora:** executar docs/deploy.md nas próprias contas. Criar repositório GitHub e publicar a branch de preparação, criar/configurar Supabase e Render, guardar variáveis fora do repositório, aplicar migrations e exemplos e informar a URL pública. Não enviar senha, chave ou URI de banco pela conversa. A ferramenta valida fumaça e exposição depois desses passos.
+**Bloco 5, agora:** GitHub publicado pelo humano. Continuar docs/deploy.md para criar/configurar Supabase e Render, guardar variáveis fora do repositório, aplicar migrations e exemplos e informar a URL pública. Não enviar senha, chave ou URI de banco pela conversa. A ferramenta valida fumaça e exposição depois desses passos.
 
 **Agora (antes ou junto do Bloco 0):**
 - [ ] **Descobrir se a escola-piloto é estadual (usa o SIGE)** e **o que a coordenação ainda faz fora do SIGE** (papel, Word, mensagens, boca a boca). Essa resposta decide o recorte do projeto.
