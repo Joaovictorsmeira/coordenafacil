@@ -8,17 +8,19 @@
 
 ## 1. Estado atual (sobrescreva a cada sessão)
 
-- **Último bloco concluído:** 6 — Alunos, turmas, transferência, CSV e entrada manual aprovada
-- **Bloco atual:** 7 — Documentos em PDF, autorizado pelo humano e em validação final.
-- **Última tag:** `block-06-ux-done` (tag original block-06-done preservada).
-- **Último checkpoint de implementação:** `3832a04`
-- **Saúde:** `pnpm check` passou com 241 testes e build; `pnpm e2e` passou com 25 cenários; `pnpm audit` sem vulnerabilidades. Biome e tipos dos testes conferidos após os últimos ajustes. Layout móvel a 390 px/200% revisado sem rolagem horizontal. Bloco 5 permanece validado com 2 e2e remotos e 11 tabelas protegidas.
-- **Próximo passo:** concluir check/e2e do Bloco 7, integrar e publicar o código. O humano aplica a migration 0003 no Supabase antes do Manual Deploy no Render. Testes continuam somente no Docker local.
+- **Último bloco concluído:** 7 — Documentos em PDF com verificação, declarações e Relatório/Ata provisório.
+- **Bloco atual:** 7 concluído no código; publicação da versão depende dos passos humanos abaixo.
+- **Última tag:** `block-07-done` (tags dos blocos anteriores preservadas).
+- **Último checkpoint de implementação:** `d903c74`
+- **Saúde:** `pnpm check` passou com 271 testes e build; `pnpm e2e` passou com 28 cenários; `pnpm audit` sem vulnerabilidades. Schema e migrations comparados sem diferenças. PDF A4 e prévia móvel a 390 px/200% revisados. Testes usam exclusivamente banco local e Storage simulado; a versão nova ainda não foi validada na URL publicada.
+- **Próximo passo:** humano executa `node --env-file=.env.demo scripts/database.ts migrate`, depois Manual Deploy da main no Render. Entrar como direção em Documentos para ajustar os dados fictícios da escola. Logo é opcional e depende da configuração de bucket/chave documentada em deploy.md. Após publicar, conferir as doze tabelas e os PDFs na demonstração. Bloco 8 (atestados) somente após nova autorização.
 - **Ambiente local:** Docker Desktop 4.101.0 com Docker Engine 29.10.1. O PostgreSQL 17 aceita conexões independentes nos bancos de desenvolvimento e de teste.
 
 ### Em andamento (checkpoints da sessão atual)
 
 > Atualize em cada checkpoint. Se a cota acabar, a outra ferramenta continua daqui.
+
+Fechamento do Bloco 7: implementação d903c74, check com 271 testes/build, 28 e2e e audit sem vulnerabilidades. Todos os critérios locais passaram, incluindo PDF real, acentos, tamanho, snapshots, modelos por papel, ausência de identidade na consulta pública e reenvio idempotente. Encerramento com merge sem fast-forward, tag block-07-done e envio autorizado ao GitHub. Restam somente a migration e publicação humanas, configuração opcional de logo e validação da versão publicada; Bloco 8 não iniciado.
 
 Plano de correção antes do Bloco 7
 1. O humano relatou mensagem genérica de falha e autorizou avançar ao bloco de PDFs.
@@ -129,7 +131,7 @@ Verificação do Bloco 4 original
 | 4 | Ocorrências com acompanhamento (caso fictício completo) | ✅ concluído | Codex / GPT-6 | 2026-12-07 | `block-04-done` |
 | 5 | Publicação de demonstração (Supabase + Render) | ✅ concluído e validado na URL pública | Codex / GPT-6 | 2026-12-08 | `block-05-done` |
 | 6 | Alunos, turmas, transferência e importação CSV | ✅ concluído, incluindo entrada manual aprovada | Codex / GPT-6 | 2026-12-08 | `block-06-done` |
-| 7 | Documentos em PDF com verificação (inclui Relatório/Ata) | ⬜ | | | |
+| 7 | Documentos em PDF com verificação (inclui Relatório/Ata) | ✅ código concluído; publicação pendente | Codex / GPT-6 | 2026-12-08 | `block-07-done` |
 | 8 | Atestados | ⬜ | | | |
 | 9 | Modo offline e sincronização (condicional) | ⬜ | | | |
 | 10 | Aviso de possível duplicidade | ⬜ | | | |
@@ -157,7 +159,7 @@ O Compose define PostgreSQL 17 com volume persistente e porta 5432 em `127.0.0.1
 
 As migrations criam as extensões pg_trgm e unaccent, resolvem o schema real de cada extensão e criam o índice GIN sobre `normalize_name(full_name)`. A função normaliza acentos e caixa. A busca usa word_similarity com limiar 0,3, comparando o termo com trechos do nome completo, limitada a 20 e ordenada por relevância, nome e id. Mudanças futuras no dicionário unaccent exigem revisar o índice. Matrículas validam o período e permitem apenas uma linha ativa por aluno. A matrícula administrativa do aluno é única quando preenchida.
 
-RLS está habilitado nas onze tabelas, sem políticas. As migrations revogam privilégios dos papéis anon/authenticated quando existem. O registro de auditoria bloqueia UPDATE, DELETE e TRUNCATE por trigger. O executor serializa migrations com advisory lock na conexão única do pool e usa transações do Drizzle.
+O Bloco 7 acrescenta issued_documents, totalizando doze tabelas. RLS está habilitado em todas, sem políticas. As migrations revogam privilégios dos papéis anon/authenticated quando existem. O registro de auditoria bloqueia UPDATE, DELETE e TRUNCATE por trigger. issued_documents preserva os campos e o payload por trigger, permitindo apenas revogação definitiva. O executor serializa migrations com advisory lock na conexão única do pool e usa transações do Drizzle.
 
 `db:reset` recria apenas o banco de desenvolvimento no Docker local, aplica migrations e referências. `db:seed:reference` adiciona apenas tipos e configurações ausentes, preservando ajustes da escola. `db:seed` cria dados pt-BR fictícios com Faker, IDs estáveis e senha argon2id. A transação e o advisory lock permitem repetir o seed e preservam dados existentes. SIGE, anexos e voz começam desativados. O prazo de retenção permanece pendente de definição com a escola.
 
@@ -195,6 +197,18 @@ TanStack Query controla a abertura. A aplicação consulta /health e GET /api/pu
 Os componentes estão em apps/web/src/components. Os tokens de cor e espaçamento usam CSS e Tailwind. A fonte Atkinson Hyperlegible Next é local, com base 18 px. A preferência de 100% a 200% é o único dado persistido em localStorage. Foco de página é aplicado no layout para preservar a navegação imediata pelo teclado. A checklist e as razões de contraste ficam em docs/ux-checklist.md.
 
 Todos os textos estão em strings/pt-BR.ts. O teste AST de JSX acusa texto visível ou rótulo fixo fora desse dicionário. O Vite encaminha health e API ao Fastify em desenvolvimento. O serviço compilado serve HTML, manifesto e service worker com no-store, e os assets versionados com cache longo.
+
+### Documentos em PDF
+
+Contratos estão em shared/documents.ts, API em modules/documents e telas em pages/documents.tsx e document-settings.tsx. Matrícula, comparecimento e Relatório/Ata usam textos parametrizados sem eval/HTML. A direção edita nome, cidade, direção, cabeçalho, logo opcional e modelos. A Ata padrão permanece marcada como modelo provisório. Documentos e o atalho na ocorrência estão habilitados; usuários futuros continuam identificados como indisponíveis, mantendo cinco cartões principais no início.
+
+O assistente tem modelo, dados e prévia. O servidor assina a revisão por 15 minutos, vinculada ao ator, conteúdo e retrato dos dados. Emissão é idempotente por UUIDv7 do navegador e digest técnico, com lock por id e auditoria transacional. O payload imutável guarda texto, escola, referência/hash do logo, data e código de 128 bits; reimpressão usa apenas esse retrato. PDFKit gera A4 em memória com fonte Atkinson embutida, data pt-BR, assinaturas e QR. Não há armazenamento de PDFs no disco. Reimpressão, consulta, emissão e revogação geram auditoria sem conteúdo.
+
+GET /api/verify/:code é uma exceção pública explícita à sessão, com limite de trinta acessos por minuto/IP e no-store. Retorna somente kind, issuedAt, schoolName e status; /verify/:code mostra os mesmos quatro dados. Secretaria não emite, lista ou baixa Ata. Coordenação/direção revogam; revogação impede novas reimpressões e não pode ser revertida. A lista privada usa vinte documentos por página.
+
+Logo PNG é validado por magic bytes, CRC, tamanho e pixels e reencodado sem metadados. Em demo/production vai somente para bucket privado do Supabase via fetch no servidor, com chave service_role legada; em development pode usar uploads/school-logos. O banco guarda somente UUID e SHA-256. A emissão sem logo dispensa configurar Storage. Objetos antigos permanecem para reimpressão; imagem ausente ou alterada é recusada. A configuração e validação do bucket publicado são tarefas humanas em docs/deploy.md; os testes do adaptador simulam HTTP e os da regra usam memória, sem serviços remotos.
+
+GET /api/students preserva o contrato original de até cem registros para a interface antiga em cache. A lista nova continua em POST /api/students/list, com dez por página e filtros globais. O teste da compatibilidade falhou antes da correção e passou depois. A ação exata da falha relatada pelo humano ainda não foi informada, portanto essa correção não confirma a causa daquele relato.
 
 ### Testes
 `pnpm check` executa Biome, tipos, Vitest e build. Os testes de integração de `src/db/model.test.ts` usam PostgreSQL real. Criam bancos descartáveis com prefixo `coordenafacil_test_` e removem somente esses bancos ao final. A conexão-base de teste exige host local e nome `coordenafacil_test`, com usuário capaz de criar bancos. As mesmas verificações rodam com extensões em public e extensions. Os testes cobrem integridade, RLS, revogação condicional de privilégios, auditoria imutável, busca, rollback e repetição dos seeds, senha e migrations concorrentes. As simulações de papéis anon/authenticated são revertidas em transação.
@@ -318,6 +332,20 @@ Decisões grandes ganham arquivo próprio em `docs/adr/NNNN-titulo.md`.
 ---
 
 ## 8. Diário (entrada mais recente no topo)
+
+### 2026-12-08 — Bloco 7 concluído e compatibilidade da lista corrigida — Codex / GPT-6
+
+O humano autorizou avançar após relatar uma falha genérica. A consulta publicada com a conta fictícia da coordenação respondeu corretamente nos filtros novos, sem reproduzir a ação exata do relato. Foi identificada e reproduzida uma regressão no contrato GET /api/students: a interface antiga em cache rejeitava a resposta nova. O teste falhou antes e passou após restaurar o contrato original, preservando POST /api/students/list com dez por página. Correção em e10d3f4 e integração em 22c927e. A causa específica do relato continua não confirmada por falta da ação em que ocorreu.
+
+O Bloco 7 implementa as três emissões, prévia em até três passos, lista paginada, download/reimpressão, revogação e configurações/modelos pela direção. A Ata usa o formato genérico provisório previsto no plano, com assinaturas e aviso explícito. A migration 0003 cria issued_documents, RLS, revogação condicional de privilégios e trigger de imutabilidade. Emissão usa revisão assinada de quinze minutos, digest técnico e idempotência por id. GET /api/verify/:code é público e limitado por IP, projeta somente os quatro campos públicos, sem aluno.
+
+PDFKit gera PDFs A4 em memória com fonte Atkinson embutida, data por extenso, código aleatório de 128 bits e QR. O exemplo fictício inspecionado ficou em cerca de 10 KB e uma página; a suíte exige Ata padrão abaixo de 1 MB e confere acentos e texto idêntico após alteração de aluno, escola e ocorrência. Logos PNG são reencodados sem metadados e armazenados somente no Storage privado em demo/production; o payload guarda referência/hash, preservando a imagem original. Os testes recusam bucket público, chave pública, imagem alterada/ausente, downloads acima do limite e fallback para disco publicado. Não foi criado bucket nem usada chave privada remota pela ferramenta.
+
+A rodada definitiva de pnpm check passou com 271 testes e build; pnpm e2e passou com 28 cenários. Os três novos cenários cobrem matrícula em três telas, perda da resposta de emissão sem duplicação, download, consulta anônima sem aluno, Ata pelo atalho, reimpressão, revogação, configuração de modelos e comparecimento. Axe passou nas telas novas; prévia a 390 px/200% e PDF A4 foram inspecionados visualmente. pnpm audit sem vulnerabilidades; drizzle-kit não encontrou diferença entre schema e migrations. Todos os bancos são locais descartáveis; o Storage é simulado nos testes. A migration foi aplicada ao desenvolvimento local, sem reset.
+
+Sem desvio de escopo: o modelo provisório é uma alternativa expressa no bloco; o adaptador de Storage atende apenas ao logo, sem antecipar anexos de atestados. Dependências e razões estão nos checkpoints. Os avisos conhecidos de use client no build permanecem. Encerramento na main com merge sem fast-forward, tag block-07-done e push pela autorização já concedida nesta conversa.
+
+Publicação ainda depende do humano: executar node --env-file=.env.demo scripts/database.ts migrate, aguardar Comando de banco concluído e usar Manual Deploy no Render. Para testar: entrar como direção e ajustar dados fictícios em Documentos; secretaria emitir matrícula e abrir o QR em janela anônima; coordenação emitir Ata de uma ocorrência e conferir a revogação. Logo é opcional e seus passos de bucket privado/chave no servidor estão em docs/deploy.md. Depois validar a exposição das doze tabelas e a versão publicada. Próximo bloco: 8, atestados, somente após autorização.
 
 ### 2026-12-08 — Revisão da lista de alunos concluída — Codex / GPT-6
 
