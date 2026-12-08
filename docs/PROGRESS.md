@@ -13,7 +13,7 @@
 - **Última tag:** `block-06-ux-done` (tag original block-06-done preservada).
 - **Último checkpoint de implementação:** `3832a04`
 - **Saúde:** `pnpm check` passou com 241 testes e build; `pnpm e2e` passou com 25 cenários; `pnpm audit` sem vulnerabilidades. Biome e tipos dos testes conferidos após os últimos ajustes. Layout móvel a 390 px/200% revisado sem rolagem horizontal. Bloco 5 permanece validado com 2 e2e remotos e 11 tabelas protegidas.
-- **Próximo passo:** publicar a revisão por deploy manual da main no Render e atualizar o navegador para carregar a interface nova. O envio ao GitHub está autorizado pela solicitação anterior do humano. Não há migrations novas. Bloco 7 só após nova autorização.
+- **Próximo passo:** executar deploy manual da main no Render e atualizar o navegador para carregar a interface nova. A revisão já foi enviada ao GitHub, com merge b1e010b e tag block-06-ux-done confirmados no remoto. Não há migrations novas. Bloco 7 só após nova autorização.
 - **Ambiente local:** Docker Desktop 4.101.0 com Docker Engine 29.10.1. O PostgreSQL 17 aceita conexões independentes nos bancos de desenvolvimento e de teste.
 
 ### Em andamento (checkpoints da sessão atual)
@@ -320,6 +320,8 @@ O humano pediu acesso claro à edição, menos rolagem e filtros por turma. A li
 Três testes novos falharam antes da rota e passaram após a correção; a matriz também cobre o novo endpoint. A suíte passou com 241 testes e build, e pnpm e2e passou com 25 cenários. Dois fluxos novos cobrem nome sem acento fora da página inicial, filtros combinados, paginação, edição, retorno com filtros mantidos, troca de conta sem reload, vazios, retentativa, axe e layout a 390 px/200%. Auditoria sem vulnerabilidades e tipos/lint conferidos. Não houve alteração de permissões, dependências ou migrations. O Docker estava fechado e foi iniciado para usar somente o banco de testes local, sem resetar volumes.
 
 Checkpoint 3832a04, fechamento em merge sem fast-forward na main com nova tag block-06-ux-done, preservando block-06-done. O envio ao GitHub segue a autorização de push já concedida na sessão; o painel/deploy manual do Render continuam humanos. Nenhum trabalho do Bloco 7 foi iniciado.
+
+Envio concluído: a main foi publicada em b1e010b com a tag block-06-ux-done, e a consulta remota confirmou esse commit. Falta somente o deploy manual no Render para disponibilizar esta revisão; não há migration a aplicar.
 
 ### 2026-12-08 — Código do Bloco 6 enviado ao GitHub — Codex / GPT-6
 
