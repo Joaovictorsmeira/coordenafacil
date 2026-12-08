@@ -104,6 +104,7 @@ test("import errors block confirmation and teachers cannot open student administ
   await expect(page.getByRole("button", { name: t.confirm, exact: true })).toBeDisabled();
   await audit(page);
   await page.getByRole("button", { name: ptBR.logout, exact: true }).click();
+  await expect(page.getByRole("heading", { name: ptBR.loginTitle, exact: true })).toBeVisible();
   await login(page);
   await page.goto("/alunos");
   await expect(page.getByRole("heading", { name: ptBR.noPermission, exact: true })).toBeVisible();

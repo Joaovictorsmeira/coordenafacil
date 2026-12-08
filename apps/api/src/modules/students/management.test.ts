@@ -146,7 +146,7 @@ describe("student management authorization and import integrity", () => {
       guardianPhone: "0000",
     });
     const detail = await app.inject({
-      url: `/api/students/${student.id}`,
+      url: `/api/students/${student.id}/details`,
       headers: actor("teacher").headers,
     });
     expect(detail.statusCode).toBe(403);

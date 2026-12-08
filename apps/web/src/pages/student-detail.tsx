@@ -17,7 +17,7 @@ const t = ptBR.students,
 export function StudentDetailPage() {
   const { session } = useSession();
   const { id } = useParams(),
-    detail = useRemote(`/api/students/${id}`, studentDetailSchema);
+    detail = useRemote(`/api/students/${id}/details`, studentDetailSchema);
   const [edit, setEdit] = useState(false),
     [transfer, setTransfer] = useState(false),
     [classId, setClassId] = useState(""),

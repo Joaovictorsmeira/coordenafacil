@@ -37,6 +37,8 @@ Checkpoint do Bloco 6
 - Primeira rodada: 25 testes novos de parser/API passaram; typecheck e build passaram; 3 e2e novos passaram com axe, importação, repetição, histórico, proteção dos dados e cadastro/edição/inativação pela secretaria. Testes adicionais e verificação geral ainda pendentes.
 - A pergunta sobre cadastro mínimo automático no registro manual foi enviada ao humano e está aguardando resposta; não implementar a decisão D-006 até receber a escolha. Demais entregas prosseguem.
 - Validação real do Bloco 5: 2 e2e publicados passaram (caso completo e busca tolerante), e o verificador confirmou 11 tabelas inacessíveis pela chave pública. A chave pública fornecida anteriormente foi guardada somente no arquivo ignorado .env.demo. Abertura após ociosidade ainda pendente.
+- Verificação geral do Bloco 6 passou com 233 testes e build. A primeira rodada completa de navegador passou em 20 cenários e expôs uma navegação antecipada no teste novo após clicar Sair. O teste passou a aguardar a tela de login, mantendo todas as asserções; a repetição isolada passou. Suíte completa em repetição antes do fechamento. Auditoria sem vulnerabilidades.
+- Após 15 minutos sem acessos da ferramenta ao Render, uma nova visita mostrou O sistema está acordando e o login ficou disponível em cerca de 4,1 segundos, com faixa demo. Os critérios remotos do Bloco 5 estão validados; merge/tag serão registrados ao terminar a verificação em andamento.
 
 Plano do Bloco 5
 1. Conferir documentação oficial de Render e Supabase e as proteções existentes.
@@ -95,7 +97,7 @@ Verificação do Bloco 4 original
 | 3 | Fundação da interface | ✅ concluído | Codex / GPT-6.1-sol | 2026-12-07 | `block-03-done` |
 | 4 | Ocorrências com acompanhamento (caso fictício completo) | ✅ concluído | Codex / GPT-6 | 2026-12-07 | `block-04-done` |
 | 5 | Publicação de demonstração (Supabase + Render) | 🟡 preparação local pronta; publicação pendente | Codex / GPT-6 | 2026-12-08 | |
-| 6 | Alunos, turmas, transferência e importação CSV | ⬜ | | | |
+| 6 | Alunos, turmas, transferência e importação CSV | 🟡 API e telas implementadas; verificação final em andamento | Codex / GPT-6 | 2026-12-08 | |
 | 7 | Documentos em PDF com verificação (inclui Relatório/Ata) | ⬜ | | | |
 | 8 | Atestados | ⬜ | | | |
 | 9 | Modo offline e sincronização (condicional) | ⬜ | | | |
@@ -152,6 +154,8 @@ O Bloco 4 acrescenta /ocorrencias/nova, /ocorrencias, /ocorrencias/:id, /ocorren
 React Router também controla /entrar, /trocar-senha, /, /sem-permissao e a página não encontrada. Os cartões futuros permanecem desabilitados e identificados. A rota /usuarios verifica a permissão e mostra a página de acesso negado para os demais papéis. A gestão visual de usuários será construída na etapa correspondente.
 
 O cliente lib/http.ts usa fetch na mesma origem, valida respostas com Zod, envia CSRF em POSTs e notifica expiração. lib/session.tsx mantém sessão e formulários somente em memória, mostra aviso um minuto antes do prazo e abre nova entrada em diálogo ao expirar. O formulário permanece montado para a mesma conta. Outra conta remonta a página. Sair e recarregar descartam os campos.
+
+O Bloco 6 habilita Alunos e turmas para secretaria, coordenação e direção. /alunos lista os cadastros em páginas de cem e filtra nomes da página sem enviá-los na URL. /alunos/novo, /alunos/:id e /turmas permitem cadastro, edição, inativação/reativação e transferência com histórico. /alunos/importar apresenta escolher arquivo, revisar e confirmar; aceita CSV do Excel com limites e preserva o arquivo somente em memória. O modelo público contém apenas o cabeçalho. As rotas novas e seus corpos estão no README; GET /api/students/:id/details evita colisão com a antiga busca exclusivamente por POST.
 
 TanStack Query controla a abertura. A aplicação consulta /health e GET /api/public/config com limite de cinco segundos. A falha mantém a tela de recuperação e novas tentativas. O endpoint público devolve apenas o ambiente e participa da matriz automática de rotas. Login e auth/me também devolvem idleExpiresAt para o aviso de inatividade. A faixa de demonstração acompanha todas as telas.
 
@@ -228,6 +232,7 @@ Decisões grandes ganham arquivo próprio em `docs/adr/NNNN-titulo.md`.
 | `@fontsource/atkinson-hyperlegible-next` | 3 | Fonte legível hospedada na mesma origem | Consulta a fonte de terceiros |
 | glob 14.0.6 na dependência do workbox-build | 3 | Corrigir quatro alertas moderados de glob/minimatch. Build e precache foram verificados após o override | Manter as versões vulneráveis pedidas pelo Workbox |
 | yaml 2.9.1 | 5 | Validar o render.yaml com parser YAML real nos testes | Comparação textual que não validaria a estrutura |
+| csv-parse 7.0.3 | 6 | Ler CSV do Excel com separadores, aspas e metadados de linha, após decodificação nativa | Parser próprio mais sujeito a erros e manutenção |
 
 ---
 

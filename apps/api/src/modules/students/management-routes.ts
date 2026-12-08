@@ -21,7 +21,7 @@ export const studentManagementRoutes = [
   { method: "POST", url: "/api/school-classes/:id/delete", action: "student.manage" },
   { method: "GET", url: "/api/students", action: "student.view" },
   { method: "POST", url: "/api/students", action: "student.manage" },
-  { method: "GET", url: "/api/students/:id", action: "student.view" },
+  { method: "GET", url: "/api/students/:id/details", action: "student.view" },
   { method: "POST", url: "/api/students/:id/edit", action: "student.manage" },
   { method: "POST", url: "/api/students/:id/active", action: "student.manage" },
   { method: "POST", url: "/api/students/:id/transfer", action: "student.manage" },
@@ -58,7 +58,7 @@ export function registerStudentManagement(app: FastifyInstance, db: Database) {
     reply.code(201);
     return service.create(authenticatedUser(req), studentCreateSchema.parse(req.body));
   });
-  app.get("/api/students/:id", view, (req) =>
+  app.get("/api/students/:id/details", view, (req) =>
     service.detail(authenticatedUser(req), idParamsSchema.parse(req.params).id),
   );
   app.post("/api/students/:id/edit", manage, (req) =>
