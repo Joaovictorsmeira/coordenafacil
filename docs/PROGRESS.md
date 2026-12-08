@@ -8,17 +8,19 @@
 
 ## 1. Estado atual (sobrescreva a cada sessão)
 
-- **Último bloco concluído:** 7 — Documentos em PDF com verificação, declarações e Relatório/Ata provisório.
-- **Bloco atual:** 7 concluído no código; publicação da versão depende dos passos humanos abaixo.
-- **Última tag:** `block-07-done` (tags dos blocos anteriores preservadas).
-- **Último checkpoint de implementação:** `d903c74`
-- **Saúde:** `pnpm check` passou com 271 testes e build; `pnpm e2e` passou com 28 cenários; `pnpm audit` sem vulnerabilidades. Schema e migrations comparados sem diferenças. PDF A4 e prévia móvel a 390 px/200% revisados. Testes usam exclusivamente banco local e Storage simulado; a versão nova ainda não foi validada na URL publicada.
-- **Próximo passo:** humano executa `node --env-file=.env.demo scripts/database.ts migrate`, depois Manual Deploy da main no Render. Entrar como direção em Documentos para ajustar os dados fictícios da escola. Logo é opcional e depende da configuração de bucket/chave documentada em deploy.md. Após publicar, conferir as doze tabelas e os PDFs na demonstração. Bloco 8 (atestados) somente após nova autorização.
+- **Último bloco concluído:** 8 — Atestados com período, filtros e anexos privados opcionais.
+- **Bloco atual:** 8 concluído no código; publicação da versão depende dos passos humanos abaixo.
+- **Última tag:** `block-08-done` (tags dos blocos anteriores preservadas).
+- **Último checkpoint de implementação:** `2747dbb` (base bdf0a11).
+- **Saúde:** `pnpm check` passou com 296 testes e build; `pnpm e2e` passou com 31 cenários; `pnpm audit` sem vulnerabilidades. Schema e migrations comparados sem diferenças. Assistente a 390 px/200% revisado sem rolagem horizontal. Contrato local do FileStorage passou; contrato remoto não configurado, conforme condição explícita do bloco. Bancos são exclusivamente locais e o Storage de e2e é simulado. A versão nova ainda não foi validada na URL publicada.
+- **Próximo passo:** humano executa `node --env-file=.env.demo scripts/database.ts migrate`, depois Manual Deploy da main no Render. O comando aplica migrations pendentes dos Blocos 7 e 8 em ordem. Usar Atestados com aluno/período dispensa novas chaves; anexos continuam desligados por padrão. Para habilitá-los, seguir bucket privado/chave de servidor e opção da direção em deploy.md. Após publicar, conferir as catorze tabelas e os fluxos. Bloco 9 é condicional à confirmação da dor de internet instável e não foi iniciado.
 - **Ambiente local:** Docker Desktop 4.101.0 com Docker Engine 29.10.1. O PostgreSQL 17 aceita conexões independentes nos bancos de desenvolvimento e de teste.
 
 ### Em andamento (checkpoints da sessão atual)
 
 > Atualize em cada checkpoint. Se a cota acabar, a outra ferramenta continua daqui.
+
+Fechamento do Bloco 8: base bdf0a11 e correção 2747dbb, com check (296 testes/build), e2e (31 cenários) e audit sem vulnerabilidades. Migration 0004 aplicada somente no desenvolvimento local, sem reset; schema comparado sem diferenças. Merge sem fast-forward, tag block-08-done e envio autorizado ao GitHub. Pendentes humanos: migration/deploy publicados, configuração opcional de bucket e teste em celular físico. Não avançar ao offline sem autorização e confirmação da necessidade.
 
 Fechamento do Bloco 7: implementação d903c74, check com 271 testes/build, 28 e2e e audit sem vulnerabilidades. Todos os critérios locais passaram, incluindo PDF real, acentos, tamanho, snapshots, modelos por papel, ausência de identidade na consulta pública e reenvio idempotente. Encerramento com merge sem fast-forward, tag block-07-done e envio autorizado ao GitHub. Restam somente a migration e publicação humanas, configuração opcional de logo e validação da versão publicada; Bloco 8 não iniciado.
 
@@ -132,7 +134,7 @@ Verificação do Bloco 4 original
 | 5 | Publicação de demonstração (Supabase + Render) | ✅ concluído e validado na URL pública | Codex / GPT-6 | 2026-12-08 | `block-05-done` |
 | 6 | Alunos, turmas, transferência e importação CSV | ✅ concluído, incluindo entrada manual aprovada | Codex / GPT-6 | 2026-12-08 | `block-06-done` |
 | 7 | Documentos em PDF com verificação (inclui Relatório/Ata) | ✅ código concluído; publicação pendente | Codex / GPT-6 | 2026-12-08 | `block-07-done` |
-| 8 | Atestados | ⬜ | | | |
+| 8 | Atestados | ✅ código concluído; publicação pendente | Codex / GPT-6 | 2026-12-08 | `block-08-done` |
 | 9 | Modo offline e sincronização (condicional) | ⬜ | | | |
 | 10 | Aviso de possível duplicidade | ⬜ | | | |
 | 11a | Spike da transcrição por voz | ⬜ | | | |
@@ -159,7 +161,7 @@ O Compose define PostgreSQL 17 com volume persistente e porta 5432 em `127.0.0.1
 
 As migrations criam as extensões pg_trgm e unaccent, resolvem o schema real de cada extensão e criam o índice GIN sobre `normalize_name(full_name)`. A função normaliza acentos e caixa. A busca usa word_similarity com limiar 0,3, comparando o termo com trechos do nome completo, limitada a 20 e ordenada por relevância, nome e id. Mudanças futuras no dicionário unaccent exigem revisar o índice. Matrículas validam o período e permitem apenas uma linha ativa por aluno. A matrícula administrativa do aluno é única quando preenchida.
 
-O Bloco 7 acrescenta issued_documents, totalizando doze tabelas. RLS está habilitado em todas, sem políticas. As migrations revogam privilégios dos papéis anon/authenticated quando existem. O registro de auditoria bloqueia UPDATE, DELETE e TRUNCATE por trigger. issued_documents preserva os campos e o payload por trigger, permitindo apenas revogação definitiva. O executor serializa migrations com advisory lock na conexão única do pool e usa transações do Drizzle.
+Os Blocos 7 e 8 acrescentam issued_documents, medical_certificates e files, totalizando catorze tabelas. RLS está habilitado em todas, sem políticas. As migrations revogam privilégios dos papéis anon/authenticated quando existem. O registro de auditoria bloqueia UPDATE, DELETE e TRUNCATE por trigger. issued_documents preserva os campos e o payload por trigger, permitindo apenas revogação definitiva. O executor serializa migrations com advisory lock na conexão única do pool e usa transações do Drizzle.
 
 `db:reset` recria apenas o banco de desenvolvimento no Docker local, aplica migrations e referências. `db:seed:reference` adiciona apenas tipos e configurações ausentes, preservando ajustes da escola. `db:seed` cria dados pt-BR fictícios com Faker, IDs estáveis e senha argon2id. A transação e o advisory lock permitem repetir o seed e preservam dados existentes. SIGE, anexos e voz começam desativados. O prazo de retenção permanece pendente de definição com a escola.
 
@@ -209,6 +211,16 @@ GET /api/verify/:code é uma exceção pública explícita à sessão, com limit
 Logo PNG é validado por magic bytes, CRC, tamanho e pixels e reencodado sem metadados. Em demo/production vai somente para bucket privado do Supabase via fetch no servidor, com chave service_role legada; em development pode usar uploads/school-logos. O banco guarda somente UUID e SHA-256. A emissão sem logo dispensa configurar Storage. Objetos antigos permanecem para reimpressão; imagem ausente ou alterada é recusada. A configuração e validação do bucket publicado são tarefas humanas em docs/deploy.md; os testes do adaptador simulam HTTP e os da regra usam memória, sem serviços remotos.
 
 GET /api/students preserva o contrato original de até cem registros para a interface antiga em cache. A lista nova continua em POST /api/students/list, com dez por página e filtros globais. O teste da compatibilidade falhou antes da correção e passou depois. A ação exata da falha relatada pelo humano ainda não foi informada, portanto essa correção não confirma a causa daquele relato.
+
+### Atestados
+
+O Bloco 8 acrescenta medical_certificates e files, totalizando catorze tabelas com RLS sem políticas e revogação condicional de privilégios. Não existem campos de CID/diagnóstico. O registro tem aluno, período inclusivo e observação até duzentos caracteres; ids UUIDv7 e digest técnico tornam o envio idempotente. Dados e eventos de auditoria são transacionais. A lista retorna identificação, período e indicação de arquivo, sem notas, com dez por página e filtros por aluno, turma atual e sobreposição do período. Exclusão é lógica, auditada e bloqueia detalhe/download.
+
+shared/certificates.ts define contratos; modules/certificates reúne regras, validação e rotas; storage/file-storage.ts define FileStorage e drivers. Secretaria, coordenação e direção podem registrar/ver/excluir; professor é recusado no servidor. Direção controla certificate_attachment_enabled, falso por padrão. Sem anexos, /atestados/novo tem Aluno, Datas e Salvar. Com anexo, inclui uma etapa extra opcional com aviso de saúde, câmera/seletor, compressão em canvas, prévia, giro e remoção. Anexos desativados são recusados antes do armazenamento. Meus retornos permanece em link secundário no início, mantendo cinco cartões principais para gestores.
+
+JPEG/PNG/WebP são identificados pelo conteúdo, decodificados por sharp com limite de vinte milhões de pixels, orientados, reduzidos até 1600 px e reencodados em JPEG qualidade 80 sem EXIF. PDF é validado por pdf-lib, limitado a cinquenta páginas e sem senha, com retirada de ações automáticas/metadados básicos do documento. Entrada e saída são limitadas a 5 MB. Nenhum nome original é guardado. O Storage usa chave UUID aleatória, MIME normalizado, tamanho e SHA-256. Download é autenticado/auditado, attachment + nosniff + no-store; objetos não são servidos como estáticos. Desligar novos anexos mantém consulta dos arquivos anteriores pelos papéis autorizados.
+
+Driver local usa disco privado apenas em development/testes. O Supabase usa bucket privado separado, chave secreta moderna via apikey ou service_role legada somente no servidor, sem fallback local em demo/production. Contrato local sempre roda; contrato remoto só é criado com SUPABASE_TEST_* explícitas e não está configurado nesta sessão. E2E usa o servidor compilado e o driver Supabase com preload exclusivo de teste, simulando HTTP de Storage para host fictício. Produção não carrega esse módulo. Novos arquivos são limpos após rollback confirmado; se a confirmação do commit se perder ou o banco ficar indisponível, o objeto privado é preservado até confirmar o estado, evitando remover arquivo já cadastrado. Reconciliação de resíduos não referenciados integra a futura rotina de retenção do Bloco 13.
 
 ### Testes
 `pnpm check` executa Biome, tipos, Vitest e build. Os testes de integração de `src/db/model.test.ts` usam PostgreSQL real. Criam bancos descartáveis com prefixo `coordenafacil_test_` e removem somente esses bancos ao final. A conexão-base de teste exige host local e nome `coordenafacil_test`, com usuário capaz de criar bancos. As mesmas verificações rodam com extensões em public e extensions. Os testes cobrem integridade, RLS, revogação condicional de privilégios, auditoria imutável, busca, rollback e repetição dos seeds, senha e migrations concorrentes. As simulações de papéis anon/authenticated são revertidas em transação.
@@ -332,6 +344,22 @@ Decisões grandes ganham arquivo próprio em `docs/adr/NNNN-titulo.md`.
 ---
 
 ## 8. Diário (entrada mais recente no topo)
+
+### 2026-12-08 — Bloco 8 concluído — Codex / GPT-6
+
+O humano autorizou avançar ao bloco de atestados. Foram criadas medical_certificates e files pela migration 0004, com RLS, revogação condicional, validações de período/observação/tamanho/MIME e índices. O registro usa aluno, período inclusivo e observação de até duzentos caracteres, sem campos de diagnóstico ou CID. Secretaria, coordenação e direção registram, filtram, consultam e excluem logicamente; professor é recusado. Listas têm dez itens por página e filtros por aluno, turma atual e sobreposição de período. Toda leitura/alteração e download é auditada, sem conteúdo.
+
+Anexo permanece desligado por padrão e a API recusa novos arquivos com FEATURE_DISABLED. Direção pode habilitar o passo extra com aviso de saúde. O navegador comprime/gira fotos; o servidor confere magic bytes e tamanho, orienta/reduz imagens a 1600 px e reencoda em JPEG sem EXIF. PDFs são validados, limitados a cinquenta páginas, sem senha, e normalizados sem ações automáticas/metadados básicos. FileStorage oferece disco privado somente em development/testes e Supabase privado em demo/production, com chave secreta de servidor e nomes UUID sem sobrescrita. Download confere SHA-256, exige permissão e usa attachment, nosniff e no-store. Desativar anexos preserva acesso aos anteriores; excluir o atestado bloqueia seu download.
+
+Dependências: sharp 0.35.6, expressamente requerido pelo bloco para imagens e EXIF; pdf-lib 1.17.1 para validar/normalizar PDF, evitando aceitar somente seu cabeçalho. Não houve serviço pago nem conta nova. A migration foi aplicada somente no desenvolvimento local, sem reset. Docker estava fechado e foi iniciado pela ferramenta; o PostgreSQL existente voltou saudável. Os erros iniciais de conexão recusada foram resolvidos pelo ambiente. Schema e migrations foram comparados sem diferenças.
+
+Duas correções foram reproduzidas antes do ajuste e cobertas por regressão: CSP bloqueava os blobs da prévia, deixando naturalWidth/naturalHeight zero; a liberação foi limitada a img-src, preservando as demais diretivas. Uma confirmação perdida após o commit podia provocar limpeza de arquivo já cadastrado; agora os metadados são conferidos antes da remoção, e uma incerteza do banco preserva o objeto privado. O teste falhou com FILE_STORAGE_UNAVAILABLE antes e passou após a correção; reenvio recupera o mesmo cadastro e arquivo. Rollback confirmado continua limpando bytes e metadados. Reconciliação de resíduos não referenciados permanece na futura retenção do Bloco 13.
+
+Rodada final: pnpm check passou com 296 testes e build; pnpm e2e com 31 cenários, sem falhas; pnpm audit sem vulnerabilidades. Os dois cenários com axe ampliado para lista/configurações passaram novamente. A cobertura inclui professor 403, sessão/CSRF, período inválido, ausência de campos proibidos, upload desligado, executável renomeado/corrupção/tamanho, fixture com GPS gerado e EXIF retirado, PDF inválido/criptografado, contrato do FileStorage, hash/tamper, download auditado, exclusão, rollback, repetição e perda da confirmação do commit. A tela foi inspecionada a 390 px/200%, sem rolagem horizontal. Permanecem os avisos conhecidos de use client no build.
+
+Não houve desvio do blueprint. O contrato local roda sempre; o contrato Supabase remoto não foi executado porque SUPABASE_TEST_* não estão configuradas, como previsto expressamente no bloco. Bancos de integração são locais descartáveis. O E2E inicia o servidor compilado com um preload exclusivo do teste que simula HTTP Storage para host fictício, exercitando o driver sem enviar documentos à nuvem; produção não carrega esse módulo. Bucket publicado e câmera em celular físico ainda dependem dos passos humanos. A decisão de internet instável para o offline continua pendente.
+
+Fechamento com merge sem fast-forward para main, tag block-08-done e push pela autorização persistente da conversa. Para publicar: executar node --env-file=.env.demo scripts/database.ts migrate e depois Manual Deploy no Render. Para testar: secretaria registra aluno e período em três telas; direção habilita anexo somente após preparar o bucket privado; coordenação registra foto fictícia, baixa e exclui o atestado. A configuração opcional está em docs/deploy.md. O modo sem anexo dispensa novas chaves. Próximo bloco: 9, offline, somente com autorização e confirmação da necessidade.
 
 ### 2026-12-08 — Bloco 7 concluído e compatibilidade da lista corrigida — Codex / GPT-6
 
@@ -546,3 +574,27 @@ Checkpoint de validação — Codex / GPT-6
 - Primeira rodada completa passou com 263 testes e build; os 28 e2e passaram. A ampliação posterior conferiu rollback da auditoria, paginação, CSRF, metadados PNG e integridade do logo.
 - Ajuste antes do fechamento: logos persistidos vão para Storage privado no ambiente publicado; o banco guarda apenas referência e SHA-256. PDF sem logo dispensa essa configuração. Preservar objetos antigos garante reimpressão; imagem ausente/alterada causa erro explícito. O adaptador local existe somente em development, e os testes usam memória/fetch simulado.
 - A suíte de documentos passou novamente, com 25 testes. Falta finalizar testes do adaptador e repetir check/e2e sobre o estado definitivo. Migration 0003 aplicada somente no desenvolvimento local. Supabase e Render ainda precisam dos passos humanos documentados; nenhuma migration remota foi executada.
+
+Plano do Bloco 8 — autorizado pelo humano
+1. Criar medical_certificates e files, com RLS, índices, restrições e revogação condicional de privilégios.
+2. Implementar registro idempotente, lista paginada/filtros, detalhe e exclusão lógica auditados, somente para secretaria/coordenação/direção.
+3. Manter anexo desligado por padrão e recusar arquivo quando desabilitado; configuração somente pela direção.
+4. Criar FileStorage local privado e Supabase privado, com contrato local obrigatório e contrato remoto condicional apenas com SUPABASE_TEST_* explícitas.
+5. Validar magic bytes/tamanho e normalizar imagens com sharp (1600 px, JPEG ~80, sem EXIF); validar PDFs e manter download autenticado/auditado.
+6. Criar assistente Aluno → Datas → Salvar, incluindo foto opcional, compressão/prévia/giro quando habilitado; lista com filtros e paginação.
+7. Cobrir permissões, datas, campos proibidos, uploads, GPS/EXIF, download, rollback/repetição e e2e com/sem anexo; executar check/e2e/audit.
+8. Documentar migration/bucket no deploy e fechar o bloco com merge/tag, enviando ao GitHub pela autorização persistente; não iniciar offline.
+Dependências planejadas: sharp, explicitamente requerido no bloco, para decodificação limitada e remoção de EXIF; pdf-lib para validar e normalizar PDFs sem executar seu conteúdo (alternativa: aceitar apenas o cabeçalho, insuficiente para validar o arquivo). Não será usado navegador headless nem serviço pago.
+A publicação do Bloco 7 ainda não foi confirmada pelo humano; isso não impede desenvolver e testar localmente o Bloco 8. Migrations remotas continuam explícitas e humanas.
+Checkpoint do Bloco 8 — Codex / GPT-6
+- Núcleo/API, migration 0004, armazenamento privado, normalização de arquivos e telas implementados. A primeira rodada aprovada teve 45 testes (atestados, contrato e modelo de dados), incluindo GPS gerado na fixture, limite de pixels, exclusão e rollback. Tipos da API, web e e2e passaram.
+- Docker estava fechado; a ferramenta iniciou o Desktop por usuário e subiu o banco existente sem resetar volumes. As falhas iniciais por conexão recusada foram de ambiente; os testes foram repetidos com o PostgreSQL saudável, sem skips ou alterações de asserções.
+- O contrato local sempre roda; contrato Supabase é gerado somente com SUPABASE_TEST_* explícitas, conforme o bloco. Elas não estão configuradas aqui. E2E usa o servidor compilado e o driver Supabase real com um preload exclusivo do processo de teste que simula HTTP para um host fictício; o código de produção não contém escape para disco em demo.
+- Falta validar os novos e2e, inspeção visual, check/audit completos e documentação de publicação. Migration remota não executada; flag de anexos permanece desligada por padrão.
+Checkpoint de navegador — Codex / GPT-6
+- Os 17 testes de atestados passaram novamente, incluindo GPS/EXIF e PDF criptografado/inválido. Os três e2e novos passaram, com cadastro sem arquivo em três telas, atalhos inclusivos, resposta perdida sem duplicação, filtros, foto comprimida/girada, download protegido, exclusão lógica e professor bloqueado.
+- Corrigida a prévia bloqueada pela CSP: o teste falhou antes (naturalWidth/naturalHeight zero e erro img-src no trace) e passou depois de permitir blob apenas em img-src. Preservadas as demais diretivas do Helmet. Um timeout inicial de abertura do navegador não se repetiu com as mesmas asserções e prazos; nenhum teste foi desativado.
+- Auditoria sem vulnerabilidades. Falta check/e2e completos, comparação final de migrations e fechamento. Contrato Supabase remoto não executado porque SUPABASE_TEST_* não estão configuradas; cenário de Storage em e2e usa somente host fictício/interceptador de teste.
+Checkpoint de integridade — Codex / GPT-6
+- Reproduzido um caso em que o commit já ocorreu e somente sua confirmação se perdeu: a limpeza anterior removia o arquivo de um atestado válido. O novo teste falhou antes, com FILE_STORAGE_UNAVAILABLE no reenvio/download, e passou após consultar a existência dos metadados antes de remover o objeto.
+- Em incerteza de conexão com o banco, o objeto privado é preservado; em rollback confirmado, a limpeza continua funcionando. O reenvio recupera o mesmo atestado sem duplicar ou perder o arquivo. Suíte de atestados passou com dezoito testes; nova verificação completa em fechamento. Reconciliação de resíduos privados não referenciados fica vinculada à futura retenção do Bloco 13.

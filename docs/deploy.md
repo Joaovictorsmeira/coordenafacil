@@ -197,3 +197,29 @@ Confira as **doze** tabelas com `node --env-file=.env.demo scripts/check-supabas
 Somente se quiser usar logo: no Supabase, abra **Storage → New bucket**, crie `school-files` com **Public desligado**, tipo permitido `image/png` e limite de 128 KB. Não crie políticas de leitura para anon/authenticated. No Environment do Render, configure `SUPABASE_URL` com a URL do projeto, `SUPABASE_STORAGE_BUCKET=school-files` e `SUPABASE_SERVICE_ROLE_KEY` com a chave **service_role legada (JWT)** encontrada nas chaves de API legadas do projeto. Essa chave fica exclusivamente no servidor; não use a chave pública fornecida anteriormente nem a compartilhe pela conversa. Salve e publique novamente.
 
 O servidor confere se o bucket é privado antes de enviar/ler, reencoda o PNG sem metadados e usa nomes UUID sem sobrescrever. O banco guarda somente referência e SHA-256. Trocar/remover o logo atual preserva as imagens usadas em documentos antigos; reimprimir confere o hash e usa a imagem original. Se o logo antigo faltar ou mudar, a reimpressão é recusada, evitando alteração silenciosa. Em desenvolvimento, imagens ficam em uploads/school-logos; em demo/production nunca há fallback para disco. O adaptador usa os [endpoints oficiais do Storage](https://supabase.com/docs/reference/self-hosting-storage/retrieve-an-object). Configuração do bucket e teste do logo no serviço publicado dependem desses passos humanos.
+
+## Bloco 8 — atestados
+
+Aplique a migration desta versão antes do Manual Deploy:
+
+```powershell
+node --env-file=.env.demo scripts/database.ts migrate
+```
+
+A migration 0004 cria medical_certificates e files, índices, validações e RLS com revogação de privilégios públicos. Se a migration do Bloco 7 ainda estiver pendente, o mesmo comando aplica ambas, na ordem. Não apaga os cadastros existentes. Depois use **Manual Deploy → Deploy latest commit** no Render.
+
+O cadastro de aluno + período funciona sem Storage e sem novas chaves: anexos começam desligados. A observação é curta, com aviso para não escrever diagnóstico ou CID. Secretaria, coordenação e direção podem registrar, consultar e excluir logicamente; professor não acessa atestados.
+
+### Somente para habilitar anexos
+
+1. No Supabase, crie um bucket **privado** chamado `certificate-files`, separado do bucket de logo. Configure limite de **5 MB** e tipos permitidos **image/jpeg** e **application/pdf**. As fotos PNG/WebP/JPEG recebidas são reencodadas em JPEG antes do envio; não crie políticas de leitura/escrita para anon/authenticated.
+2. No Environment do Render, preencha `SUPABASE_URL`, `SUPABASE_CERTIFICATE_BUCKET=certificate-files` e `SUPABASE_SECRET_KEY` com uma chave **secreta** de servidor (`sb_secret_...`). O driver também aceita a `SUPABASE_SERVICE_ROLE_KEY` legada, se já configurada. Não use a chave pública publishable nem prefixo NEXT_PUBLIC; não cole a chave secreta na conversa. Salve e publique novamente.
+3. Entre como direção, abra **Atestados → Uso de anexos**, confirme a decisão da escola e salve. O cadastro passa a incluir a etapa opcional de foto/PDF, com aviso sobre informações de saúde. Use somente exemplos fictícios neste ambiente.
+
+O servidor valida conteúdo e tamanho (JPEG/PNG/WebP/PDF; até 5 MB), limita imagens a 20 milhões de pixels de entrada, reduz o lado maior a 1.600 px e retira EXIF. PDF deve ser legível, sem senha e com até cinquenta páginas; ações automáticas e metadados de documento são retirados na normalização. Os nomes no Storage são UUIDs aleatórios, sem nome de aluno ou nome original do arquivo. Somente o servidor lê o bucket; o download exige sessão/permissão, audita a operação e usa attachment + nosniff. O banco guarda MIME, tamanho e SHA-256. Um arquivo ausente ou alterado é recusado.
+
+Desligar anexos bloqueia novos arquivos e remove a etapa de foto. Arquivos já cadastrados continuam disponíveis aos papéis autorizados; a exclusão lógica do atestado bloqueia o download e preserva o registro para a política futura de retenção. O disco privado só é usado no ambiente development com STORAGE_DRIVER=local; os ambientes publicados nunca usam fallback local.
+
+Confira as **catorze** tabelas com `node --env-file=.env.demo scripts/check-supabase-exposure.ts` após a migration. Para testar Storage remotamente, use um bucket de teste privado separado e somente SUPABASE_TEST_URL, SUPABASE_TEST_BUCKET e SUPABASE_TEST_SECRET_KEY (ou SUPABASE_TEST_SERVICE_ROLE_KEY), depois execute `pnpm --filter @coordenafacil/api test src/storage/file-storage.test.ts`. O contrato remoto é criado somente quando essas variáveis estão presentes; o contrato local roda sempre. A suíte de banco permanece exclusivamente no PostgreSQL local. O contrato cria e remove somente objetos fictícios com chaves aleatórias, sem limpar o bucket.
+
+A validação do bucket publicado e o teste da câmera em celular físico dependem do humano. O E2E automatizado usa um simulador exclusivo do processo de teste para os endpoints Storage, exercitando o driver Supabase sem enviar arquivos para a nuvem. Referências: [upload privado do Storage](https://supabase.com/docs/reference/self-hosting-storage/retrieve-an-object), [chaves de servidor](https://supabase.com/docs/guides/api/api-keys), [normalização de imagens](https://sharp.pixelplumbing.com/api-output/).

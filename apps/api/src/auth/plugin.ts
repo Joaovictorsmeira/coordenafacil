@@ -5,6 +5,8 @@ import type { FastifyInstance } from "fastify";
 import { ZodError } from "zod";
 import { logAudit } from "../audit/index.ts";
 import { ApiError } from "../errors.ts";
+import { registerCertificateRoutes } from "../modules/certificates/routes.ts";
+import { CertificateService } from "../modules/certificates/service.ts";
 import type { LogoStore } from "../modules/documents/logo-store.ts";
 import { registerDocumentRoutes } from "../modules/documents/routes.ts";
 import { DocumentService } from "../modules/documents/service.ts";
@@ -13,6 +15,7 @@ import { registerStudentManagement } from "../modules/students/management-routes
 import { registerStudentRoutes } from "../modules/students/routes.ts";
 import { registerUserRoutes } from "../modules/users/routes.ts";
 import { UserService } from "../modules/users/service.ts";
+import type { FileStorage } from "../storage/file-storage.ts";
 import { registerAuthRoutes } from "./routes.ts";
 import { type AuthService, csrfToken } from "./service.ts";
 import "./types.ts";
@@ -24,6 +27,7 @@ export async function registerAuthentication(
   environment: "development" | "demo" | "production",
   publicOrigin?: string,
   logoStore?: LogoStore,
+  fileStorage?: FileStorage,
 ) {
   await app.register(cookie);
   await app.register(rateLimit, {
@@ -85,6 +89,8 @@ export async function registerAuthentication(
   registerOccurrenceRoutes(app, auth.db, auth.now);
   registerStudentRoutes(app, auth.db);
   registerStudentManagement(app, auth.db);
+  if (fileStorage)
+    registerCertificateRoutes(app, new CertificateService(auth.db, fileStorage, auth.now));
   registerDocumentRoutes(
     app,
     new DocumentService(auth.db, environment, publicOrigin, auth.now, logoStore),

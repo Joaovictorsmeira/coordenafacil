@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 export * from "./auth.ts";
+export * from "./certificates.ts";
 export * from "./documents.ts";
 export * from "./occurrences.ts";
 export * from "./students.ts";

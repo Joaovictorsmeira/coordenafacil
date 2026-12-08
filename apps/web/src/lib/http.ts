@@ -69,9 +69,12 @@ export const codeOf = (error: unknown) =>
   error instanceof HttpError ? error.code : "INTERNAL_ERROR";
 
 export async function downloadDocument(id: string) {
+  return downloadPrivateFile(`/api/documents/${id}/pdf`, `documento-${id}.pdf`);
+}
+export async function downloadPrivateFile(path: string, fallback: string) {
   let response: Response;
   try {
-    response = await fetch(`/api/documents/${id}/pdf`, {
+    response = await fetch(path, {
       credentials: "same-origin",
       cache: "no-store",
     });
@@ -86,7 +89,10 @@ export async function downloadDocument(id: string) {
   const url = URL.createObjectURL(await response.blob());
   const anchor = document.createElement("a");
   anchor.href = url;
-  anchor.download = `documento-${id}.pdf`;
+  const filename = /filename="([a-z0-9.-]+)"/i.exec(
+    response.headers.get("content-disposition") ?? "",
+  )?.[1];
+  anchor.download = filename ?? fallback;
   anchor.click();
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 }

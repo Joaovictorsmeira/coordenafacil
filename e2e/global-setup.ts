@@ -22,21 +22,29 @@ export default async function setup() {
       role: "teacher",
     });
     process.env.E2E_PROVISIONAL_PASSWORD = temporary.temporaryPassword;
-    server = spawn(process.execPath, ["apps/api/dist/server.js"], {
-      cwd: new URL("../", import.meta.url),
-      stdio: "ignore",
-      windowsHide: true,
-      env: {
-        ...process.env,
-        APP_ENV: "demo",
-        STORAGE_DRIVER: "supabase",
-        PORT: "4174",
-        HOST: "127.0.0.1",
-        AUTH_SECRET: "playwright-only-auth-secret-2026!",
-        PUBLIC_BASE_URL: "https://escola.example",
-        DATABASE_URL: fixture.url,
+    server = spawn(
+      process.execPath,
+      ["--import", "./e2e/storage-fixture.ts", "apps/api/dist/server.js"],
+      {
+        cwd: new URL("../", import.meta.url),
+        stdio: "ignore",
+        windowsHide: true,
+        env: {
+          ...process.env,
+          APP_ENV: "demo",
+          STORAGE_DRIVER: "supabase",
+          PORT: "4174",
+          HOST: "127.0.0.1",
+          AUTH_SECRET: "playwright-only-auth-secret-2026!",
+          PUBLIC_BASE_URL: "https://escola.example",
+          SUPABASE_URL: "https://e2e-storage-only.supabase.co",
+          SUPABASE_SECRET_KEY: "sb_secret_fictitious_e2e_storage_key",
+          SUPABASE_SERVICE_ROLE_KEY: "",
+          SUPABASE_CERTIFICATE_BUCKET: "certificate-files",
+          DATABASE_URL: fixture.url,
+        },
       },
-    });
+    );
     const deadline = Date.now() + 45000;
     while (Date.now() < deadline) {
       if (server.exitCode !== null) throw new Error("Test server exited");

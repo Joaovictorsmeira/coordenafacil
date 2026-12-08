@@ -8,6 +8,7 @@ import { Home } from "./home.tsx";
 import { environmentSchema, http } from "./lib/http.ts";
 import { SessionProvider, useSession } from "./lib/session.tsx";
 import { StudentFiltersProvider } from "./lib/student-filters.tsx";
+import { CertificateDetailPage, CertificatesPage } from "./pages/certificates.tsx";
 import { ChangePasswordPage } from "./pages/change-password.tsx";
 import { ClassesPage } from "./pages/classes.tsx";
 import { DocumentSettingsPage } from "./pages/document-settings.tsx";
@@ -17,6 +18,7 @@ import { ImportStudentsPage } from "./pages/import-students.tsx";
 import { LoginForm, LoginPage } from "./pages/login.tsx";
 import { OccurrenceDetailPage } from "./pages/occurrence-detail.tsx";
 import { OccurrenceListPage } from "./pages/occurrence-list.tsx";
+import { RegisterCertificatePage } from "./pages/register-certificate.tsx";
 import { RegisterOccurrencePage } from "./pages/register-occurrence.tsx";
 import { StatusPage } from "./pages/status.tsx";
 import { StudentDetailPage } from "./pages/student-detail.tsx";
@@ -83,6 +85,30 @@ function ReadyApp() {
               <Route path="/entrar" element={<LoginRoute />} />
               <Route path="/verify/:code" element={<VerifyDocumentPage />} />
               <Route element={<Protected />}>
+                <Route
+                  path="/atestados"
+                  element={
+                    <Protected action="certificate.manage">
+                      <CertificatesPage />
+                    </Protected>
+                  }
+                />
+                <Route
+                  path="/atestados/novo"
+                  element={
+                    <Protected action="certificate.manage">
+                      <RegisterCertificatePage />
+                    </Protected>
+                  }
+                />
+                <Route
+                  path="/atestados/:id"
+                  element={
+                    <Protected action="certificate.manage">
+                      <CertificateDetailPage />
+                    </Protected>
+                  }
+                />
                 <Route
                   path="/documentos"
                   element={
