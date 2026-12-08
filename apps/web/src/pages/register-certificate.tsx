@@ -29,11 +29,13 @@ export function RegisterCertificatePage() {
     [student, setStudent] = useState<StudentSummary>(),
     [start, setStart] = useState(""),
     [end, setEnd] = useState(""),
+    [customPeriod, setCustomPeriod] = useState(false),
     [notes, setNotes] = useState(""),
     [file, setFile] = useState<CertificatePhoto>(),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null),
+    dateFields = useRef<HTMLDivElement>(null),
     photoJob = useRef(0),
     initialized = useRef(false),
     previewUrl = useRef<string | null>(null);
@@ -157,6 +159,7 @@ export function RegisterCertificatePage() {
             <Button
               variant="secondary"
               onClick={() => {
+                setCustomPeriod(false);
                 setStart(remote.data?.today ?? "");
                 setEnd(remote.data?.today ?? "");
               }}
@@ -167,31 +170,52 @@ export function RegisterCertificatePage() {
               <Button
                 key={days}
                 variant="secondary"
-                aria-pressed={end === certificateEndDate(start, days)}
-                onClick={() => setEnd(certificateEndDate(start, days))}
+                aria-pressed={!customPeriod && end === certificateEndDate(start, days)}
+                onClick={() => {
+                  setCustomPeriod(false);
+                  setEnd(certificateEndDate(start, days));
+                }}
               >
                 {days === 1 ? t.oneDay : days === 2 ? t.twoDays : t.threeDays}
               </Button>
             ))}
+            <Button
+              variant="secondary"
+              aria-pressed={customPeriod}
+              aria-controls="certificate-dates"
+              onClick={() => {
+                setCustomPeriod(true);
+                dateFields.current?.querySelector("input")?.focus();
+              }}
+            >
+              {t.otherPeriod}
+            </Button>
           </div>
-          <TextField
-            label={t.start}
-            type="date"
-            value={start}
-            required
-            onChange={(e) => {
-              setStart(e.target.value);
-              if (end < e.target.value) setEnd(e.target.value);
-            }}
-          />
-          <TextField
-            label={t.end}
-            type="date"
-            min={start}
-            value={end}
-            required
-            onChange={(e) => setEnd(e.target.value)}
-          />
+          <div id="certificate-dates" ref={dateFields}>
+            <TextField
+              label={t.start}
+              {...(customPeriod ? { hint: t.customPeriodHelp } : {})}
+              type="date"
+              value={start}
+              required
+              onChange={(e) => {
+                setCustomPeriod(true);
+                setStart(e.target.value);
+                if (end < e.target.value) setEnd(e.target.value);
+              }}
+            />
+            <TextField
+              label={t.end}
+              type="date"
+              min={start}
+              value={end}
+              required
+              onChange={(e) => {
+                setCustomPeriod(true);
+                setEnd(e.target.value);
+              }}
+            />
+          </div>
           <TextArea
             label={t.notes}
             maxLength={200}
@@ -200,6 +224,7 @@ export function RegisterCertificatePage() {
             onChange={(e) => setNotes(e.target.value)}
           />
           <p className="field-hint">{t.notesHelp}</p>
+          {!enabled && <p className="field-hint">{t.attachmentsDisabled}</p>}
           <Button onClick={next}>{t.choose}</Button>
         </>
       )}

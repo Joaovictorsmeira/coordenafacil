@@ -23,6 +23,19 @@ test("secretary registers without a file in three screens, retries once and find
   const start = await page.getByLabel(t.start, { exact: true }).inputValue();
   await page.getByRole("button", { name: t.threeDays, exact: true }).click();
   await expect(page.getByLabel(t.end, { exact: true })).toHaveValue(certificateEndDate(start, 3));
+  await page.getByRole("button", { name: "Outro período", exact: true }).click();
+  await expect(page.getByLabel(t.start, { exact: true })).toBeFocused();
+  await page.getByLabel(t.end, { exact: true }).fill(certificateEndDate(start, 10));
+  await expect(page.getByRole("button", { name: "Outro período", exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(
+    page.getByText(
+      "Anexos estão desativados. A direção pode habilitar em Atestados → Uso de anexos.",
+      { exact: true },
+    ),
+  ).toBeVisible();
   await expect(page.getByText(t.notesHelp, { exact: true })).toBeVisible();
   await page
     .getByLabel(t.notes, { exact: true })
@@ -30,6 +43,13 @@ test("secretary registers without a file in three screens, retries once and find
   await audit(page);
   await page.getByRole("button", { name: t.choose, exact: true }).click();
   await expect(page.getByText(ptBR.step(3, 3), { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: t.back, exact: true }).click();
+  await expect(page.getByLabel(t.end, { exact: true })).toHaveValue(certificateEndDate(start, 10));
+  await expect(page.getByRole("button", { name: "Outro período", exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await page.getByRole("button", { name: t.choose, exact: true }).click();
   await expect(page.getByLabel(t.file, { exact: true })).toHaveCount(0);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.evaluate(() => {
@@ -55,7 +75,7 @@ test("secretary registers without a file in three screens, retries once and find
   await page.getByText(t.filter, { exact: true }).click();
   await page.getByLabel(t.classFilter, { exact: true }).selectOption(student.classId ?? "");
   await page.getByLabel(t.from, { exact: true }).fill(start);
-  await page.getByLabel(t.to, { exact: true }).fill(certificateEndDate(start, 3));
+  await page.getByLabel(t.to, { exact: true }).fill(certificateEndDate(start, 10));
   await expect(page.getByRole("listitem").filter({ hasText: student.fullName })).toHaveCount(1);
   await audit(page);
 });

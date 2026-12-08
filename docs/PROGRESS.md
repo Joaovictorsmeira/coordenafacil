@@ -617,3 +617,15 @@ Checkpoint PWA — Codex / GPT-6
 - Regressão real reproduzida: foi instalado um service worker novo a partir de uma mudança no sw.js do build local; registration.waiting ficou verdadeiro, mas não havia botão. O e2e falhou antes em Atualizar aplicativo invisível.
 - Implementados onNeedRefresh, aviso acessível com orientação para salvar e atualização somente por ação explícita. O mesmo e2e passou, preservando um nome fictício ainda não salvo até a confirmação e verificando a troca do worker/recarregamento depois do clique.
 - Os oito e2e de login/casco PWA e o novo cenário passaram (nove no total), incluindo axe no aviso. Testes web (12), tipos de todo o workspace e build aprovados. Verificação completa em execução; sem mudança de banco, API ou permissões.
+
+Plano da revisão de atestados — Codex / GPT-6
+1. O humano pediu opção Outro além dos atalhos de um, dois e três dias e perguntou sobre anexo.
+2. Tornar Outro período explícito, focar o primeiro dia e orientar o preenchimento livre, preservando os calendários e o cadastro em três passos.
+3. Diferenciar seleção manual dos atalhos e preservar datas ao voltar da revisão.
+4. Explicar na tela quando anexos estão desligados, sem habilitar upload ou alterar permissões por inferência.
+5. Consultar somente a configuração pública/autenticada da demonstração para orientar a habilitação pela direção e pelo bucket privado; nunca imprimir chaves.
+6. Validar com e2e de período maior que três dias, anexos desligados/ligados, tipos, check/audit e registrar publicação da revisão.
+Checkpoint da revisão de atestados — Codex / GPT-6
+- Outro período implementado com foco no primeiro dia, orientação explícita, seleção manual independente dos atalhos e preservação ao voltar. Calendários continuam sempre disponíveis e não há limite de três dias.
+- Tela informa quando anexos estão desativados e aponta o caminho de habilitação pela direção. Consulta autenticada somente de leitura confirmou attachmentEnabled=false na demonstração; logout concluído e nenhum conteúdo/chave foi impresso. A configuração não foi alterada pela ferramenta.
+- Regressão de navegador falhou antes por ausência de Outro período; o cenário ampliado cobre dez dias, foco, retorno, revisão e filtro. Testes web (12), tipos e audit sem vulnerabilidades aprovados. Falta fechamento da verificação completa e publicação do ajuste.
