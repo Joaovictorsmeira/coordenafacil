@@ -675,3 +675,28 @@ details[open] > summary {
 .alert p:last-child {
   margin-bottom: 0;
 }
+.document-list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+}
+.document-body {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.document-preview {
+  color: #151515;
+  background: #fff;
+}
+.document-preview h2,
+.document-preview h3 {
+  text-align: center;
+}
+.document-preview h2,
+.document-preview h3 {
+  overflow-wrap: anywhere;
+}
+.document-wizard > .button {
+  margin: 0.5rem 0.5rem 0.5rem 0;
+}

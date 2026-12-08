@@ -172,3 +172,28 @@ O plano gratuito é destinado aos exemplos fictícios deste projeto. Antes de da
 - Abertura após ociosidade — depois de mais de quinze minutos sem acessos da ferramenta, a primeira visita mostrou O sistema está acordando e chegou ao login em cerca de 4,1 segundos. Não foram feitos pings para manter o serviço ativo.
 
 Documentação oficial consultada em 08/12/2026. Os limites e nomes das opções podem mudar. A preparação local não comprova que o serviço já está publicado.
+
+## Bloco 7 — publicar os documentos em PDF
+
+Antes de publicar esta versão, aplique a migration nova **uma vez**, no terminal da pasta do projeto:
+
+```powershell
+node --env-file=.env.demo scripts/database.ts migrate
+```
+
+Espere `Comando de banco concluído.`. O comando cria `issued_documents`, seus índices, RLS e a proteção dos retratos emitidos. Não apaga os cadastros existentes. A aplicação anterior continua funcionando após a migration. Depois use **Manual Deploy → Deploy latest commit** no mesmo serviço do Render.
+
+O QR usa automaticamente `RENDER_EXTERNAL_URL`, fornecida pelo Render. Não é necessário criar essa variável. Com domínio próprio, configure opcionalmente `PUBLIC_BASE_URL=https://SEU-DOMINIO` (sem caminho). Somente endereços HTTPS são aceitos na demonstração e em produção. O servidor não usa o cabeçalho Host enviado pelo visitante. [Variáveis automáticas do Render](https://render.com/docs/environment-variables).
+
+Após o deploy:
+1. Entre como direção, abra **Documentos → Informações da escola e modelos**, preencha as informações fictícias e salve. Logo opcional: PNG até 128 KB e 1.200 × 1.200 pixels. Os textos usam campos entre `{{ }}`; não aceitam código nem HTML executável.
+2. Entre como secretaria e emita uma declaração em Documentos. Coordenação/direção também têm **Gerar Relatório/Ata** dentro da ocorrência. A Ata permanece identificada como **modelo provisório**, até a escola fornecer seu formato.
+3. Baixe o PDF e abra o endereço do QR em janela anônima. Deve mostrar escola, tipo, data e situação, sem nome de aluno. Reimpressão usa o retrato original; correção exige revogar e emitir outro.
+
+Confira as **doze** tabelas com `node --env-file=.env.demo scripts/check-supabase-exposure.ts`. PDFs são gerados em memória; a emissão sem logo não exige bucket nem novas chaves.
+
+### Logo opcional
+
+Somente se quiser usar logo: no Supabase, abra **Storage → New bucket**, crie `school-files` com **Public desligado**, tipo permitido `image/png` e limite de 128 KB. Não crie políticas de leitura para anon/authenticated. No Environment do Render, configure `SUPABASE_URL` com a URL do projeto, `SUPABASE_STORAGE_BUCKET=school-files` e `SUPABASE_SERVICE_ROLE_KEY` com a chave **service_role legada (JWT)** encontrada nas chaves de API legadas do projeto. Essa chave fica exclusivamente no servidor; não use a chave pública fornecida anteriormente nem a compartilhe pela conversa. Salve e publique novamente.
+
+O servidor confere se o bucket é privado antes de enviar/ler, reencoda o PNG sem metadados e usa nomes UUID sem sobrescrever. O banco guarda somente referência e SHA-256. Trocar/remover o logo atual preserva as imagens usadas em documentos antigos; reimprimir confere o hash e usa a imagem original. Se o logo antigo faltar ou mudar, a reimpressão é recusada, evitando alteração silenciosa. Em desenvolvimento, imagens ficam em uploads/school-logos; em demo/production nunca há fallback para disco. O adaptador usa os [endpoints oficiais do Storage](https://supabase.com/docs/reference/self-hosting-storage/retrieve-an-object). Configuração do bucket e teste do logo no serviço publicado dependem desses passos humanos.

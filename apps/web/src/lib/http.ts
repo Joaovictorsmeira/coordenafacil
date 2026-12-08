@@ -67,3 +67,26 @@ export async function http<T>(
 }
 export const codeOf = (error: unknown) =>
   error instanceof HttpError ? error.code : "INTERNAL_ERROR";
+
+export async function downloadDocument(id: string) {
+  let response: Response;
+  try {
+    response = await fetch(`/api/documents/${id}/pdf`, {
+      credentials: "same-origin",
+      cache: "no-store",
+    });
+  } catch {
+    throw new HttpError("NETWORK");
+  }
+  if (!response.ok) {
+    if (response.status === 401) expired();
+    const value = z.object({ code: z.string() }).safeParse(await response.json().catch(() => null));
+    throw new HttpError(value.success ? value.data.code : "INTERNAL_ERROR", response.status);
+  }
+  const url = URL.createObjectURL(await response.blob());
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = `documento-${id}.pdf`;
+  anchor.click();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}

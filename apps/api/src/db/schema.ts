@@ -199,3 +199,37 @@ export const settings = pgTable("settings", {
   value: jsonb().$type<unknown>().notNull(),
   ...timestamps(),
 }).enableRLS();
+
+export const issuedDocuments = pgTable(
+  "issued_documents",
+  {
+    id: uuid().primaryKey(),
+    kind: text({
+      enum: ["enrollment_declaration", "guardian_attendance_declaration", "occurrence_report"],
+    }).notNull(),
+    studentId: uuid("student_id")
+      .notNull()
+      .references(() => students.id),
+    occurrenceId: uuid("occurrence_id").references(() => occurrences.id),
+    issuedBy: uuid("issued_by")
+      .notNull()
+      .references(() => users.id),
+    issuedAt: timestamp("issued_at", { withTimezone: true }).notNull(),
+    verificationCode: text("verification_code").notNull().unique(),
+    payload: jsonb().$type<unknown>().notNull(),
+    requestDigest: text("request_digest").notNull(),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+  },
+  (t) => [
+    index("issued_documents_date").on(t.issuedAt),
+    check(
+      "issued_documents_kind_check",
+      sql`${t.kind} IN ('enrollment_declaration','guardian_attendance_declaration','occurrence_report')`,
+    ),
+    check(
+      "issued_documents_source_check",
+      sql`(${t.kind} = 'occurrence_report') = (${t.occurrenceId} IS NOT NULL)`,
+    ),
+    check("issued_documents_code_check", sql`${t.verificationCode} ~ '^[a-f0-9]{32}$'`),
+  ],
+).enableRLS();

@@ -10,6 +10,8 @@ import { SessionProvider, useSession } from "./lib/session.tsx";
 import { StudentFiltersProvider } from "./lib/student-filters.tsx";
 import { ChangePasswordPage } from "./pages/change-password.tsx";
 import { ClassesPage } from "./pages/classes.tsx";
+import { DocumentSettingsPage } from "./pages/document-settings.tsx";
+import { DocumentsPage, IssueDocumentPage, VerifyDocumentPage } from "./pages/documents.tsx";
 import { EditOccurrencePage } from "./pages/edit-occurrence.tsx";
 import { ImportStudentsPage } from "./pages/import-students.tsx";
 import { LoginForm, LoginPage } from "./pages/login.tsx";
@@ -79,7 +81,40 @@ function ReadyApp() {
           >
             <Routes>
               <Route path="/entrar" element={<LoginRoute />} />
+              <Route path="/verify/:code" element={<VerifyDocumentPage />} />
               <Route element={<Protected />}>
+                <Route
+                  path="/documentos"
+                  element={
+                    <Protected action="document.declaration">
+                      <DocumentsPage />
+                    </Protected>
+                  }
+                />
+                <Route
+                  path="/documentos/novo"
+                  element={
+                    <Protected action="document.declaration">
+                      <IssueDocumentPage key="new-document" />
+                    </Protected>
+                  }
+                />
+                <Route
+                  path="/documentos/ocorrencia/:occurrenceId"
+                  element={
+                    <Protected action="document.occurrence">
+                      <IssueDocumentPage key="report" />
+                    </Protected>
+                  }
+                />
+                <Route
+                  path="/documentos/escola"
+                  element={
+                    <Protected action="settings.manage">
+                      <DocumentSettingsPage />
+                    </Protected>
+                  }
+                />
                 <Route path="/" element={<Home />} />
                 <Route path="/trocar-senha" element={<ChangePasswordPage />} />
                 <Route path="/sem-permissao" element={<StatusPage denied />} />

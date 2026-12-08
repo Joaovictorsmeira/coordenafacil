@@ -9,11 +9,11 @@
 ## 1. Estado atual (sobrescreva a cada sessão)
 
 - **Último bloco concluído:** 6 — Alunos, turmas, transferência, CSV e entrada manual aprovada
-- **Bloco atual:** revisão de usabilidade do Bloco 6 concluída; aguardando autorização para o Bloco 7.
+- **Bloco atual:** 7 — Documentos em PDF, autorizado pelo humano e em validação final.
 - **Última tag:** `block-06-ux-done` (tag original block-06-done preservada).
 - **Último checkpoint de implementação:** `3832a04`
 - **Saúde:** `pnpm check` passou com 241 testes e build; `pnpm e2e` passou com 25 cenários; `pnpm audit` sem vulnerabilidades. Biome e tipos dos testes conferidos após os últimos ajustes. Layout móvel a 390 px/200% revisado sem rolagem horizontal. Bloco 5 permanece validado com 2 e2e remotos e 11 tabelas protegidas.
-- **Próximo passo:** executar deploy manual da main no Render e atualizar o navegador para carregar a interface nova. A revisão já foi enviada ao GitHub, com merge b1e010b e tag block-06-ux-done confirmados no remoto. Não há migrations novas. Bloco 7 só após nova autorização.
+- **Próximo passo:** concluir check/e2e do Bloco 7, integrar e publicar o código. O humano aplica a migration 0003 no Supabase antes do Manual Deploy no Render. Testes continuam somente no Docker local.
 - **Ambiente local:** Docker Desktop 4.101.0 com Docker Engine 29.10.1. O PostgreSQL 17 aceita conexões independentes nos bancos de desenvolvimento e de teste.
 
 ### Em andamento (checkpoints da sessão atual)
@@ -501,3 +501,20 @@ A interface e a rota `/health` também responderam via `pnpm dev`. A arquitetura
 **Pendência para retomar.** `pnpm db:up` ainda não iniciou o PostgreSQL. O instalador por usuário informou que precisa do recurso “Plataforma de Máquina Virtual”. Depois da instalação pelo usuário, começar com `docker version`. O workflow do GitHub Actions está configurado para usar o mesmo SQL de inicialização. Sua primeira execução remota depende de publicar o repositório.
 
 **Escopo.** Migrations, seeds com registros e criação de contas dependem do modelo de dados dos próximos blocos. O Supabase e o Render estão previstos para a demonstração no Bloco 5.
+
+Plano do Bloco 7 — autorizado em 08/12/2026
+1. Criar issued_documents com RLS, código aleatório e retrato imutável dos dados usados no PDF.
+2. Implementar configurações da escola e textos parametrizados, editáveis somente pela direção.
+3. Gerar os três PDFs A4 com fonte local embutida, QR, prévia, emissão idempotente e reimpressão auditada.
+4. Restringir modelos por papel; secretaria não consulta nem emite Ata; verificação pública retorna somente quatro campos.
+5. Criar fluxo simples em até três telas, lista paginada, revogação e atalho na ocorrência.
+6. Testar PDF extraído, acentos, tamanho, snapshots, códigos, permissões, RLS e emissão no navegador; executar check/e2e/audit.
+7. Documentar migration explícita antes de publicar e encerrar com merge/tag, sem avançar ao Bloco 8.
+Dependências: pdfkit para PDF A4 com fontes embutidas (evita navegador headless no Render); qrcode para PNG do QR (evita implementação própria); mesma fonte Atkinson já usada no web; pdf-parse somente em testes para conferir o PDF real. Tipos correspondentes só em desenvolvimento.
+Checkpoint: correção de compatibilidade e10d3f4 integrada à main. O teste novo falhou antes e passou depois; suíte de alunos com 24 testes e typecheck aprovados. O erro relatado pelo humano ainda não foi identificado com certeza.
+Dependência adicional: pngjs valida e reencoda o logo PNG no servidor, verificando CRC e removendo metadados. Limites de bytes e pixels vêm antes da descompressão. Alternativa descartada: aceitar os bytes originais ou manter um parser de imagem próprio.
+Checkpoint do Bloco 7: migration 0003, retratos imutáveis, emissão idempotente, revisão assinada por 15 minutos, restrições por modelo, QR e verificação pública implementados. Primeira suíte de documentos passou com 21 testes. As telas e configurações estão em validação; falta e2e e fechamento geral. A migration ainda NÃO foi aplicada ao Supabase.
+Checkpoint de validação — Codex / GPT-6
+- Primeira rodada completa passou com 263 testes e build; os 28 e2e passaram. A ampliação posterior conferiu rollback da auditoria, paginação, CSRF, metadados PNG e integridade do logo.
+- Ajuste antes do fechamento: logos persistidos vão para Storage privado no ambiente publicado; o banco guarda apenas referência e SHA-256. PDF sem logo dispensa essa configuração. Preservar objetos antigos garante reimpressão; imagem ausente/alterada causa erro explícito. O adaptador local existe somente em development, e os testes usam memória/fetch simulado.
+- A suíte de documentos passou novamente, com 25 testes. Falta finalizar testes do adaptador e repetir check/e2e sobre o estado definitivo. Migration 0003 aplicada somente no desenvolvimento local. Supabase e Render ainda precisam dos passos humanos documentados; nenhuma migration remota foi executada.
