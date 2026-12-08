@@ -8,12 +8,12 @@
 
 ## 1. Estado atual (sobrescreva a cada sessão)
 
-- **Último bloco concluído:** 4 — Ocorrências com acompanhamento
-- **Bloco atual:** 6 — Alunos e turmas autorizado pelo humano; branch `block-06-students-classes` parte da preparação do Bloco 5. Validação remota do Bloco 5 em fechamento antes de merge/tag.
-- **Última tag:** `block-04-ux-done` (revisão da seleção; `block-04-done` preservada).
-- **Último checkpoint de implementação:** `6fd6ad8`
-- **Saúde:** `pnpm check` passou com 207 testes Vitest e build após corrigir os comandos de ambiente; `pnpm e2e` anterior passou com 17 cenários locais; `pnpm audit` anterior sem vulnerabilidades. Saúde HTTP e ambiente demo do Render confirmados; fluxos com banco e exposição remota ainda pendentes.
-- **Próximo passo:** executar os comandos diretos corrigidos de docs/deploy.md para criar tabelas e exemplos no Supabase. A URL https://coordenafacil.onrender.com já responde em demo, mas o banco remoto está vazio. Depois, validar fumaça, exposição, retomada e região antes do merge e da tag do Bloco 5.
+- **Último bloco concluído:** 5 — Publicação de demonstração com Supabase e Render
+- **Bloco atual:** 6 — Cadastro, turmas, transferências e CSV implementados e testados em `block-06-students-classes`; entrada manual na ocorrência aguarda escolha D-006.
+- **Última tag:** `block-05-done`
+- **Último checkpoint de implementação:** `38f4694`
+- **Saúde:** `pnpm check` passou com 233 testes e build; `pnpm e2e` passou com 21 cenários; `pnpm audit` sem vulnerabilidades. Bloco 5 validado com 2 e2e remotos, 11 tabelas inacessíveis pela chave pública e abertura após quinze minutos sem acesso da ferramenta.
+- **Próximo passo:** receber a escolha D-006 sobre cadastrar automaticamente nome e turma na ocorrência. As demais entregas do Bloco 6 estão prontas. Depois da decisão e de qualquer alteração, validar e fechar o bloco com merge/tag; não avançar ao Bloco 7 sem nova autorização. Não houve push das alterações locais.
 - **Ambiente local:** Docker Desktop 4.101.0 com Docker Engine 29.10.1. O PostgreSQL 17 aceita conexões independentes nos bancos de desenvolvimento e de teste.
 
 ### Em andamento (checkpoints da sessão atual)
@@ -29,16 +29,16 @@ Plano do Bloco 6
 6. Resolver D-006 com o humano antes da entrada manual; o restante do bloco continua enquanto aguarda.
 7. Executar check, e2e, acessibilidade e auditoria, registrar documentação e fechar o bloco quando os critérios estiverem verificados.
 
-Dependência planejada: csv-parse na API para interpretar CSV com aspas, separadores e linhas do Excel; alternativa descartada: escrever um parser próprio, mais sujeito a erros e manutenção. A decodificação usa TextDecoder nativo.
+Dependência adicionada: csv-parse 7.0.3 na API para interpretar CSV com aspas, separadores e linhas do Excel; alternativa descartada: escrever um parser próprio, mais sujeito a erros e manutenção. A decodificação usa TextDecoder nativo.
 
 Checkpoint do Bloco 6
 - API e contratos implementados para turmas, cadastro/edição/inativação de alunos, períodos e transferência. Mutações usam lock transacional e auditoria; professor não acessa dados completos. A estrutura do Bloco 1 atende ao bloco sem migration adicional.
 - CSV suporta UTF-8 e Windows-1252, vírgula/ponto e vírgula, aspas, limite de 1 MB/1.000 linhas, erros por linha, revisão assinada de 15 minutos vinculada ao ator e ao estado dos cadastros. Confirmação revalida o estado; matrícula permite reimportar sem duplicação; turmas novas são criadas com o ano/turno escolhidos. Arquivo e revisão ficam em memória.
-- Primeira rodada: 25 testes novos de parser/API passaram; typecheck e build passaram; 3 e2e novos passaram com axe, importação, repetição, histórico, proteção dos dados e cadastro/edição/inativação pela secretaria. Testes adicionais e verificação geral ainda pendentes.
+- Primeira rodada: 25 testes novos de parser/API e 3 e2e passaram. A verificação final ampliou para 26 testes novos e 4 e2e do Bloco 6, todos aprovados, com importação, repetição, histórico, proteção dos dados, gestão de turmas e cadastro/edição/inativação pela secretaria.
 - A pergunta sobre cadastro mínimo automático no registro manual foi enviada ao humano e está aguardando resposta; não implementar a decisão D-006 até receber a escolha. Demais entregas prosseguem.
-- Validação real do Bloco 5: 2 e2e publicados passaram (caso completo e busca tolerante), e o verificador confirmou 11 tabelas inacessíveis pela chave pública. A chave pública fornecida anteriormente foi guardada somente no arquivo ignorado .env.demo. Abertura após ociosidade ainda pendente.
-- Verificação geral do Bloco 6 passou com 233 testes e build. A primeira rodada completa de navegador passou em 20 cenários e expôs uma navegação antecipada no teste novo após clicar Sair. O teste passou a aguardar a tela de login, mantendo todas as asserções; a repetição isolada passou. Suíte completa em repetição antes do fechamento. Auditoria sem vulnerabilidades.
-- Após 15 minutos sem acessos da ferramenta ao Render, uma nova visita mostrou O sistema está acordando e o login ficou disponível em cerca de 4,1 segundos, com faixa demo. Os critérios remotos do Bloco 5 estão validados; merge/tag serão registrados ao terminar a verificação em andamento.
+- Validação real do Bloco 5: 2 e2e publicados passaram (caso completo e busca tolerante), e o verificador confirmou 11 tabelas inacessíveis pela chave pública. A chave pública fornecida anteriormente foi guardada somente no arquivo ignorado .env.demo.
+- Verificação geral do Bloco 6 passou com 233 testes e build. A primeira rodada completa de navegador passou em 20 cenários e expôs uma navegação antecipada no teste novo após clicar Sair. O teste passou a aguardar a tela de login, mantendo todas as asserções; a repetição isolada e a suíte completa passaram, agora com 21 cenários. Auditoria sem vulnerabilidades.
+- Após 15 minutos sem acessos da ferramenta ao Render, uma nova visita mostrou O sistema está acordando e o login ficou disponível em cerca de 4,1 segundos, com faixa demo. O Bloco 5 foi integrado na main em 0f2d8d8 e recebeu a tag block-05-done, sem push. A branch do Bloco 6 integra esse fechamento, preservando seu trabalho.
 
 Plano do Bloco 5
 1. Conferir documentação oficial de Render e Supabase e as proteções existentes.
@@ -60,10 +60,10 @@ Checkpoint de preparação
 - A primeira execução e2e passou em 16 cenários e atingiu o orçamento total de 30 segundos no teste antigo de primeira abertura, durante axe/foco antes do login. Esse orçamento foi ampliado para 60 segundos para inicialização fria; asserções e tempos de espera individuais foram preservados. A repetição passou nos 17 cenários, incluindo a fumaça sobre servidor local. pnpm check passou com 203 testes e build; auditoria sem vulnerabilidades.
 - A seleção remota foi conferida com E2E_BASE_URL e Playwright --list: somente os dois cenários publicados aparecem. Testes unitários verificaram que o setup remoto não chama o banco de testes nem migrations, e recusa ambiente production e contas fora de demo.example.
 
-Passagem ao humano
-- Cumprir docs/deploy.md. A criação de contas/projetos e o uso dos painéis são tarefas humanas por AGENTS.md, seção 5b, e BLOCKS.md, Bloco 5. Não pedir credenciais na conversa.
-- A URL pública foi recebida; não marcar o bloco concluído, fazer merge ou criar block-05-done antes de preparar o banco e validar os critérios remotos. Manter a branch atual.
-- Critérios pendentes: URL HTTPS e faixa demo, caso completo e busca no Supabase, exposição real, região escolhida e comportamento após ociosidade. A observação da primeira visita também deve considerar a página de carregamento do próprio Render.
+Fechamento do Bloco 5
+- O humano preparou os serviços. URL HTTPS, faixa demo, caso completo, busca tolerante e proteção das onze tabelas foram verificados. O endpoint do pooler indica us-west-2; Virginia é a região definida no Blueprint do Render, sem inspeção do painel pela ferramenta.
+- A abertura após intervalo de quinze minutos mostrou a mensagem de recuperação e chegou ao login em cerca de 4,1 segundos. Não foram criados pings de manutenção.
+- Merge e tag concluídos localmente. Avaliação com a escola e decisão sobre offline permanecem tarefas humanas; o humano autorizou seguir no código do Bloco 6 enquanto isso.
 
 Suporte à configuração publicada — Codex / GPT-6
 - Plano da correção: confirmar o destino sem expor segredos, reproduzir a carga de ambiente em um diretório temporário, cobrir os comandos documentados com teste sem rede, substituir --run por execução direta e entregar ao humano os comandos corretos antes da validação remota.
@@ -96,8 +96,8 @@ Verificação do Bloco 4 original
 | 2 | Login, permissões e auditoria | ✅ concluído | Codex / GPT-6.1-sol | 2026-12-07 | `block-02-done` |
 | 3 | Fundação da interface | ✅ concluído | Codex / GPT-6.1-sol | 2026-12-07 | `block-03-done` |
 | 4 | Ocorrências com acompanhamento (caso fictício completo) | ✅ concluído | Codex / GPT-6 | 2026-12-07 | `block-04-done` |
-| 5 | Publicação de demonstração (Supabase + Render) | 🟡 preparação local pronta; publicação pendente | Codex / GPT-6 | 2026-12-08 | |
-| 6 | Alunos, turmas, transferência e importação CSV | 🟡 API e telas implementadas; verificação final em andamento | Codex / GPT-6 | 2026-12-08 | |
+| 5 | Publicação de demonstração (Supabase + Render) | ✅ concluído e validado na URL pública | Codex / GPT-6 | 2026-12-08 | `block-05-done` |
+| 6 | Alunos, turmas, transferência e importação CSV | 🟡 entregas previstas testadas; decisão D-006 pendente | Codex / GPT-6 | 2026-12-08 | |
 | 7 | Documentos em PDF com verificação (inclui Relatório/Ata) | ⬜ | | | |
 | 8 | Atestados | ⬜ | | | |
 | 9 | Modo offline e sincronização (condicional) | ⬜ | | | |
@@ -178,7 +178,7 @@ pnpm check:exposure usa SUPABASE_URL e SUPABASE_ANON_KEY do ambiente, aceitando 
 
 E2E_BASE_URL seleciona somente e2e/published.spec.ts. O setup exige ambiente demo antes das ações e não abre banco nem executa migrations. Os dois cenários reutilizam e2e/flows/occurrence-case.ts, com o caso completo e a busca com acentos/erro. Traces ficam desligados no modo remoto. Sem E2E_BASE_URL, os mesmos cenários rodam no PostgreSQL local junto da suíte normal. E2E_TEACHER_EMAIL, E2E_COORDINATION_EMAIL e E2E_PASSWORD podem fornecer credenciais fictícias específicas; e-mails são limitados ao domínio demo.example.
 
-A aplicação mostra a recuperação de conexão quando o casco já carregou. Em primeira visita ao serviço frio, o Render pode exibir sua própria página antes de entregar o HTML. O comportamento publicado precisa ser observado e registrado; ainda não foi validado. Não há pings para manter serviços acordados.
+A aplicação mostra a recuperação de conexão quando o casco já carregou. Na primeira visita observada após quinze minutos sem acesso da ferramenta, O sistema está acordando apareceu e o login ficou pronto em cerca de 4,1 segundos. Em outras visitas, o Render ainda pode exibir sua própria página antes de entregar o HTML. Não há pings para manter serviços acordados.
 
 ### Offline, duplicidade e voz
 O Bloco 3 prepara somente o casco PWA. VitePWA gera o manifesto e o service worker com runtime Workbox embutido. O precache contém HTML, JavaScript, CSS, fontes WOFF2 e ícone. Navegações para API e health são excluídas do fallback, e não há cache de respostas da API. Offline com registros e sincronização fica para o Bloco 9, sujeito à confirmação da escola.
@@ -250,7 +250,9 @@ Decisões grandes ganham arquivo próprio em `docs/adr/NNNN-titulo.md`.
 
 **Revisão do Bloco 4:** nenhuma pendência humana. A entrada manual foi adiada. A busca automática e a remoção de repetições estão implementadas e testadas.
 
-**Bloco 5, agora:** GitHub publicado e URL do Render recebida. Continuar docs/deploy.md com os comandos diretos corrigidos para preparar o Supabase; o diagnóstico remoto ainda encontrou o banco vazio. Não enviar senha, chave ou URI de banco pela conversa. A ferramenta valida fumaça e exposição depois desses passos.
+**Bloco 5:** publicação e validação concluídas. Aplicar a primeira avaliação com participantes e confirmar a necessidade de offline pelo roteiro de docs/AVALIACAO.md. O humano autorizou seguir no código do Bloco 6 enquanto essas tarefas externas ficam pendentes. Não enviar segredos pela conversa.
+
+**Bloco 6:** responder à pergunta sobre entrada manual de nome e turma. Recomendação apresentada: cadastrar automaticamente um aluno mínimo, preservando o vínculo e o histórico, sem exigir outra tela de cadastro. O restante do bloco está implementado e testado.
 
 **Agora (antes ou junto do Bloco 0):**
 - [ ] **Descobrir se a escola-piloto é estadual (usa o SIGE)** e **o que a coordenação ainda faz fora do SIGE** (papel, Word, mensagens, boca a boca). Essa resposta decide o recorte do projeto.
@@ -283,6 +285,14 @@ Decisões grandes ganham arquivo próprio em `docs/adr/NNNN-titulo.md`.
 ---
 
 ## 8. Diário (entrada mais recente no topo)
+
+### 2026-12-08 — Bloco 6 implementado; decisão de entrada manual pendente — Codex / GPT-6
+
+A branch block-06-students-classes implementa doze rotas de gestão, telas de alunos/turmas, cadastro e edição, inativação/reativação, histórico e transferência. O CSV do Excel é decodificado em UTF-8/Windows-1252 e revisado antes de gravar. A revisão assinada é vinculada ao ator, conteúdo e estado dos cadastros, dura quinze minutos e é refeita se houver alteração ou reinício do servidor. Reimportar pela matrícula atualiza sem duplicar e pode transferir preservando períodos. Dados de responsável e telefone permanecem exclusivos dos papéis de gestão. Não foi necessária migration adicional.
+
+pnpm check passou com 233 testes e build. pnpm e2e passou com 21 cenários, incluindo quatro novos fluxos com axe e verificação de layout móvel a 200%. pnpm audit não encontrou vulnerabilidades. Foram corrigidos o conflito entre a rota de detalhes e a busca exclusivamente por POST, as expectativas do início agora com Alunos e turmas habilitado e a espera da tela de login no teste de troca de usuário. Nenhuma asserção foi removida ou enfraquecida.
+
+O Bloco 5 foi validado na URL pública com dois cenários e onze tabelas protegidas. Uma primeira visita após quinze minutos sem acesso da ferramenta mostrou O sistema está acordando e chegou ao login em cerca de 4,1 segundos. O fechamento foi integrado na main em 0f2d8d8 com a tag block-05-done. A branch atual incorpora esse fechamento. Não houve push. A entrada manual D-006 não foi implementada porque a pergunta da escolha ainda aguarda resposta; as demais entregas do Bloco 6 estão prontas para revisão. Nenhum trabalho do Bloco 7 foi iniciado.
 
 ### 2026-12-08 — Correção dos comandos da demonstração — Codex / GPT-6
 
