@@ -182,7 +182,20 @@ export class CertificateService {
         return this.row(tx, input.id);
       });
     } catch (error) {
-      if (uploadedKey) await this.storage.remove(uploadedKey).catch(() => {});
+      if (uploadedKey) {
+        const key = uploadedKey;
+        try {
+          const persisted = await this.db
+            .select({ id: files.id })
+            .from(files)
+            .where(eq(files.storageKey, key))
+            .limit(1);
+          if (!persisted.length) await this.storage.remove(key);
+        } catch {
+          // If commit status is unknown, retain the private object for reconciliation.
+          // Deleting it here could destroy an attachment whose transaction committed.
+        }
+      }
       throw error;
     }
   }

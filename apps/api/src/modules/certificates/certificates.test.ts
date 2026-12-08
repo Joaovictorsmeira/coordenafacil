@@ -352,4 +352,29 @@ describe("certificate privacy, attachments and transactional registration", () =
     ).toBe("CSRF_REQUIRED");
     expect((await app.inject(`/uploads/certificates/${randomUUID()}`)).statusCode).toBe(404);
   });
+  it("preserves a committed attachment if the database commit acknowledgement is lost", async () => {
+    await service.configure(actor("direction"), true);
+    const value = attached();
+    const uncertainDb = new Proxy(fixture.db, {
+      get(target, property, receiver) {
+        if (property === "transaction")
+          return async (...args: Parameters<typeof target.transaction>) => {
+            await target.transaction(...args);
+            throw new Error("fixture lost commit acknowledgement");
+          };
+        return Reflect.get(target, property, receiver);
+      },
+    });
+    const uncertain = new CertificateService(uncertainDb, storage);
+    await expect(uncertain.create(actor(), value)).rejects.toThrow(
+      "fixture lost commit acknowledgement",
+    );
+    const retry = await service.create(actor(), value);
+    expect(retry.id).toBe(value.id);
+    expect((await service.download(actor(), value.id)).bytes.length).toBeGreaterThan(0);
+    expect(
+      await fixture.client`SELECT id FROM medical_certificates WHERE id=${value.id}`,
+    ).toHaveLength(1);
+    await service.configure(actor("direction"), false);
+  });
 });
