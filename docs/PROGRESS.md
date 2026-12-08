@@ -12,8 +12,8 @@
 - **Bloco atual:** 5 — Preparação local concluída na branch `block-05-demo-deploy`; publicação e validação remota pendentes.
 - **Última tag:** `block-04-ux-done` (revisão da seleção; `block-04-done` preservada).
 - **Último checkpoint de implementação:** `6fd6ad8`
-- **Saúde:** `pnpm check` passou com 203 testes Vitest e build; `pnpm e2e` passou com 17 cenários locais; `pnpm audit` sem vulnerabilidades. Validações contra os serviços publicados ainda não foram executadas.
-- **Próximo passo:** o humano executa docs/deploy.md, criando/configurando os serviços e guardando as variáveis localmente e no Render. Ao receber a URL pública, rodar fumaça e exposição real, testar retomada e registrar a região do Supabase antes do merge e da tag do Bloco 5.
+- **Saúde:** `pnpm check` passou com 207 testes Vitest e build após corrigir os comandos de ambiente; `pnpm e2e` anterior passou com 17 cenários locais; `pnpm audit` anterior sem vulnerabilidades. Saúde HTTP e ambiente demo do Render confirmados; fluxos com banco e exposição remota ainda pendentes.
+- **Próximo passo:** executar os comandos diretos corrigidos de docs/deploy.md para criar tabelas e exemplos no Supabase. A URL https://coordenafacil.onrender.com já responde em demo, mas o banco remoto está vazio. Depois, validar fumaça, exposição, retomada e região antes do merge e da tag do Bloco 5.
 - **Ambiente local:** Docker Desktop 4.101.0 com Docker Engine 29.10.1. O PostgreSQL 17 aceita conexões independentes nos bancos de desenvolvimento e de teste.
 
 ### Em andamento (checkpoints da sessão atual)
@@ -36,18 +36,20 @@ Checkpoint de preparação
 - render.yaml preparado para serviço único, Node 26, pnpm fixo, ambiente demo, segredos externos e publicação manual. Início usa Node diretamente; migrations continuam explícitas.
 - Verificador de exposição preparado com chave pública validada, onze tabelas, falha segura e ausência de conteúdo/segredos no resultado. Cache e fallback SPA cobertos, incluindo correção de /health/* que antes podia receber HTML.
 - Fumaça reutiliza os fluxos originais e E2E_BASE_URL seleciona somente os dois cenários publicados, com guarda de ambiente demo e sem abrir banco remoto. Os dois cenários passaram na execução local.
-- docs/deploy.md contém o roteiro para o humano. Ele publicou o código no GitHub; origin e origin/block-05-demo-deploy estão configurados. A URL pública do Render ainda não foi fornecida.
+- docs/deploy.md contém o roteiro para o humano. Ele publicou o código no GitHub; origin e origin/block-05-demo-deploy estão configurados. A URL pública fornecida é https://coordenafacil.onrender.com.
 - A primeira execução e2e passou em 16 cenários e atingiu o orçamento total de 30 segundos no teste antigo de primeira abertura, durante axe/foco antes do login. Esse orçamento foi ampliado para 60 segundos para inicialização fria; asserções e tempos de espera individuais foram preservados. A repetição passou nos 17 cenários, incluindo a fumaça sobre servidor local. pnpm check passou com 203 testes e build; auditoria sem vulnerabilidades.
 - A seleção remota foi conferida com E2E_BASE_URL e Playwright --list: somente os dois cenários publicados aparecem. Testes unitários verificaram que o setup remoto não chama o banco de testes nem migrations, e recusa ambiente production e contas fora de demo.example.
 
 Passagem ao humano
 - Cumprir docs/deploy.md. A criação de contas/projetos e o uso dos painéis são tarefas humanas por AGENTS.md, seção 5b, e BLOCKS.md, Bloco 5. Não pedir credenciais na conversa.
-- Sem URL pública, não marcar o bloco concluído, não fazer merge e não criar block-05-done. Manter a branch atual.
+- A URL pública foi recebida; não marcar o bloco concluído, fazer merge ou criar block-05-done antes de preparar o banco e validar os critérios remotos. Manter a branch atual.
 - Critérios pendentes: URL HTTPS e faixa demo, caso completo e busca no Supabase, exposição real, região escolhida e comportamento após ociosidade. A observação da primeira visita também deve considerar a página de carregamento do próprio Render.
 
 Suporte à configuração publicada — Codex / GPT-6
-- O humano informou que o Render iniciou após corrigir o comando de build e o AUTH_SECRET; a URL pública ainda não foi fornecida para validação independente.
+- Plano da correção: confirmar o destino sem expor segredos, reproduzir a carga de ambiente em um diretório temporário, cobrir os comandos documentados com teste sem rede, substituir --run por execução direta e entregar ao humano os comandos corretos antes da validação remota.
+- O humano informou que o Render iniciou após corrigir o comando de build e o AUTH_SECRET. A URL fornecida respondeu /health 200 e /api/public/config com environment=demo em consulta independente.
 - A primeira tentativa humana de migration parou antes de conectar porque .env.demo não existia. Foi criado um modelo local ignorado pelo Git, com DATABASE_URL, AUTH_SECRET e chave pública vazios para preenchimento pelo humano com os valores dos painéis. Nenhuma migration remota foi executada pela ferramenta e nenhum segredo foi registrado neste documento.
+- Diagnóstico posterior confirmou que .env.demo aponta ao projeto Supabase informado, mas nenhuma tabela existe em public ou drizzle. Uma reprodução isolada confirmou que node --env-file=.env.demo --run ignora o arquivo no Node 26.13.1; a chamada direta carrega o ambiente correto. Assim, os sucessos anteriores e ADMIN_EXISTS não comprovaram a preparação remota. O roteiro foi corrigido para invocar os scripts diretamente; testes executam esses comandos com configuração temporária inválida, sem acessar banco ou rede.
 
 Checkpoint da seleção
 - Sugestões automáticas após duas letras e pausa de 300 ms, com cancelamento da busca anterior e nova tentativa em falha.
@@ -225,7 +227,7 @@ Decisões grandes ganham arquivo próprio em `docs/adr/NNNN-titulo.md`.
 
 **Revisão do Bloco 4:** nenhuma pendência humana. A entrada manual foi adiada. A busca automática e a remoção de repetições estão implementadas e testadas.
 
-**Bloco 5, agora:** GitHub publicado pelo humano. Continuar docs/deploy.md para criar/configurar Supabase e Render, guardar variáveis fora do repositório, aplicar migrations e exemplos e informar a URL pública. Não enviar senha, chave ou URI de banco pela conversa. A ferramenta valida fumaça e exposição depois desses passos.
+**Bloco 5, agora:** GitHub publicado e URL do Render recebida. Continuar docs/deploy.md com os comandos diretos corrigidos para preparar o Supabase; o diagnóstico remoto ainda encontrou o banco vazio. Não enviar senha, chave ou URI de banco pela conversa. A ferramenta valida fumaça e exposição depois desses passos.
 
 **Agora (antes ou junto do Bloco 0):**
 - [ ] **Descobrir se a escola-piloto é estadual (usa o SIGE)** e **o que a coordenação ainda faz fora do SIGE** (papel, Word, mensagens, boca a boca). Essa resposta decide o recorte do projeto.
@@ -258,6 +260,14 @@ Decisões grandes ganham arquivo próprio em `docs/adr/NNNN-titulo.md`.
 ---
 
 ## 8. Diário (entrada mais recente no topo)
+
+### 2026-12-08 — Correção dos comandos da demonstração — Codex / GPT-6
+
+O humano forneceu https://coordenafacil.onrender.com/entrar e informou que o Supabase continuava sem tabelas após os comandos anteriores. A consulta HTTP confirmou /health 200 e APP_ENV demo; uma consulta somente aos metadados PostgreSQL confirmou o projeto configurado em .env.demo e ausência de tabelas em public/drizzle, sem imprimir credenciais ou registros.
+
+Uma reprodução isolada no Node 26.13.1 demonstrou que --env-file combinado com --run não carrega o arquivo para o script chamado, permitindo o uso posterior do .env local. O roteiro passou a chamar diretamente scripts/database.ts e scripts/check-supabase-exposure.ts. Quatro novos testes executam os comandos do roteiro com ambientes temporários e validam as recusas antes de qualquer conexão. Falharam antes da correção e passaram depois. pnpm check passou com 207 testes e build. Sem alteração de dependências ou interface; e2e não foi repetido.
+
+Nenhuma escrita remota foi feita pela ferramenta. O humano deve executar os comandos corrigidos de migration, conta inicial e seed antes da fumaça publicada, da checagem de exposição e da conclusão do bloco.
 
 > **Modelo de entrada** (copie e preencha ao fim de cada sessão ou bloco):
 

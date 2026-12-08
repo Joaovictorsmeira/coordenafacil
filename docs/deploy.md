@@ -50,13 +50,13 @@ Para gerar `AUTH_SECRET`, execute localmente `node -e "process.stdout.write(requ
 
 ## 4. Aplicar migrations e criar os exemplos
 
-Os comandos abaixo funcionam no PowerShell e carregam `.env.demo`. `node --run` executa os mesmos scripts disponíveis como `pnpm db:migrate`, `pnpm admin:create` e `pnpm db:seed`, mantendo as variáveis da demonstração separadas das variáveis locais.
+Na raiz do projeto, os comandos abaixo executam os scripts diretamente e carregam `.env.demo`. Não combine `--env-file` com `node --run`: essa combinação não carregou as variáveis do arquivo na versão de Node validada e permitiu que o script seguinte usasse o `.env` local. A execução direta evita esse desvio de banco.
 
 ```powershell
-node --env-file=.env.demo --run db:migrate
-node --env-file=.env.demo --run admin:create
-node --env-file=.env.demo --run db:seed
-node --env-file=.env.demo --run check:exposure
+node --env-file=.env.demo scripts/database.ts migrate
+node --env-file=.env.demo scripts/database.ts admin
+node --env-file=.env.demo scripts/database.ts seed
+node --env-file=.env.demo scripts/check-supabase-exposure.ts
 ```
 
 No banco vazio, `admin:create` cria a primeira direção e mostra uma senha provisória uma vez. Guarde-a e troque-a no primeiro acesso. Se uma direção já existir, o comando devolve `ADMIN_EXISTS`; use a conta existente. O seed acrescenta as seis contas fictícias e os casos do roteiro, preservando registros existentes. As contas e a senha de demonstração estão no README.
@@ -141,7 +141,7 @@ Para executar somente a fumaça HTTP contra essa URL:
 $env:E2E_BASE_URL='https://SEU-SERVICO.onrender.com'
 pnpm exec playwright test
 Remove-Item Env:E2E_BASE_URL
-node --env-file=.env.demo --run check:exposure
+node --env-file=.env.demo scripts/check-supabase-exposure.ts
 ```
 
 O modo remoto verifica APP_ENV=demo antes de modificar registros, usa apenas os dois cenários publicados e não cria banco local nem executa migrations. Ele reutiliza o mesmo caso completo e o teste de busca do Bloco 4. A ocorrência criada pelo caso é excluída logicamente ao final. Os demais registros são preservados. Traces remotos ficam desativados.
@@ -164,7 +164,7 @@ O plano gratuito é destinado aos exemplos fictícios deste projeto. Antes de da
 
 ## Registro da publicação
 
-- URL pública — pendente.
+- URL pública — https://coordenafacil.onrender.com; /health respondeu 200 e /api/public/config confirmou demo. Fluxos com banco ainda pendentes.
 - Região Supabase escolhida — pendente.
 - Região Render — Virginia no Blueprint, conferir no painel.
 - Migrations e exposição no Supabase — pendentes de execução pelo humano.
