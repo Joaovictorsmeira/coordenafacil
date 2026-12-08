@@ -131,7 +131,7 @@ O professor continua vendo somente nome e turma nas buscas. Dados de responsáve
 | GET / POST | /api/school-classes | Listar / criar turmas |
 | POST | /api/school-classes/:id/edit | Editar turma |
 | POST | /api/school-classes/:id/delete | Excluir turma sem histórico |
-| GET / POST | /api/students | Listagem de dez itens por page / cadastrar aluno |
+| GET / POST | /api/students | GET preserva o contrato antigo para clientes em cache (até cem itens por page); POST cadastra aluno. A interface atual usa /api/students/list |
 | POST | /api/students/list | Busca e filtros no corpo: q, classId (UUID, none ou vazio), status (all, active ou inactive) e page; retorna items, total, page, pageSize e totalPages |
 | GET | /api/students/:id/details | Dados completos e períodos de turma |
 | POST | /api/students/:id/edit | Editar cadastro |
