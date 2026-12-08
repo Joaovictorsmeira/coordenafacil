@@ -9,11 +9,11 @@
 ## 1. Estado atual (sobrescreva a cada sessão)
 
 - **Último bloco concluído:** 8 — Atestados com período, filtros e anexos privados opcionais.
-- **Bloco atual:** 8 concluído; correção do aviso de atualização do PWA concluída, aguardando publicação no Render.
-- **Última tag:** `block-08-pwa-done` (block-08-done e tags anteriores preservadas).
-- **Último checkpoint de implementação:** `848a51f` (correção PWA; núcleo do Bloco 8 em 2747dbb).
+- **Bloco atual:** 8 concluído; revisão de Outro período e explicação de anexos desligados concluída, aguardando deploy.
+- **Última tag:** `block-08-ux-done` (block-08-pwa-done, block-08-done e anteriores preservadas).
+- **Último checkpoint de implementação:** `7f31484` (revisão de atestados; núcleo do Bloco 8 em 2747dbb).
 - **Saúde:** `pnpm check` passou com 296 testes e build; `pnpm e2e` passou com 31 cenários; `pnpm audit` sem vulnerabilidades. Schema e migrations comparados sem diferenças. Assistente a 390 px/200% revisado sem rolagem horizontal. Contrato local do FileStorage passou; contrato remoto não configurado, conforme condição explícita do bloco. Bancos são exclusivamente locais e o Storage de e2e é simulado. A versão nova ainda não foi validada na URL publicada.
-- **Próximo passo:** publicar a main no Render com Clear build cache & deploy e conferir o commit. Abrir em janela anônima ou fechar todas as janelas antigas para carregar a correção PWA uma vez. Documentos e Atestados já responderam HTTP 200 na demonstração com conta fictícia da coordenação; o bundle publicado já continha ambas as rotas. A correção PWA não cria migration; o comando node --env-file=.env.demo scripts/database.ts migrate continua sendo o comando explícito para qualquer pendência anterior. Bucket opcional e sua checagem publicada permanecem humanos. Bloco 9 não iniciado e condicionado à confirmação da necessidade.
+- **Próximo passo:** publicar a main no Render para carregar Outro período e o aviso de anexos desligados. A revisão não cria migration. A consulta autenticada da demonstração confirmou attachmentEnabled=false; a configuração de bucket/chave no Render ainda não foi confirmada pelo humano. Para anexar, preparar o Storage privado e habilitar pela direção em Atestados → Uso de anexos, conforme deploy.md. Não habilitar por inferência nem solicitar a chave pela conversa. Bloco 9 não iniciado e condicionado à confirmação da necessidade.
 - **Ambiente local:** Docker Desktop 4.101.0 com Docker Engine 29.10.1. O PostgreSQL 17 aceita conexões independentes nos bancos de desenvolvimento e de teste.
 
 ### Em andamento (checkpoints da sessão atual)
@@ -344,6 +344,14 @@ Decisões grandes ganham arquivo próprio em `docs/adr/NNNN-titulo.md`.
 ---
 
 ## 8. Diário (entrada mais recente no topo)
+
+### 2026-12-08 — Outro período e orientação sobre anexos — Codex / GPT-6
+
+O humano pediu uma opção Outro além de um, dois e três dias e perguntou se havia anexo. A opção Outro período foi acrescentada, com foco no primeiro dia, texto de ajuda e seleção manual explícita, sem alterar os calendários existentes. Digitar datas também seleciona o modo manual; atalhos retiram essa seleção. Voltar da revisão preserva datas e modo. Continua em três telas sem anexo e aceita intervalos maiores que três dias. Quando anexos estão desligados, a etapa de datas explica o estado e indica o caminho de habilitação pela direção, sem exibir foto ou aceitar upload.
+
+A consulta somente de leitura da demonstração confirmou HTTP 200 e attachmentEnabled=false com a conta fictícia da coordenação, seguida de logout. Não foram impressos conteúdo, tokens ou chaves, nem alterada a configuração publicada. Foi perguntado ao humano se bucket privado e variáveis de servidor já estavam configurados; ainda sem confirmação durante este fechamento. Essa incerteza não foi tratada como autorização para habilitar anexos. O código de foto/PDF e suas permissões já existiam e foram preservados.
+
+O cenário ampliado falhou antes por ausência de Outro período e passou depois cobrindo dez dias, foco, retorno da revisão, salvamento e filtros. Os três e2e de atestados passaram, incluindo foto/giro/download com anexos habilitados e professor bloqueado. pnpm check passou com 296 testes e build; tipos/testes web e audit sem vulnerabilidades também passaram. Não há migration, nova dependência, contrato de API ou mudança de permissões. Fechamento com merge sem fast-forward, tag adicional block-08-ux-done e push pela autorização persistente, preservando as tags anteriores. Publicação no Render e configuração opcional de Storage continuam tarefas humanas; não foi iniciado outro bloco.
 
 ### 2026-12-08 — Correção de atualização do PWA após deploy — Codex / GPT-6
 
