@@ -9,18 +9,28 @@
 ## 1. Estado atual (sobrescreva a cada sessão)
 
 - **Último bloco concluído:** 4 — Ocorrências com acompanhamento
-- **Bloco atual:** nenhum em andamento. Revisão da seleção de aluno concluída; entrada manual adiada pelo humano.
+- **Bloco atual:** 5 — Publicação de demonstração, em andamento na branch `block-05-demo-deploy`.
 - **Última tag:** `block-04-ux-done` (revisão da seleção; `block-04-done` preservada).
 - **Último checkpoint de implementação:** `1377baf`
 - **Saúde:** revisão passou em `pnpm check` com 186 testes e build, 14 e2e completos e um novo cenário de debounce e teclado executado isoladamente. `pnpm audit` sem vulnerabilidades.
-- **Próximo passo:** Bloco 5 — Publicação de demonstração com Supabase e Render, quando o humano mandar seguir. Avaliar a entrada manual na etapa de alunos e turmas.
+- **Próximo passo:** preparar configuração, verificações e roteiro de publicação; depois o humano cria e configura os serviços e informa a URL para validação remota.
 - **Ambiente local:** Docker Desktop 4.101.0 com Docker Engine 29.10.1. O PostgreSQL 17 aceita conexões independentes nos bancos de desenvolvimento e de teste.
 
 ### Em andamento (checkpoints da sessão atual)
 
 > Atualize em cada checkpoint. Se a cota acabar, a outra ferramenta continua daqui.
 
-Nenhuma atividade em andamento. O humano decidiu adiar o preenchimento manual para a etapa de alunos e turmas. A estratégia de vincular esses registros ao histórico será definida nessa etapa. A revisão atual fica restrita às sugestões automáticas e à seleção sem repetição.
+Plano do Bloco 5
+1. Conferir documentação oficial de Render e Supabase e as proteções existentes.
+2. Criar render.yaml para um serviço Node, com ambiente demo e segredos externos.
+3. Verificar fallback SPA, cache e recusa de armazenamento local em ambientes publicados.
+4. Implementar verificador de exposição pela chave pública, com falha segura.
+5. Preparar teste remoto com E2E_BASE_URL reutilizando o caso completo e busca.
+6. Escrever docs/deploy.md com configuração, migrations, dados fictícios e retomada.
+7. Executar verificações locais e registrar os passos que o humano deve fazer.
+8. Após receber a URL, validar fumaça e exposição no serviço publicado antes de concluir o bloco.
+
+O humano autorizou iniciar o Bloco 5. Os passos de criação de contas e uso dos painéis são dele, conforme AGENTS.md e o próprio bloco. A implementação local será preparada antes dessa passagem. A entrada manual continua adiada para a etapa de alunos e turmas.
 
 Checkpoint da seleção
 - Sugestões automáticas após duas letras e pausa de 300 ms, com cancelamento da busca anterior e nova tentativa em falha.
