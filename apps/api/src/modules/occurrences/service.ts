@@ -6,9 +6,11 @@ import { logAudit } from "../../audit/index.ts";
 import type { Database } from "../../db/connection.ts";
 import {
   auditLog,
+  enrollments,
   occurrenceNotes,
   occurrences,
   occurrenceTypes,
+  schoolClasses,
   settings,
   students,
   users,
@@ -129,11 +131,30 @@ export class OccurrenceService {
   }
   async create(actor: PolicyUser, input: CreateOccurrence) {
     assertRolePermission(actor, "occurrence.create");
+    if (input.newStudent) assertRolePermission(actor, "student.manage");
     const id = input.id ?? randomUUID();
     return this.db.transaction(async (tx) => {
       await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${id}))`);
       const [existing] = await tx.select().from(occurrences).where(eq(occurrences.id, id));
       if (existing) {
+        if (input.newStudent) {
+          const [student] = await tx
+            .select({ fullName: students.fullName })
+            .from(students)
+            .where(eq(students.id, input.studentId));
+          const [enrollment] = await tx
+            .select({ id: enrollments.id })
+            .from(enrollments)
+            .where(
+              and(
+                eq(enrollments.studentId, input.studentId),
+                eq(enrollments.classId, input.newStudent.classId),
+              ),
+            )
+            .limit(1);
+          if (student?.fullName !== input.newStudent.fullName || !enrollment)
+            throw new ApiError(409, "OCCURRENCE_ID_CONFLICT");
+        }
         const same =
           existing.createdBy === actor.id &&
           existing.studentId === input.studentId &&
@@ -153,6 +174,41 @@ export class OccurrenceService {
         });
         const [summary] = await summaryQuery(tx).where(eq(occurrences.id, id));
         return summary;
+      }
+      if (input.newStudent) {
+        // Share the management lock: a retry must never create another student or enrollment.
+        await tx.execute("SELECT pg_advisory_xact_lock(48132606)");
+        const [existingStudent] = await tx
+          .select({ id: students.id })
+          .from(students)
+          .where(eq(students.id, input.studentId));
+        if (existingStudent) throw new ApiError(409, "STUDENT_ID_CONFLICT");
+        const [schoolClass] = await tx
+          .select({ id: schoolClasses.id })
+          .from(schoolClasses)
+          .where(eq(schoolClasses.id, input.newStudent.classId));
+        if (!schoolClass) throw new ApiError(400, "INVALID_OCCURRENCE_REFERENCE");
+        const { timezone } = await schoolOptions(tx);
+        await tx
+          .insert(students)
+          .values({ id: input.studentId, fullName: input.newStudent.fullName });
+        await tx.insert(enrollments).values({
+          studentId: input.studentId,
+          classId: schoolClass.id,
+          startDate: dayInZone(this.now(), timezone),
+        });
+        await logAudit(tx, {
+          actor: actor.id,
+          action: "student.create",
+          entity: "student",
+          entityId: input.studentId,
+        });
+        await logAudit(tx, {
+          actor: actor.id,
+          action: "student.transfer",
+          entity: "student",
+          entityId: input.studentId,
+        });
       }
       await this.validateContent(tx, input);
       await tx.insert(occurrences).values({

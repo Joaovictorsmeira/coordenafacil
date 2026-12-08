@@ -287,7 +287,13 @@ export const ptBR = {
     fileRequired: "Escolha um arquivo CSV para continuar.",
     quick: "Digitar nome e turma",
     quickHelp:
-      "O aluno será cadastrado com essas informações para manter o histórico. Confira as sugestões antes de criar outro cadastro.",
+      "O aluno será cadastrado ao salvar a ocorrência, usando somente nome e turma. Confira as sugestões antes de criar outro cadastro.",
+    quickPending: "O cadastro deste aluno será criado junto com a ocorrência ao salvar.",
+    existingMatch: "Já há um cadastro com este nome nesta turma. Confira se é o mesmo aluno.",
+    existingMatches: "Cadastros com o mesmo nome e turma",
+    existingStudentLabel: (name: string, schoolClass: string) =>
+      `Usar cadastro: ${name} · ${schoolClass}`,
+    otherHomonym: "É outro aluno com o mesmo nome",
     useStudent: "Usar este aluno",
     quickName: "Nome do aluno",
     duplicateHint: "Pessoas podem ter o mesmo nome. Confira a turma antes de cadastrar.",

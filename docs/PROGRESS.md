@@ -9,16 +9,27 @@
 ## 1. Estado atual (sobrescreva a cada sessão)
 
 - **Último bloco concluído:** 5 — Publicação de demonstração com Supabase e Render
-- **Bloco atual:** 6 — Cadastro, turmas, transferências e CSV implementados e testados em `block-06-students-classes`; entrada manual na ocorrência aguarda escolha D-006.
+- **Bloco atual:** 6 — Cadastro, turmas, transferências e CSV implementados; D-006 aprovada e entrada manual em verificação final em `block-06-students-classes`.
 - **Última tag:** `block-05-done`
 - **Último checkpoint de implementação:** `38f4694`
 - **Saúde:** `pnpm check` passou com 233 testes e build; `pnpm e2e` passou com 21 cenários; `pnpm audit` sem vulnerabilidades. Bloco 5 validado com 2 e2e remotos, 11 tabelas inacessíveis pela chave pública e abertura após quinze minutos sem acesso da ferramenta.
-- **Próximo passo:** receber a escolha D-006 sobre cadastrar automaticamente nome e turma na ocorrência. As demais entregas do Bloco 6 estão prontas. Depois da decisão e de qualquer alteração, validar e fechar o bloco com merge/tag; não avançar ao Bloco 7 sem nova autorização. Não houve push das alterações locais.
+- **Próximo passo:** concluir check e e2e após a entrada manual aprovada, atualizar os resultados e fechar o Bloco 6 com merge/tag local. Não avançar ao Bloco 7 sem nova autorização. Não houve push das alterações locais.
 - **Ambiente local:** Docker Desktop 4.101.0 com Docker Engine 29.10.1. O PostgreSQL 17 aceita conexões independentes nos bancos de desenvolvimento e de teste.
 
 ### Em andamento (checkpoints da sessão atual)
 
 > Atualize em cada checkpoint. Se a cota acabar, a outra ferramenta continua daqui.
+
+Plano da entrada manual aprovada — D-006
+1. O humano aprovou cadastrar automaticamente nome e turma para preservar o histórico; não pedir a escolha novamente.
+2. Manter a criação do aluno e da ocorrência na mesma transação, somente ao salvar o terceiro passo.
+3. Reutilizar cadastro mínimo e matrículas existentes, com identificador estável para repetir o envio sem duplicar.
+4. Mostrar a opção somente a coordenação e direção; manter busca/sugestões e oferecer cadastros iguais para escolha explícita.
+5. Testar autorização, rollback, concorrência e três passos no navegador, atualizar a documentação e fechar o Bloco 6 com merge/tag local.
+
+Checkpoint D-006
+- Contrato newStudent implementado na criação da ocorrência. Aluno mínimo e matrícula são inseridos junto com o registro e auditoria; professor/secretaria não conseguem usar essa operação.
+- Os 29 testes da suíte de ocorrências passaram, incluindo quatro novos cenários de autorização, concorrência/repetição, rollback e homônimos. pnpm check passou com 237 testes e build; pnpm audit sem vulnerabilidades. pnpm e2e em execução com 23 cenários, incluindo os dois novos fluxos de entrada manual.
 
 Plano do Bloco 6
 1. Validar publicação e exposição do Bloco 5, registrando separadamente qualquer critério ainda pendente.
@@ -35,7 +46,7 @@ Checkpoint do Bloco 6
 - API e contratos implementados para turmas, cadastro/edição/inativação de alunos, períodos e transferência. Mutações usam lock transacional e auditoria; professor não acessa dados completos. A estrutura do Bloco 1 atende ao bloco sem migration adicional.
 - CSV suporta UTF-8 e Windows-1252, vírgula/ponto e vírgula, aspas, limite de 1 MB/1.000 linhas, erros por linha, revisão assinada de 15 minutos vinculada ao ator e ao estado dos cadastros. Confirmação revalida o estado; matrícula permite reimportar sem duplicação; turmas novas são criadas com o ano/turno escolhidos. Arquivo e revisão ficam em memória.
 - Primeira rodada: 25 testes novos de parser/API e 3 e2e passaram. A verificação final ampliou para 26 testes novos e 4 e2e do Bloco 6, todos aprovados, com importação, repetição, histórico, proteção dos dados, gestão de turmas e cadastro/edição/inativação pela secretaria.
-- A pergunta sobre cadastro mínimo automático no registro manual foi enviada ao humano e está aguardando resposta; não implementar a decisão D-006 até receber a escolha. Demais entregas prosseguem.
+- O humano aprovou o cadastro mínimo automático da decisão D-006. A entrada manual foi implementada para coordenação/direção no primeiro passo, com gravação do aluno, matrícula, ocorrência e auditoria em uma única transação ao salvar. A interface oferece identidades existentes e exige escolha explícita para criar um homônimo.
 - Validação real do Bloco 5: 2 e2e publicados passaram (caso completo e busca tolerante), e o verificador confirmou 11 tabelas inacessíveis pela chave pública. A chave pública fornecida anteriormente foi guardada somente no arquivo ignorado .env.demo.
 - Verificação geral do Bloco 6 passou com 233 testes e build. A primeira rodada completa de navegador passou em 20 cenários e expôs uma navegação antecipada no teste novo após clicar Sair. O teste passou a aguardar a tela de login, mantendo todas as asserções; a repetição isolada e a suíte completa passaram, agora com 21 cenários. Auditoria sem vulnerabilidades.
 - Após 15 minutos sem acessos da ferramenta ao Render, uma nova visita mostrou O sistema está acordando e o login ficou disponível em cerca de 4,1 segundos, com faixa demo. O Bloco 5 foi integrado na main em 0f2d8d8 e recebeu a tag block-05-done, sem push. A branch do Bloco 6 integra esse fechamento, preservando seu trabalho.
@@ -199,7 +210,7 @@ O Bloco 3 prepara somente o casco PWA. VitePWA gera o manifesto e o service work
 | D-003 | 2026-12-07 | Bloqueios persistentes por HMAC de conta/IP, protegidos por AUTH_SECRET | Preservar o bloqueio entre reinícios e evitar identificadores brutos nessa tabela | Bloqueio apenas em memória | Implementada |
 | D-004 | 2026-12-07 | Token CSRF derivado do token de sessão e recebido no login ou auth/me | Vincular o cabeçalho à sessão e permitir recuperar o token após recarregar a página | Token compartilhado entre sessões | Implementada |
 | D-005 | 2026-12-07 | Busca de aluno por POST /api/students/search com q no corpo | Manter nomes fora de URLs e preparar o uso futuro pela escola | Manter GET como estava no plano | Aprovada pelo humano e implementada |
-| D-006 | 2026-12-07 | Avaliar entrada manual de nome e turma na etapa de alunos e turmas | Manter a tela atual simples e definir o vínculo ao histórico junto do cadastro | Antecipar o preenchimento manual nesta revisão | Adiada pelo humano para a etapa de alunos e turmas |
+| D-006 | 2026-12-08 | Cadastrar automaticamente nome e turma ao salvar a ocorrência, com escolha explícita de identidade | Preservar histórico sem exigir cadastro em outra tela; evitar cadastros abandonados e fusão de homônimos | Guardar texto solto somente na ocorrência ou exigir cadastro separado | Aprovada pelo humano; implementação em validação final |
 
 Decisões grandes ganham arquivo próprio em `docs/adr/NNNN-titulo.md`.
 
@@ -238,7 +249,7 @@ Decisões grandes ganham arquivo próprio em `docs/adr/NNNN-titulo.md`.
 
 ## 6. Ideias e dívidas técnicas (fora do escopo do bloco em que apareceram)
 
-- Avaliar no Bloco 6 a entrada manual de nome e turma pela coordenação, com o mínimo de passos. Definir se haverá cadastro mínimo automático ou dados somente na ocorrência, considerando histórico e alunos com nomes iguais. D-006 adiada pelo humano; não implementar antes dessa etapa.
+- D-006 aprovada no Bloco 6: cadastro mínimo automático na mesma transação da ocorrência, sem cadastro separado. A interface apresenta cadastros de mesmo nome/turma para escolha explícita e preserva homônimos distintos.
 
 - Adicionar limpeza periódica de sessões expiradas e chaves antigas de bloqueio, alinhada ao trabalho de retenção.
 - O build da SPA emite avisos de diretivas “use client” de dependências. O build e os testes de navegador passam. Rever esses avisos ao atualizar Vite e Rolldown.
@@ -252,7 +263,7 @@ Decisões grandes ganham arquivo próprio em `docs/adr/NNNN-titulo.md`.
 
 **Bloco 5:** publicação e validação concluídas. Aplicar a primeira avaliação com participantes e confirmar a necessidade de offline pelo roteiro de docs/AVALIACAO.md. O humano autorizou seguir no código do Bloco 6 enquanto essas tarefas externas ficam pendentes. Não enviar segredos pela conversa.
 
-**Bloco 6:** responder à pergunta sobre entrada manual de nome e turma. Recomendação apresentada: cadastrar automaticamente um aluno mínimo, preservando o vínculo e o histórico, sem exigir outra tela de cadastro. O restante do bloco está implementado e testado.
+**Bloco 6:** escolha da entrada manual respondida: o humano aprovou o cadastro mínimo automático. Nenhuma nova confirmação é necessária para essa implementação; executar as verificações e o fechamento local. Publicação das alterações continua dependente de push autorizado e deploy manual.
 
 **Agora (antes ou junto do Bloco 0):**
 - [ ] **Descobrir se a escola-piloto é estadual (usa o SIGE)** e **o que a coordenação ainda faz fora do SIGE** (papel, Word, mensagens, boca a boca). Essa resposta decide o recorte do projeto.
