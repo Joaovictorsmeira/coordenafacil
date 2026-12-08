@@ -9,16 +9,31 @@
 ## 1. Estado atual (sobrescreva a cada sessão)
 
 - **Último bloco concluído:** 8 — Atestados com período, filtros e anexos privados opcionais.
-- **Bloco atual:** 8 concluído; revisão de Outro período e explicação de anexos desligados concluída, aguardando deploy.
-- **Última tag:** `block-08-ux-done` (block-08-pwa-done, block-08-done e anteriores preservadas).
-- **Último checkpoint de implementação:** `7f31484` (revisão de atestados; núcleo do Bloco 8 em 2747dbb).
-- **Saúde:** `pnpm check` passou com 296 testes e build; `pnpm e2e` passou com 31 cenários; `pnpm audit` sem vulnerabilidades. Schema e migrations comparados sem diferenças. Assistente a 390 px/200% revisado sem rolagem horizontal. Contrato local do FileStorage passou; contrato remoto não configurado, conforme condição explícita do bloco. Bancos são exclusivamente locais e o Storage de e2e é simulado. A versão nova ainda não foi validada na URL publicada.
-- **Próximo passo:** publicar a main no Render para carregar Outro período e o aviso de anexos desligados. A revisão não cria migration. A consulta autenticada da demonstração confirmou attachmentEnabled=false; a configuração de bucket/chave no Render ainda não foi confirmada pelo humano. Para anexar, preparar o Storage privado e habilitar pela direção em Atestados → Uso de anexos, conforme deploy.md. Não habilitar por inferência nem solicitar a chave pela conversa. Bloco 9 não iniciado e condicionado à confirmação da necessidade.
+- **Bloco atual:** 8 concluído; correção dos atalhos de dias concluída, aguardando deploy.
+- **Última tag:** `block-08-days-done` (block-08-ux-done, block-08-pwa-done, block-08-done e anteriores preservadas).
+- **Último checkpoint de implementação:** `d2618f2` (atalhos de dias; revisão anterior 7f31484; núcleo do Bloco 8 em 2747dbb).
+- **Saúde:** `pnpm check` passou com 301 testes e build; três e2e de atestados passaram nesta revisão (suíte completa do núcleo anteriormente aprovada com 31 cenários e nove cenários de login/PWA aprovados na revisão de atualização); `pnpm audit` sem vulnerabilidades. Assistente a 390 px/200% revisado sem rolagem horizontal. Contrato local do FileStorage passou; contrato remoto não configurado, conforme condição explícita do bloco. Bancos são exclusivamente locais e o Storage de e2e é simulado. A correção ainda não foi validada na URL publicada.
+- **Próximo passo:** publicar a main no Render para carregar os atalhos Hoje/+1 dia/+2 dias/+3 dias corrigidos; não há migration nem alteração de env para este ajuste. O humano informou ter configurado as variáveis de anexos no Render. Nova consulta autenticada da demonstração confirmou attachmentEnabled=false; habilitar pela direção em Atestados → Uso de anexos → marcar opção → Salvar configuração e testar com arquivo fictício. Não habilitar por inferência nem solicitar a chave pela conversa. Bloco 9 não iniciado e condicionado à confirmação da necessidade.
 - **Ambiente local:** Docker Desktop 4.101.0 com Docker Engine 29.10.1. O PostgreSQL 17 aceita conexões independentes nos bancos de desenvolvimento e de teste.
 
 ### Em andamento (checkpoints da sessão atual)
 
 > Atualize em cada checkpoint. Se a cota acabar, a outra ferramenta continua daqui.
+
+Plano da correção dos atalhos de dias — Codex / GPT-6
+1. O humano relatou que 1 dia equivale a Hoje e os demais atalhos ficam um dia aquém do esperado.
+2. Reproduzir com regressão o resultado esperado: Hoje mantém a data e 1/2/3 dias somam dias à data inicial.
+3. Corrigir somente o cálculo do atalho, preservando datas armazenadas, períodos manuais e contratos da API.
+4. Conferir os quatro atalhos no navegador, inclusive após alterar a data inicial e nas viradas de calendário.
+5. Manter a habilitação de anexos pela direção; o humano informou ter configurado as variáveis no Render, sem expor chaves.
+6. Atualizar documentação, executar check/e2e/audit, integrar e enviar pela autorização persistente; publicação no painel permanece humana.
+
+Checkpoint dos atalhos — Codex / GPT-6
+- Oito casos falharam antes, todos com um dia a menos, e passaram após remover o desconto do primeiro dia. Incluem Hoje (zero), 1/2/3 dias, ano novo e fevereiro bissexto.
+- Botões mostram +1 dia/+2 dias/+3 dias e explicam que somam dias à data inicial. Hoje ganhou estado selecionado; períodos manuais e API não mudaram.
+- Regressão de navegador passou a usar datas esperadas fixas, independentes da função de produção, e cobre os quatro atalhos, retorno a Hoje e período manual de dez dias.
+- Consulta autenticada somente de leitura confirmou HTTP 200 e attachmentEnabled=false na demonstração, seguida de logout 204. O humano informou as variáveis no Render; ainda precisa habilitar pela direção no aplicativo. Nenhum segredo ou conteúdo foi impresso, nem configuração remota alterada.
+- Fechamento: pnpm check passou com 301 testes, tipos e build; três e2e de atestados passaram com atalhos, datas manuais, repetição, filtros, foto/giro/download e permissões. Audit sem vulnerabilidades; captura a 390 px/200% revisada sem rolagem horizontal. Integração sem fast-forward, tag adicional block-08-days-done e push pela autorização persistente. Não há migration, nova dependência ou alteração de permissões.
 
 Fechamento do Bloco 8: base bdf0a11 e correção 2747dbb, com check (296 testes/build), e2e (31 cenários) e audit sem vulnerabilidades. Migration 0004 aplicada somente no desenvolvimento local, sem reset; schema comparado sem diferenças. Merge sem fast-forward, tag block-08-done e envio autorizado ao GitHub. Pendentes humanos: migration/deploy publicados, configuração opcional de bucket e teste em celular físico. Não avançar ao offline sem autorização e confirmação da necessidade.
 
@@ -218,6 +233,8 @@ O Bloco 8 acrescenta medical_certificates e files, totalizando catorze tabelas c
 
 shared/certificates.ts define contratos; modules/certificates reúne regras, validação e rotas; storage/file-storage.ts define FileStorage e drivers. Secretaria, coordenação e direção podem registrar/ver/excluir; professor é recusado no servidor. Direção controla certificate_attachment_enabled, falso por padrão. Sem anexos, /atestados/novo tem Aluno, Datas e Salvar. Com anexo, inclui uma etapa extra opcional com aviso de saúde, câmera/seletor, compressão em canvas, prévia, giro e remoção. Anexos desativados são recusados antes do armazenamento. Meus retornos permanece em link secundário no início, mantendo cinco cartões principais para gestores.
 
+Os atalhos Hoje/+1 dia/+2 dias/+3 dias são distintos: Hoje define início/fim na data atual da escola; os demais somam dias à data inicial, sem descontar o primeiro dia. Por exemplo, início em 08/12 e +1 dia termina em 09/12. O texto explica essa soma; as datas inicial e final continuam incluídas no período registrado. Outro período foca o primeiro calendário e aceita datas livres; voltar da revisão preserva o preenchimento. O aviso sobre anexos desligados orienta a habilitação pela direção, além da preparação de Storage no Render/Supabase.
+
 JPEG/PNG/WebP são identificados pelo conteúdo, decodificados por sharp com limite de vinte milhões de pixels, orientados, reduzidos até 1600 px e reencodados em JPEG qualidade 80 sem EXIF. PDF é validado por pdf-lib, limitado a cinquenta páginas e sem senha, com retirada de ações automáticas/metadados básicos do documento. Entrada e saída são limitadas a 5 MB. Nenhum nome original é guardado. O Storage usa chave UUID aleatória, MIME normalizado, tamanho e SHA-256. Download é autenticado/auditado, attachment + nosniff + no-store; objetos não são servidos como estáticos. Desligar novos anexos mantém consulta dos arquivos anteriores pelos papéis autorizados.
 
 Driver local usa disco privado apenas em development/testes. O Supabase usa bucket privado separado, chave secreta moderna via apikey ou service_role legada somente no servidor, sem fallback local em demo/production. Contrato local sempre roda; contrato remoto só é criado com SUPABASE_TEST_* explícitas e não está configurado nesta sessão. E2E usa o servidor compilado e o driver Supabase com preload exclusivo de teste, simulando HTTP de Storage para host fictício. Produção não carrega esse módulo. Novos arquivos são limpos após rollback confirmado; se a confirmação do commit se perder ou o banco ficar indisponível, o objeto privado é preservado até confirmar o estado, evitando remover arquivo já cadastrado. Reconciliação de resíduos não referenciados integra a futura rotina de retenção do Bloco 13.
@@ -344,6 +361,14 @@ Decisões grandes ganham arquivo próprio em `docs/adr/NNNN-titulo.md`.
 ---
 
 ## 8. Diário (entrada mais recente no topo)
+
+### 2026-12-08 — Correção dos atalhos de dias — Codex / GPT-6
+
+O humano relatou que 1 dia funcionava como Hoje, 2 dias como 1 e assim por diante. O cálculo anterior usava days - 1. Oito testes reproduziram o deslocamento errado antes da correção e passaram depois: zero, um, dois e três dias, virada do ano e fevereiro bissexto. Os botões agora mostram +1 dia/+2 dias/+3 dias, com explicação da soma ao primeiro dia; Hoje mantém as duas datas em hoje e tem estado selecionado acessível. A alteração é somente nos atalhos: períodos manuais, contratos e registros existentes não mudaram.
+
+O e2e usa resultados fixos, independentes da função de produção: 31/12 mais um, dois ou três dias resulta em 01/01, 02/01 e 03/01. Cobre retorno a Hoje, dez dias manuais, preservação ao voltar, salvamento idempotente e filtros. Os três e2e de atestados passaram, incluindo foto habilitada/giro/download/exclusão e professor bloqueado. pnpm check passou com 301 testes, tipos e build; audit sem vulnerabilidades. Captura a 390 px/200% revisada. Avisos conhecidos de use client no build e FORCE_COLOR no navegador não afetaram os resultados.
+
+O humano informou as variáveis no Render, mas a configuração interna permanece desligada: consulta somente de leitura com conta fictícia da direção confirmou HTTP 200 e attachmentEnabled=false, seguida de logout 204. Nenhum conteúdo, cookie ou segredo foi impresso. A orientação é habilitar em Atestados → Uso de anexos e salvar pela direção; a ferramenta não alterou a configuração remota. O aviso de CID é a orientação esperada da observação. Esta correção não pede env, migration, nova dependência ou mudança de permissão. Fechamento com merge sem fast-forward, tag adicional block-08-days-done e envio autorizado ao GitHub; deploy no painel continua humano e nenhum novo bloco foi iniciado.
 
 ### 2026-12-08 — Outro período e orientação sobre anexos — Codex / GPT-6
 

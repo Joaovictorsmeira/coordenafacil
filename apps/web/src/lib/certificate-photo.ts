@@ -59,9 +59,9 @@ export async function prepareCertificatePhoto(
     bitmap.close();
   }
 }
-export function certificateEndDate(start: string, days: number) {
+export function certificateEndDate(start: string, daysToAdd: number) {
   const date = new Date(`${start}T12:00:00Z`);
   if (!Number.isFinite(date.getTime())) return start;
-  date.setUTCDate(date.getUTCDate() + days - 1);
+  date.setUTCDate(date.getUTCDate() + daysToAdd);
   return date.toISOString().slice(0, 10);
 }
