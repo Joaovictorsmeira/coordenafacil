@@ -9,34 +9,23 @@
 ## 1. Estado atual (sobrescreva a cada sessão)
 
 - **Último bloco concluído:** 4 — Ocorrências com acompanhamento
-- **Bloco atual:** revisão da seleção de aluno do Bloco 4, na branch `block-04-student-selection`, solicitada pelo humano.
-- **Última tag:** `block-04-done`
+- **Bloco atual:** nenhum em andamento. Revisão da seleção de aluno concluída; entrada manual adiada pelo humano.
+- **Última tag:** `block-04-ux-done` (revisão da seleção; `block-04-done` preservada).
 - **Último checkpoint de implementação:** `1377baf`
 - **Saúde:** revisão passou em `pnpm check` com 186 testes e build, 14 e2e completos e um novo cenário de debounce e teclado executado isoladamente. `pnpm audit` sem vulnerabilidades.
-- **Próximo passo:** receber a decisão sobre o histórico na entrada manual e implementar nome e turma para a coordenação, antes do Bloco 5.
+- **Próximo passo:** Bloco 5 — Publicação de demonstração com Supabase e Render, quando o humano mandar seguir. Avaliar a entrada manual na etapa de alunos e turmas.
 - **Ambiente local:** Docker Desktop 4.101.0 com Docker Engine 29.10.1. O PostgreSQL 17 aceita conexões independentes nos bancos de desenvolvimento e de teste.
 
 ### Em andamento (checkpoints da sessão atual)
 
 > Atualize em cada checkpoint. Se a cota acabar, a outra ferramenta continua daqui.
 
-Plano da revisão solicitada
-1. Mostrar sugestões automaticamente enquanto a pessoa digita o nome.
-2. Após escolher o aluno, exibir somente sua identificação e a opção de trocar.
-3. Manter a escolha pela turma como alternativa dentro do mesmo passo.
-4. Definir com o humano como guardar nome e turma informados manualmente pela coordenação.
-5. Implementar a entrada manual conforme essa decisão, com validação e auditoria.
-6. Testar busca, teclado, acessibilidade, preenchimento manual e o fluxo completo.
-7. Atualizar documentação e concluir a revisão em novo merge, preservando a tag original.
-
-A pergunta pendente trata do histórico: guardar automaticamente o aluno mínimo para os próximos registros ou guardar os dados somente naquela ocorrência. A decisão muda o vínculo dos registros e está sendo esclarecida enquanto a revisão visual avança.
-
-A recomendação é guardar automaticamente o mínimo ao salvar a ocorrência, sem tela separada de cadastro, mantendo os registros futuros no mesmo histórico. O modelo atual exige student_id; não foi alterado enquanto a escolha está pendente, conforme AGENTS.md, seção 9. A opção manual ainda não está implementada. Continuar nesta branch e preservar a tag block-04-done.
+Nenhuma atividade em andamento. O humano decidiu adiar o preenchimento manual para a etapa de alunos e turmas. A estratégia de vincular esses registros ao histórico será definida nessa etapa. A revisão atual fica restrita às sugestões automáticas e à seleção sem repetição.
 
 Checkpoint da seleção
 - Sugestões automáticas após duas letras e pausa de 300 ms, com cancelamento da busca anterior e nova tentativa em falha.
 - Seleção mostra uma identificação única, com troca pelo teclado e foco preservado. A escolha por turma fica como alternativa e os recentes somem enquanto se digita.
-- Os 14 e2e existentes passaram após adaptar o fluxo; um novo cenário passou cobrindo debounce, limite mínimo, seleção sem repetição e troca pelo teclado. pnpm check passou com 186 testes e build, e pnpm audit sem vulnerabilidades. A revisão visual confirmou a identificação única. Entrada manual aguarda a definição acima.
+- Os 14 e2e existentes passaram após adaptar o fluxo; um novo cenário passou cobrindo debounce, limite mínimo, seleção sem repetição e troca pelo teclado. pnpm check passou com 186 testes e build, e pnpm audit sem vulnerabilidades. A revisão visual confirmou a identificação única. Entrada manual adiada e revisão fechada em novo merge, preservando a tag original.
 
 Verificação do Bloco 4 original
 
@@ -150,7 +139,7 @@ O Bloco 3 prepara somente o casco PWA. VitePWA gera o manifesto e o service work
 | D-003 | 2026-12-07 | Bloqueios persistentes por HMAC de conta/IP, protegidos por AUTH_SECRET | Preservar o bloqueio entre reinícios e evitar identificadores brutos nessa tabela | Bloqueio apenas em memória | Implementada |
 | D-004 | 2026-12-07 | Token CSRF derivado do token de sessão e recebido no login ou auth/me | Vincular o cabeçalho à sessão e permitir recuperar o token após recarregar a página | Token compartilhado entre sessões | Implementada |
 | D-005 | 2026-12-07 | Busca de aluno por POST /api/students/search com q no corpo | Manter nomes fora de URLs e preparar o uso futuro pela escola | Manter GET como estava no plano | Aprovada pelo humano e implementada |
-| D-006 | 2026-12-07 | Guardar nome e turma informados manualmente como aluno mínimo, ao salvar a ocorrência | Permitir preenchimento simples pela coordenação e preservar o histórico | Guardar nome e turma apenas no registro, sem vínculo de aluno | Proposta, aguardando escolha do humano |
+| D-006 | 2026-12-07 | Avaliar entrada manual de nome e turma na etapa de alunos e turmas | Manter a tela atual simples e definir o vínculo ao histórico junto do cadastro | Antecipar o preenchimento manual nesta revisão | Adiada pelo humano para a etapa de alunos e turmas |
 
 Decisões grandes ganham arquivo próprio em `docs/adr/NNNN-titulo.md`.
 
@@ -187,6 +176,8 @@ Decisões grandes ganham arquivo próprio em `docs/adr/NNNN-titulo.md`.
 
 ## 6. Ideias e dívidas técnicas (fora do escopo do bloco em que apareceram)
 
+- Avaliar no Bloco 6 a entrada manual de nome e turma pela coordenação, com o mínimo de passos. Definir se haverá cadastro mínimo automático ou dados somente na ocorrência, considerando histórico e alunos com nomes iguais. D-006 adiada pelo humano; não implementar antes dessa etapa.
+
 - Adicionar limpeza periódica de sessões expiradas e chaves antigas de bloqueio, alinhada ao trabalho de retenção.
 - O build da SPA emite avisos de diretivas “use client” de dependências. O build e os testes de navegador passam. Rever esses avisos ao atualizar Vite e Rolldown.
 - O drizzle-kit ainda traz dois pacotes transitivos descontinuados, `@esbuild-kit/core-utils` e `@esbuild-kit/esm-loader`. O esbuild vulnerável solicitado por eles foi substituído por override. A auditoria atual passou. Rever a necessidade do override ao atualizar o drizzle-kit.
@@ -195,7 +186,7 @@ Decisões grandes ganham arquivo próprio em `docs/adr/NNNN-titulo.md`.
 
 ## 7. Pendências do humano (fora do código)
 
-**Revisão do Bloco 4:** responder D-006. O preenchimento manual deve guardar automaticamente o aluno mínimo para as próximas buscas e histórico, ou apenas o nome e turma naquela ocorrência? A busca automática e a remoção de repetições estão implementadas e testadas.
+**Revisão do Bloco 4:** nenhuma pendência humana. A entrada manual foi adiada. A busca automática e a remoção de repetições estão implementadas e testadas.
 
 **Agora (antes ou junto do Bloco 0):**
 - [ ] **Descobrir se a escola-piloto é estadual (usa o SIGE)** e **o que a coordenação ainda faz fora do SIGE** (papel, Word, mensagens, boca a boca). Essa resposta decide o recorte do projeto.
@@ -259,6 +250,12 @@ Decisões grandes ganham arquivo próprio em `docs/adr/NNNN-titulo.md`.
 ```
 
 ### Entradas
+
+### 2026-12-07 — Revisão da seleção de aluno concluída — Codex / GPT-6
+
+O humano preferiu adiar a entrada manual para a etapa de alunos e turmas. A proposta D-006 foi registrada para avaliar nessa etapa; não houve mudança do modelo de dados ou das permissões. Foram concluídas as sugestões automáticas durante a digitação e a seleção que exibe nome e turma uma vez, com Trocar aluno e foco pelo teclado. A escolha pela turma continua como alternativa no mesmo passo.
+
+As verificações da revisão passaram: pnpm check com 186 testes e build, 14 e2e completos e um cenário adicional executado isoladamente para debounce, limite mínimo, seleção única e troca por teclado; auditoria sem vulnerabilidades. Como esta conclusão muda somente documentação e escopo futuro, as verificações anteriores foram preservadas. Merge local da branch block-04-student-selection para main, com tag block-04-ux-done, sem mover block-04-done e sem push. Próximo passo: Bloco 5, quando o humano autorizar.
 
 ### 2026-12-07 — Revisão da seleção de aluno, checkpoint — Codex / GPT-6
 

@@ -111,6 +111,8 @@ Público: professores e coordenadores mais velhos, com pouca prática em tecnolo
 
 **Fluxo de referência (registrar ocorrência):** Passo 1 "Quem?" (digitar o nome e escolher uma sugestão, com tolerância a erros e recentes; escolher turma → aluno fica como alternativa). Após selecionar, mostrar uma única identificação com nome e turma e a opção "Trocar aluno" → Passo 2 "O que aconteceu?" (tipo em botões grandes + texto opcional, com microfone na Fase 2) → Passo 3 "Revisar e salvar". Tela final: "Ocorrência registrada" com "Registrar outra" e "Voltar ao início".
 
+O preenchimento manual de nome e turma pela coordenação será avaliado junto da etapa de alunos e turmas, por decisão do humano na revisão do Bloco 4. A tela atual usa a seleção de aluno existente.
+
 ## 5. Stack (decisões fechadas)
 
 | Tema | Decisão | Observação |
