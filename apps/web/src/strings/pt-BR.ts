@@ -395,6 +395,11 @@ export const ptBR = {
     oneDay: "1 dia",
     twoDays: "2 dias",
     threeDays: "3 dias",
+    otherPeriod: "Outro período",
+    customPeriodHelp:
+      "Escolha o primeiro e o último dia nos campos de data. Pode ser um período maior que 3 dias.",
+    attachmentsDisabled:
+      "Anexos estão desativados. A direção pode habilitar em Atestados → Uso de anexos.",
     notes: "Observação (opcional)",
     notesHelp: "Não escreva diagnóstico nem CID. Use no máximo 200 caracteres.",
     save: "Salvar atestado",
