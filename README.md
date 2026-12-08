@@ -75,7 +75,7 @@ Use [docs/ux-checklist.md](docs/ux-checklist.md) ao revisar uma tela. Os textos 
 
 ## Registrar e acompanhar ocorrências
 
-1. Entre como professor fictício e escolha **Registrar ocorrência**. Selecione turma e aluno, informe o tipo e um relato opcional, confira a revisão e salve. **Minhas ocorrências** reúne apenas os registros da própria conta. O autor pode corrigir nas primeiras 24 horas.
+1. Entre como professor fictício e escolha **Registrar ocorrência**. Digite o nome e escolha uma sugestão, informe o tipo e um relato opcional, confira a revisão e salve. **Minhas ocorrências** reúne apenas os registros da própria conta. O autor pode corrigir nas primeiras 24 horas.
 2. Entre como coordenação ou direção, abra **Acompanhar ocorrências** e escolha um caso. **Vou cuidar deste caso** assume o acompanhamento e muda a situação para **Em acompanhamento**. Salve uma anotação e uma data de retorno, usando o calendário ou os atalhos.
 3. Abra **Meus retornos**. Casos vencidos e para hoje aparecem antes dos futuros e dos casos sem data. No detalhe, marque como resolvida. A coordenação e a direção também podem consultar o histórico do aluno, corrigir, reabrir e excluir logicamente um registro.
 
@@ -103,4 +103,4 @@ Todas essas rotas exigem sessão. POST também exige CSRF. Datas de horário usa
 
 As mudanças e seus eventos de auditoria compartilham a mesma transação. Listas auditam cada ocorrência devolvida, e detalhes auditam a leitura. A auditoria guarda ação, conta, horário e identificador. Os cinco cenários do seed correspondem ao roteiro de [avaliação](docs/AVALIACAO.md).
 
-A busca por nome aparece no primeiro passo, junto da seleção por turma e dos alunos recentes. O envio usa POST para manter os nomes fora de URLs. Alterar o nome digitado cancela a busca anterior e limpa os resultados anteriores. Quando a busca falha, a pessoa pode tentar novamente ou escolher pela turma.
+A busca por nome mostra sugestões automaticamente após duas letras, com uma espera de 300 ms durante a digitação. O envio usa POST para manter nomes fora de URLs. Alterar o texto cancela a busca anterior e limpa seus resultados. Os recentes aparecem quando o campo está vazio; **Procurar pela turma** abre uma alternativa dentro do mesmo passo. Após escolher, somente nome e turma aparecem, com **Trocar aluno** para refazer a escolha. Uma falha mostra a opção de tentar novamente.

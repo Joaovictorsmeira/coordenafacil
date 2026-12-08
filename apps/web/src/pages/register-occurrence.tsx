@@ -22,6 +22,9 @@ export function RegisterOccurrencePage() {
   const options = useRemote("/api/occurrences/options", occurrenceOptionsSchema);
   const [step, setStep] = useState(1),
     [student, setStudent] = useState<StudentSummary>(),
+    [byClass, setByClass] = useState(false),
+    [focusSearch, setFocusSearch] = useState(false),
+    [hasSearch, setHasSearch] = useState(false),
     [classId, setClassId] = useState(""),
     [typeId, setTypeId] = useState(""),
     [description, setDescription] = useState(""),
@@ -33,6 +36,11 @@ export function RegisterOccurrencePage() {
     [pending, setPending] = useState(false),
     [savedId, setSavedId] = useState("");
   const heading = useRef<HTMLHeadingElement>(null);
+  const selectedCard = useRef<HTMLDivElement>(null);
+  const studentId = student?.id;
+  useLayoutEffect(() => {
+    if (studentId) selectedCard.current?.focus();
+  }, [studentId]);
   const attempt = useRef<{ id: string; client_created_at: string; occurredAt: string } | null>(
     null,
   );
@@ -96,6 +104,9 @@ export function RegisterOccurrencePage() {
   }
   function restart() {
     setStudent(undefined);
+    setByClass(false);
+    setFocusSearch(false);
+    setHasSearch(false);
     setClassId("");
     setTypeId("");
     setDescription("");
@@ -144,82 +155,112 @@ export function RegisterOccurrencePage() {
         />
       ) : (
         <div className="task-card">
-          {step === 1 && (
-            <>
-              <p>{t.whoHelp}</p>
-              <StudentSearch
-                selectedId={student?.id}
-                onSelect={(item) => {
-                  setStudent(item);
-                  setClassId(item.classId ?? "none");
-                }}
-              />
-              {!!lookup.data.recentStudentIds.length && (
-                <fieldset className="choices">
-                  <legend>{t.recent}</legend>
-                  {lookup.data.recentStudentIds.map((id) => {
-                    const item = lookup.data?.students.find((s) => s.id === id);
-                    return (
-                      item && (
-                        <Button
-                          key={id}
-                          variant="secondary"
-                          aria-pressed={student?.id === id}
-                          onClick={() => {
-                            setStudent(item);
-                            setClassId(item.classId ?? "");
-                          }}
-                        >
-                          {item.fullName}
-                          {" · "}
-                          {item.className ?? t.noClass}
-                        </Button>
-                      )
-                    );
-                  })}
-                </fieldset>
-              )}
-              <SelectField
-                label={t.class}
-                value={classId}
-                onChange={(value) => {
-                  setClassId(value);
-                  setStudent(undefined);
-                }}
-              >
-                <option value="">{t.chooseClass}</option>
-                {lookup.data.classes.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.name}
-                  </option>
-                ))}
-                <option value="none">{t.noClass}</option>
-              </SelectField>
-              {classId && (
-                <ChoiceButtons
-                  legend={t.student}
-                  value={student?.id ?? ""}
-                  options={lookup.data.students
-                    .filter((item) =>
-                      classId === "none" ? !item.classId : item.classId === classId,
-                    )
-                    .map((item) => ({ value: item.id, label: item.fullName }))}
-                  onChange={(id) =>
-                    setStudent(lookup.data?.students.find((item) => item.id === id))
-                  }
-                />
-              )}
-              {student && (
-                <p className="selected-student">
-                  <strong>{t.selected}</strong>
-                  {" · "}
-                  {student.fullName}
+          {step === 1 &&
+            (student ? (
+              <div className="selected-student" ref={selectedCard} tabIndex={-1}>
+                <p>
+                  <strong>{student.fullName}</strong>
                   {" · "}
                   {student.className ?? t.noClass}
                 </p>
-              )}
-            </>
-          )}
+                <Button
+                  variant="quiet"
+                  onClick={() => {
+                    setStudent(undefined);
+                    setClassId("");
+                    setByClass(false);
+                    setFocusSearch(true);
+                    setHasSearch(false);
+                  }}
+                >
+                  {t.changeStudent}
+                </Button>
+              </div>
+            ) : (
+              <>
+                <p>{byClass ? t.chooseClass : t.whoHelp}</p>
+                {!byClass && (
+                  <StudentSearch
+                    selectedId={undefined}
+                    focusOnMount={focusSearch}
+                    onQueryChange={setHasSearch}
+                    onSelect={(item) => {
+                      setStudent(item);
+                      setClassId(item.classId ?? "none");
+                    }}
+                  />
+                )}
+                {!byClass && !hasSearch && !!lookup.data.recentStudentIds.length && (
+                  <fieldset className="choices">
+                    <legend>{t.recent}</legend>
+                    {lookup.data.recentStudentIds.map((id) => {
+                      const item = lookup.data?.students.find((s) => s.id === id);
+                      return (
+                        item && (
+                          <Button
+                            key={id}
+                            variant="secondary"
+                            onClick={() => {
+                              setStudent(item);
+                              setClassId(item.classId ?? "");
+                            }}
+                          >
+                            {item.fullName}
+                            {" · "}
+                            {item.className ?? t.noClass}
+                          </Button>
+                        )
+                      );
+                    })}
+                  </fieldset>
+                )}
+                <Button
+                  variant="quiet"
+                  aria-expanded={byClass}
+                  onClick={() => {
+                    setByClass(!byClass);
+                    setHasSearch(false);
+                    setFocusSearch(true);
+                  }}
+                >
+                  {byClass ? t.searchName : t.chooseByClass}
+                </Button>
+                {byClass && (
+                  <>
+                    <SelectField
+                      label={t.class}
+                      value={classId}
+                      onChange={(value) => {
+                        setClassId(value);
+                        setStudent(undefined);
+                      }}
+                    >
+                      <option value="">{t.chooseClass}</option>
+                      {lookup.data.classes.map((item) => (
+                        <option key={item.id} value={item.id}>
+                          {item.name}
+                        </option>
+                      ))}
+                      <option value="none">{t.noClass}</option>
+                    </SelectField>
+                    {classId && (
+                      <ChoiceButtons
+                        legend={t.student}
+                        value=""
+                        options={lookup.data.students
+                          .filter((item) =>
+                            classId === "none" ? !item.classId : item.classId === classId,
+                          )
+                          .map((item) => ({ value: item.id, label: item.fullName }))}
+                        onChange={(id) =>
+                          setStudent(lookup.data?.students.find((item) => item.id === id))
+                        }
+                      />
+                    )}
+                  </>
+                )}
+              </>
+            ))}
           {step === 2 && (
             <>
               <p className="selected-student">

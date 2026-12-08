@@ -4,6 +4,8 @@ Use esta lista ao criar ou alterar uma tela. Os princípios vêm do BLUEPRINT, s
 
 A revisão concluída do Bloco 4 inclui o assistente de três passos, busca com resultados mínimos, confirmação de registro, listas, detalhe e linha do tempo, correção, histórico e meus retornos. Os 14 testes de navegador verificam essas telas com axe, o fluxo completo e a contagem de telas e interações do professor. A busca foi verificada com acentos, erro de digitação, falha de conexão e cancelamento ao editar o nome. A exclusão lógica pede confirmação com o verbo “Sim, excluir”.
 
+A revisão de seleção solicitada pelo humano adiciona sugestões durante a digitação, com 300 ms de espera, e oculta a busca, os recentes e a lista da turma depois da escolha. Um cenário adicional verifica que a identidade aparece uma vez, o foco acompanha a seleção e “Trocar aluno” devolve o foco ao campo de nome. O fluxo principal mantém três telas e oito interações.
+
 1. [x] Cada formulário tem uma ação principal. Entrar e salvar a nova senha usam o botão verde.
 2. [x] O registro de ocorrência usa três passos identificados pelo Stepper, com revisão antes de salvar. A confirmação oferece registrar outra ou voltar ao início.
 3. [x] A fonte base é 18 px. A− e A+ variam entre 100% e 200%, com preferência local. O início e os formulários foram verificados em 360 px com 200% de letra.

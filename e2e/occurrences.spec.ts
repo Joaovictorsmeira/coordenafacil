@@ -39,12 +39,15 @@ test("three-screen teacher registration and complete coordination follow-up", as
   await page.getByRole("link", { name: ptBR.tiles.register, exact: false }).click();
   interactions++;
   await screen(1, t.who);
-  await page.getByLabel(t.class, { exact: true }).selectOption({ index: 1 });
+  const selectedStudent = await searchFixture(page);
+  await page.getByLabel(t.searchName, { exact: true }).fill(selectedStudent.fullName);
   interactions++;
   await page
-    .getByRole("group", { name: t.student, exact: true })
-    .getByRole("button")
-    .first()
+    .getByRole("group", { name: t.searchResults, exact: true })
+    .getByRole("button", {
+      name: `${selectedStudent.fullName} · ${selectedStudent.className ?? t.noClass}`,
+      exact: true,
+    })
     .click();
   interactions++;
   await page.getByRole("button", { name: t.next, exact: true }).click();
@@ -146,6 +149,7 @@ test("an uncertain response retries the same occurrence id without duplicate cre
 }) => {
   await login(page);
   await page.goto("/ocorrencias/nova");
+  await page.getByRole("button", { name: t.chooseByClass, exact: true }).click();
   await page.getByLabel(t.class, { exact: true }).selectOption({ index: 1 });
   await page
     .getByRole("group", { name: t.student, exact: true })
@@ -186,6 +190,7 @@ test("new pages remain usable at 360px and 200 percent text", async ({ page }) =
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     if (path === "/ocorrencias/nova") {
+      await page.getByRole("button", { name: t.chooseByClass, exact: true }).click();
       await expect(page.getByLabel(t.class, { exact: true })).toBeVisible();
       await page.getByLabel(t.class, { exact: true }).selectOption({ index: 1 });
       await page
@@ -234,6 +239,7 @@ test("secretary cannot open occurrence screens and only direction controls SIGE"
   await page.getByRole("button", { name: t.saveSettings, exact: true }).click();
   await expect(page.getByText(t.changed, { exact: true })).toBeVisible();
   await page.goto("/ocorrencias/nova");
+  await page.getByRole("button", { name: t.chooseByClass, exact: true }).click();
   await page.getByLabel(t.class, { exact: true }).selectOption({ index: 1 });
   await page
     .getByRole("group", { name: t.student, exact: true })
@@ -271,7 +277,6 @@ test("student search accepts accents and a typo without putting the name in URLs
   });
   await page.goto("/ocorrencias/nova");
   await page.getByLabel(t.searchName, { exact: true }).fill(term);
-  await page.getByRole("button", { name: t.search, exact: true }).click();
   const results = page.getByRole("group", { name: t.searchResults, exact: true });
   const choice = `${student.fullName} · ${student.className ?? t.noClass}`;
   await expect(results.getByRole("button", { name: choice, exact: true })).toBeVisible();
@@ -279,9 +284,13 @@ test("student search accepts accents and a typo without putting the name in URLs
   await audit(page);
   const typo = `${term.slice(0, 2)}X${term.slice(2)}`;
   await page.getByLabel(t.searchName, { exact: true }).fill(typo);
-  await page.getByRole("button", { name: t.search, exact: true }).click();
   await results.getByRole("button", { name: choice, exact: true }).click();
   await expect(page.locator(".selected-student")).toContainText(student.fullName);
+  await expect(page.getByLabel(t.searchName, { exact: true })).toHaveCount(0);
+  await expect(page.getByLabel(t.class, { exact: true })).toHaveCount(0);
+  await expect(results).toHaveCount(0);
+  await expect(page.getByText(student.fullName, { exact: true })).toHaveCount(1);
+  await expect(page.locator(".selected-student")).toBeFocused();
   await page.getByRole("button", { name: t.next, exact: true }).click();
   await expect(page.getByRole("heading", { name: t.what, exact: true })).toBeVisible();
   expect(requests).toEqual([
@@ -298,11 +307,8 @@ test("student search recovers after failure and cancels results for an edited na
   await login(page);
   const student = await searchFixture(page);
   await page.goto("/ocorrencias/nova");
-  await page.getByRole("button", { name: t.search, exact: true }).click();
-  await expect(page.getByText(t.searchInvalid, { exact: true })).toBeVisible();
   await page.route("**/api/students/search", (route) => route.abort());
   await page.getByLabel(t.searchName, { exact: true }).fill(student.fullName);
-  await page.getByRole("button", { name: t.search, exact: true }).click();
   await expect(page.getByText(ptBR.errors.NETWORK, { exact: true })).toBeVisible();
   await page.unroute("**/api/students/search");
   let release: () => void = () => {},
@@ -328,7 +334,7 @@ test("student search recovers after failure and cancels results for an edited na
       finished();
     }
   });
-  await page.getByRole("button", { name: t.search, exact: true }).click();
+  await page.getByRole("button", { name: ptBR.retry, exact: true }).click();
   await firstStarted;
   try {
     const canceled = page.waitForEvent(
@@ -337,7 +343,6 @@ test("student search recovers after failure and cancels results for an edited na
     );
     await page.getByLabel(t.searchName, { exact: true }).fill("zzzzzzzzzzzzzzzz");
     await canceled;
-    await page.getByRole("button", { name: t.search, exact: true }).click();
     await expect(page.getByText(t.searchEmpty, { exact: true })).toBeVisible();
   } finally {
     release();
@@ -345,5 +350,52 @@ test("student search recovers after failure and cancels results for an edited na
   await firstFinished;
   await expect(page.getByRole("group", { name: t.searchResults, exact: true })).toHaveCount(0);
   await expect(page.getByText(ptBR.errors.NETWORK, { exact: true })).toHaveCount(0);
+  await audit(page);
+});
+
+test("choosing a suggestion shows one identity and allows changing it by keyboard", async ({
+  page,
+}) => {
+  await login(page);
+  const student = await searchFixture(page);
+  await page.goto("/ocorrencias/nova");
+  await expect(page.getByLabel(t.class, { exact: true })).toHaveCount(0);
+  await expect(page.getByLabel(t.searchName, { exact: true })).toBeVisible();
+  await page.clock.install();
+  const searches: unknown[] = [];
+  page.on("request", (request) => {
+    if (new URL(request.url()).pathname === "/api/students/search")
+      searches.push(request.postDataJSON());
+  });
+  await page.getByLabel(t.searchName, { exact: true }).fill(student.fullName.slice(0, 1));
+  await page.clock.runFor(500);
+  expect(searches).toHaveLength(0);
+  await page.getByLabel(t.searchName, { exact: true }).fill(student.fullName.slice(0, 3));
+  await page.clock.runFor(150);
+  await page.getByLabel(t.searchName, { exact: true }).fill(student.fullName.slice(0, 4));
+  await page.clock.runFor(150);
+  expect(searches).toHaveLength(0);
+  await page.getByLabel(t.searchName, { exact: true }).fill(student.fullName);
+  await page.clock.runFor(300);
+  const result = page
+    .getByRole("group", { name: t.searchResults, exact: true })
+    .getByRole("button", {
+      name: `${student.fullName} · ${student.className ?? t.noClass}`,
+      exact: true,
+    });
+  await expect(result).toBeVisible();
+  expect(searches).toEqual([{ q: student.fullName }]);
+  await result.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByText(student.fullName, { exact: true })).toHaveCount(1);
+  await expect(page.getByLabel(t.searchName, { exact: true })).toHaveCount(0);
+  await expect(page.getByRole("group", { name: t.recent, exact: true })).toHaveCount(0);
+  await expect(page.getByRole("group", { name: t.searchResults, exact: true })).toHaveCount(0);
+  await expect(page.locator(".selected-student")).toBeFocused();
+  await page.getByRole("button", { name: t.changeStudent, exact: true }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByLabel(t.searchName, { exact: true })).toBeFocused();
+  await expect(page.getByLabel(t.searchName, { exact: true })).toHaveValue("");
+  await expect(page.locator(".selected-student")).toHaveCount(0);
   await audit(page);
 });

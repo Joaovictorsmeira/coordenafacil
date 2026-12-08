@@ -109,7 +109,9 @@ Público: professores e coordenadores mais velhos, com pouca prática em tecnolo
 14. **Acessível**: navegação por teclado, rótulos para leitor de tela, `axe-core` sem violações sérias.
 15. **Nunca tela em branco quando o sistema demora.** No plano gratuito do Render o servidor "dorme" e leva cerca de 1 minuto para acordar: mostrar "O sistema está acordando. Pode levar até 1 minuto. Não feche esta tela." com indicação de progresso.
 
-**Fluxo de referência (registrar ocorrência):** Passo 1 "Quem?" (escolher turma → aluno, com busca que tolera erro de digitação e lista de recentes) → Passo 2 "O que aconteceu?" (tipo em botões grandes + texto opcional, com microfone na Fase 2) → Passo 3 "Revisar e salvar". Tela final: "Ocorrência registrada" com "Registrar outra" e "Voltar ao início".
+**Fluxo de referência (registrar ocorrência):** Passo 1 "Quem?" (digitar o nome e escolher uma sugestão, com tolerância a erros e recentes; escolher turma → aluno fica como alternativa). Após selecionar, mostrar uma única identificação com nome e turma e a opção "Trocar aluno" → Passo 2 "O que aconteceu?" (tipo em botões grandes + texto opcional, com microfone na Fase 2) → Passo 3 "Revisar e salvar". Tela final: "Ocorrência registrada" com "Registrar outra" e "Voltar ao início".
+
+O preenchimento manual de nome e turma pela coordenação será avaliado junto da etapa de alunos e turmas, por decisão do humano na revisão do Bloco 4. A tela atual usa a seleção de aluno existente.
 
 ## 5. Stack (decisões fechadas)
 

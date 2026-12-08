@@ -9,18 +9,25 @@
 ## 1. Estado atual (sobrescreva a cada sessão)
 
 - **Último bloco concluído:** 4 — Ocorrências com acompanhamento
-- **Bloco atual:** nenhum em andamento. Bloco 4 concluído, pronto para revisão.
-- **Última tag:** `block-04-done`
-- **Último checkpoint de implementação:** `2bd90c9`
-- **Saúde:** `pnpm check` passou com 186 testes Vitest e build; `pnpm e2e` passou com 14 testes Chromium; `pnpm audit` sem vulnerabilidades.
-- **Próximo passo:** Bloco 5 — Publicação de demonstração com Supabase e Render, após o humano mandar seguir.
+- **Bloco atual:** nenhum em andamento. Revisão da seleção de aluno concluída; entrada manual adiada pelo humano.
+- **Última tag:** `block-04-ux-done` (revisão da seleção; `block-04-done` preservada).
+- **Último checkpoint de implementação:** `1377baf`
+- **Saúde:** revisão passou em `pnpm check` com 186 testes e build, 14 e2e completos e um novo cenário de debounce e teclado executado isoladamente. `pnpm audit` sem vulnerabilidades.
+- **Próximo passo:** Bloco 5 — Publicação de demonstração com Supabase e Render, quando o humano mandar seguir. Avaliar a entrada manual na etapa de alunos e turmas.
 - **Ambiente local:** Docker Desktop 4.101.0 com Docker Engine 29.10.1. O PostgreSQL 17 aceita conexões independentes nos bancos de desenvolvimento e de teste.
 
 ### Em andamento (checkpoints da sessão atual)
 
 > Atualize em cada checkpoint. Se a cota acabar, a outra ferramenta continua daqui.
 
-Nenhuma atividade em andamento. Todos os critérios do Bloco 4 foram conferidos.
+Nenhuma atividade em andamento. O humano decidiu adiar o preenchimento manual para a etapa de alunos e turmas. A estratégia de vincular esses registros ao histórico será definida nessa etapa. A revisão atual fica restrita às sugestões automáticas e à seleção sem repetição.
+
+Checkpoint da seleção
+- Sugestões automáticas após duas letras e pausa de 300 ms, com cancelamento da busca anterior e nova tentativa em falha.
+- Seleção mostra uma identificação única, com troca pelo teclado e foco preservado. A escolha por turma fica como alternativa e os recentes somem enquanto se digita.
+- Os 14 e2e existentes passaram após adaptar o fluxo; um novo cenário passou cobrindo debounce, limite mínimo, seleção sem repetição e troca pelo teclado. pnpm check passou com 186 testes e build, e pnpm audit sem vulnerabilidades. A revisão visual confirmou a identificação única. Entrada manual adiada e revisão fechada em novo merge, preservando a tag original.
+
+Verificação do Bloco 4 original
 
 - Registro em três telas, listas e filtros, detalhe, histórico, correção, responsável, anotações, retorno, estados, exclusão lógica e configuração SIGE concluídos.
 - Matriz das rotas, isolamento entre professores, edição em 24 horas, idempotência concorrente, filtros por fuso, ordenação de retornos e auditoria cobertos pela API.
@@ -132,6 +139,7 @@ O Bloco 3 prepara somente o casco PWA. VitePWA gera o manifesto e o service work
 | D-003 | 2026-12-07 | Bloqueios persistentes por HMAC de conta/IP, protegidos por AUTH_SECRET | Preservar o bloqueio entre reinícios e evitar identificadores brutos nessa tabela | Bloqueio apenas em memória | Implementada |
 | D-004 | 2026-12-07 | Token CSRF derivado do token de sessão e recebido no login ou auth/me | Vincular o cabeçalho à sessão e permitir recuperar o token após recarregar a página | Token compartilhado entre sessões | Implementada |
 | D-005 | 2026-12-07 | Busca de aluno por POST /api/students/search com q no corpo | Manter nomes fora de URLs e preparar o uso futuro pela escola | Manter GET como estava no plano | Aprovada pelo humano e implementada |
+| D-006 | 2026-12-07 | Avaliar entrada manual de nome e turma na etapa de alunos e turmas | Manter a tela atual simples e definir o vínculo ao histórico junto do cadastro | Antecipar o preenchimento manual nesta revisão | Adiada pelo humano para a etapa de alunos e turmas |
 
 Decisões grandes ganham arquivo próprio em `docs/adr/NNNN-titulo.md`.
 
@@ -168,6 +176,8 @@ Decisões grandes ganham arquivo próprio em `docs/adr/NNNN-titulo.md`.
 
 ## 6. Ideias e dívidas técnicas (fora do escopo do bloco em que apareceram)
 
+- Avaliar no Bloco 6 a entrada manual de nome e turma pela coordenação, com o mínimo de passos. Definir se haverá cadastro mínimo automático ou dados somente na ocorrência, considerando histórico e alunos com nomes iguais. D-006 adiada pelo humano; não implementar antes dessa etapa.
+
 - Adicionar limpeza periódica de sessões expiradas e chaves antigas de bloqueio, alinhada ao trabalho de retenção.
 - O build da SPA emite avisos de diretivas “use client” de dependências. O build e os testes de navegador passam. Rever esses avisos ao atualizar Vite e Rolldown.
 - O drizzle-kit ainda traz dois pacotes transitivos descontinuados, `@esbuild-kit/core-utils` e `@esbuild-kit/esm-loader`. O esbuild vulnerável solicitado por eles foi substituído por override. A auditoria atual passou. Rever a necessidade do override ao atualizar o drizzle-kit.
@@ -176,7 +186,7 @@ Decisões grandes ganham arquivo próprio em `docs/adr/NNNN-titulo.md`.
 
 ## 7. Pendências do humano (fora do código)
 
-**Bloco 4:** a decisão D-005 foi autorizada. Não há outra decisão humana necessária para concluir a implementação desta fatia.
+**Revisão do Bloco 4:** nenhuma pendência humana. A entrada manual foi adiada. A busca automática e a remoção de repetições estão implementadas e testadas.
 
 **Agora (antes ou junto do Bloco 0):**
 - [ ] **Descobrir se a escola-piloto é estadual (usa o SIGE)** e **o que a coordenação ainda faz fora do SIGE** (papel, Word, mensagens, boca a boca). Essa resposta decide o recorte do projeto.
@@ -240,6 +250,20 @@ Decisões grandes ganham arquivo próprio em `docs/adr/NNNN-titulo.md`.
 ```
 
 ### Entradas
+
+### 2026-12-07 — Revisão da seleção de aluno concluída — Codex / GPT-6
+
+O humano preferiu adiar a entrada manual para a etapa de alunos e turmas. A proposta D-006 foi registrada para avaliar nessa etapa; não houve mudança do modelo de dados ou das permissões. Foram concluídas as sugestões automáticas durante a digitação e a seleção que exibe nome e turma uma vez, com Trocar aluno e foco pelo teclado. A escolha pela turma continua como alternativa no mesmo passo.
+
+As verificações da revisão passaram: pnpm check com 186 testes e build, 14 e2e completos e um cenário adicional executado isoladamente para debounce, limite mínimo, seleção única e troca por teclado; auditoria sem vulnerabilidades. Como esta conclusão muda somente documentação e escopo futuro, as verificações anteriores foram preservadas. Merge local da branch block-04-student-selection para main, com tag block-04-ux-done, sem mover block-04-done e sem push. Próximo passo: Bloco 5, quando o humano autorizar.
+
+### 2026-12-07 — Revisão da seleção de aluno, checkpoint — Codex / GPT-6
+
+O humano pediu sugestões enquanto digita, eliminação da repetição de nome e turma depois da escolha, opção manual para a coordenação e uma tela simples. A busca agora dispara após duas letras e pausa de 300 ms. Uma alteração cancela a requisição anterior. A seleção troca os campos e listas por uma única identificação, com Trocar aluno. Os recentes aparecem somente com o campo vazio. Procurar pela turma abre a alternativa no mesmo passo.
+
+O fluxo de referência usa a busca automática e mantém três telas e oito interações. Os 14 e2e existentes passaram. Um cenário novo, executado isoladamente, passou verificando o limite mínimo, debounce, uma única identificação, seleção pelo teclado e foco ao trocar. pnpm check passou com 186 testes e build; pnpm audit sem vulnerabilidades. A inspeção visual no navegador confirmou a simplificação. Código salvo em 1377baf na branch block-04-student-selection.
+
+A entrada manual depende da escolha D-006, apresentada ao humano enquanto os demais ajustes eram implementados. Hoje a ocorrência exige student_id. A recomendação é guardar automaticamente nome e turma ao salvar, sem exigir cadastro em outra tela, para preservar o histórico. A alternativa é guardar os dados somente naquela ocorrência, mudando o vínculo do modelo. Não implementar essa parte antes da resposta. Não houve alteração de banco ou permissões. A revisão permanece na branch, sem merge e sem mover a tag original.
 
 ### 2026-12-07 — Bloco 4 concluído — Codex / GPT-6
 
