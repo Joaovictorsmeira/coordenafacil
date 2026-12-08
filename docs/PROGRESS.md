@@ -11,7 +11,7 @@
 - **Último bloco concluído:** 4 — Ocorrências com acompanhamento
 - **Bloco atual:** 5 — Preparação local concluída na branch `block-05-demo-deploy`; publicação e validação remota pendentes.
 - **Última tag:** `block-04-ux-done` (revisão da seleção; `block-04-done` preservada).
-- **Último checkpoint de implementação:** `1377baf`
+- **Último checkpoint de implementação:** `6fd6ad8`
 - **Saúde:** `pnpm check` passou com 203 testes Vitest e build; `pnpm e2e` passou com 17 cenários locais; `pnpm audit` sem vulnerabilidades. Validações contra os serviços publicados ainda não foram executadas.
 - **Próximo passo:** o humano executa docs/deploy.md, criando/configurando os serviços e guardando as variáveis localmente e no Render. Ao receber a URL pública, rodar fumaça e exposição real, testar retomada e registrar a região do Supabase antes do merge e da tag do Bloco 5.
 - **Ambiente local:** Docker Desktop 4.101.0 com Docker Engine 29.10.1. O PostgreSQL 17 aceita conexões independentes nos bancos de desenvolvimento e de teste.
@@ -221,6 +221,8 @@ Decisões grandes ganham arquivo próprio em `docs/adr/NNNN-titulo.md`.
 
 **Revisão do Bloco 4:** nenhuma pendência humana. A entrada manual foi adiada. A busca automática e a remoção de repetições estão implementadas e testadas.
 
+**Bloco 5, agora:** executar docs/deploy.md nas próprias contas. Criar repositório GitHub e publicar a branch de preparação, criar/configurar Supabase e Render, guardar variáveis fora do repositório, aplicar migrations e exemplos e informar a URL pública. Não enviar senha, chave ou URI de banco pela conversa. A ferramenta valida fumaça e exposição depois desses passos.
+
 **Agora (antes ou junto do Bloco 0):**
 - [ ] **Descobrir se a escola-piloto é estadual (usa o SIGE)** e **o que a coordenação ainda faz fora do SIGE** (papel, Word, mensagens, boca a boca). Essa resposta decide o recorte do projeto.
 - [ ] **Medir a linha de base**: como a escola faz hoje as 3 tarefas (registrar, encontrar, dar seguimento), com casos fictícios (ver `docs/AVALIACAO.md`).
@@ -283,6 +285,20 @@ Decisões grandes ganham arquivo próprio em `docs/adr/NNNN-titulo.md`.
 ```
 
 ### Entradas
+
+### 2026-12-08 — Bloco 5, preparação local concluída — Codex / GPT-6
+
+O humano autorizou iniciar o próximo bloco. Foi criado render.yaml para um único Web Service Node, com plano Free, Virginia, Node 26, pnpm fixado no build, APP_ENV=demo, armazenamento supabase, health check e segredos preenchidos no painel. Publicação automática fica desligada. O comando de início usa Node diretamente e migrations/seed continuam explícitos. A documentação oficial dos provedores foi consultada e vinculada em docs/deploy.md.
+
+O verificador check:exposure valida a chave pública antes de verificar as onze tabelas e recusa dados, tabela acessível mesmo vazia, rede indisponível e resultado inconclusivo. Também recusa chaves de serviço e URLs que poderiam encaminhar credenciais a outro destino. O comando não imprime URL, chave ou conteúdo. Seus testes incluem cobertura do inventário do schema e saída de erro do processo real. Não há SDK ou autenticação Supabase na aplicação.
+
+Os testes de publicação verificam YAML real, SPA, cache, /health/* fora do fallback e encerramento do processo com armazenamento local em demo/production. O fallback de /health/* foi corrigido. Os fluxos e2e do caso completo e da busca foram extraídos para helper compartilhado, preservando as asserções e contagem. E2E_BASE_URL seleciona apenas os dois testes publicados, com guarda de ambiente demo e sem inicializar banco ou migrations. Isso foi testado e a seleção de dois cenários foi confirmada por --list.
+
+pnpm check passou com 203 testes Vitest e build, pnpm e2e passou com 17 cenários locais e pnpm audit não encontrou vulnerabilidades. Uma primeira execução e2e atingiu o tempo total do teste antigo de abertura fria durante axe/foco, antes do login. O orçamento total desse cenário passou de 30 para 60 segundos, mantendo asserções e tempos individuais; a repetição completa passou. A única dependência nova é yaml 2.9.1 para validar o Blueprint. Permanecem os avisos conhecidos de use client no build.
+
+Código salvo em 6fd6ad8, na branch block-05-demo-deploy. A parte humana está pronta para execução em docs/deploy.md. O repositório ainda não tem remoto e nenhum serviço foi criado, configurado ou acessado pela ferramenta. Sem URL pública, não foram feitas fumaça remota, exposição real, validação das extensões no Supabase ou observação de retomada após ociosidade. A primeira visita fria pode mostrar a página do Render antes do HTML da aplicação, limitação registrada no roteiro.
+
+Continuar nesta branch depois que o humano executar o roteiro e fornecer a URL. Usar as variáveis guardadas localmente para a exposição, sem pedir segredos no chat. Registrar resultados, região efetiva e URL; concluir o bloco somente após os critérios publicados passarem. Sem merge, tag block-05-done ou push nesta etapa, conforme a passagem humana exigida pelo bloco.
 
 ### 2026-12-07 — Revisão da seleção de aluno concluída — Codex / GPT-6
 
