@@ -2,11 +2,15 @@
 
 Este roteiro usa somente dados fictícios. O Bloco 5 será concluído depois de validar a URL publicada. A preparação local está na branch `block-05-demo-deploy`.
 
+## Ordem dos passos
+
+Prepare o banco no Supabase antes de finalizar a publicação no Render. Você pode preencher o formulário do Render antes, mas precisa de DATABASE_URL do Supabase, do segredo AUTH_SECRET e das migrations aplicadas para o sistema funcionar. Se o código já está no GitHub, continue na seção 2. A seção 5 mostra tanto a configuração automática por Blueprint quanto os campos da tela Web Service.
+
 ## 1. Preparar o repositório
 
 Crie suas contas no GitHub, Supabase e Render, se ainda não tiver. Publique o repositório no GitHub, preservando `.gitignore`. Antes de enviar, confira `git status` e garanta que nenhum arquivo `.env` esteja incluído. A ferramenta não faz push automaticamente.
 
-Este repositório ainda não tem remoto configurado. Depois de criar um repositório vazio no seu GitHub, execute você mesmo, substituindo o endereço pelo seu:
+Se ainda não houver remoto configurado, depois de criar um repositório vazio no seu GitHub execute você mesmo, substituindo o endereço pelo seu:
 
 ```powershell
 git remote add origin https://github.com/SEU_USUARIO/coordenafacil.git
@@ -62,6 +66,49 @@ O resultado esperado da exposição é **11 tabelas inacessíveis pela chave pú
 Se a verificação falhar, confira o projeto, a chave pública, a Data API e as migrations. Não considere um erro de rede como aprovação. Os testes de integração nunca devem receber essa conexão do Supabase em `TEST_DATABASE_URL`.
 
 ## 5. Criar o serviço no Render
+
+### Se você abriu New → Web Service
+
+Conecte o repositório que acabou de publicar e preencha os campos abaixo. Este é o formulário em que aparecem Build Command e Start Command. [Formulário de Web Service](https://render.com/docs/web-services).
+
+| Campo no painel | Preencher com |
+|---|---|
+| Name | coordenafacil-demo |
+| Language / Runtime | Node |
+| Branch | A branch que você enviou com o código atual; se seguiu os comandos acima, block-05-demo-deploy |
+| Region | Virginia |
+| Root Directory | Deixar vazio, pois o projeto usa a raiz do repositório |
+| Instance Type / Plan | Free |
+| Auto-Deploy | Off |
+| Health Check Path, em Advanced | /health |
+
+Em **Build Command**, cole a linha inteira:
+
+```sh
+npm install --global pnpm@10.34.9 && pnpm install --frozen-lockfile --prod=false && pnpm build
+```
+
+Em **Start Command**, cole:
+
+```sh
+node apps/api/dist/server.js
+```
+
+Em **Environment Variables**, adicione uma linha por variável:
+
+| Key | Value |
+|---|---|
+| NODE_VERSION | 26 |
+| NODE_ENV | production |
+| APP_ENV | demo |
+| HOST | 0.0.0.0 |
+| STORAGE_DRIVER | supabase |
+| DATABASE_URL | A URI do Session pooler obtida no Supabase e guardada em .env.demo |
+| AUTH_SECRET | O segredo aleatório gerado na seção 3 |
+
+Depois de completar a preparação do banco das seções 2 a 4, clique em **Deploy Web Service**. A porta é fornecida pelo Render; não precisa adicionar uma variável PORT. Os dois valores secretos são preenchidos no próprio painel.
+
+### Se você abriu New → Blueprint
 
 No Render, escolha **New → Blueprint**, conecte o repositório e selecione a branch que contém a configuração. O arquivo cria um único **Web Service**, com API e interface na mesma origem. O plano é Free e a região escolhida é Virginia. [Blueprints](https://render.com/docs/blueprint-spec), [regiões](https://render.com/docs/regions).
 

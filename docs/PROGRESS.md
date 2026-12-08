@@ -286,6 +286,10 @@ Decisões grandes ganham arquivo próprio em `docs/adr/NNNN-titulo.md`.
 
 ### Entradas
 
+### 2026-12-08 — Orientação de configuração no Render — Codex / GPT-6
+
+O humano informou que publicou o código no GitHub e pediu instruções mais claras para os campos do Render. O roteiro recebeu a ordem explícita Supabase antes da publicação e uma seção para New → Web Service, com Name, Node, branch, região, raiz vazia, Free, comandos completos, health check e cada variável. A alternativa Blueprint foi separada para não misturar os formulários. Ainda não foram informados o endereço do repositório, a configuração do banco ou a URL do serviço. Esta alteração é só de documentação; a validação publicada continua pendente.
+
 ### 2026-12-08 — Bloco 5, preparação local concluída — Codex / GPT-6
 
 O humano autorizou iniciar o próximo bloco. Foi criado render.yaml para um único Web Service Node, com plano Free, Virginia, Node 26, pnpm fixado no build, APP_ENV=demo, armazenamento supabase, health check e segredos preenchidos no painel. Publicação automática fica desligada. O comando de início usa Node diretamente e migrations/seed continuam explícitos. A documentação oficial dos provedores foi consultada e vinculada em docs/deploy.md.
