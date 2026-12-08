@@ -141,3 +141,13 @@ O professor continua vendo somente nome e turma nas buscas. Dados de responsáve
 | POST | /api/students/import/confirm | Confirmar o mesmo conteúdo com reviewToken |
 
 Todos os POSTs exigem CSRF. A API usa transações e auditoria para os cadastros e importações. O Bloco 6 usa as tabelas existentes, sem migration adicional. A avaliação presencial com a escola continua em [docs/AVALIACAO.md](docs/AVALIACAO.md).
+
+### Documentos em PDF (Bloco 7)
+
+Documentos oferece declaração de matrícula, comparecimento do responsável e Relatório/Ata de ocorrência. Secretaria emite as declarações; coordenação e direção também emitem Ata e revogam documentos. Direção ajusta escola, logo PNG opcional e textos parametrizados. A Ata genérica está identificada como modelo provisório. Demonstrações usam somente dados fictícios e os PDFs também trazem esse aviso.
+
+O assistente tem três passos: modelo, dados e prévia. A emissão usa id estável e revisão assinada válida por 15 minutos; alterações nos dados exigem revisar novamente. Os PDFs A4 incluem fonte Atkinson embutida, data por extenso, código aleatório de 128 bits e QR. O banco guarda o retrato imutável; reimpressões usam esse retrato, sem recuperar os dados atuais. A revogação é definitiva, preserva o histórico e bloqueia novas reimpressões.
+
+API: GET/POST `/api/documents/settings` (direção), GET `/api/documents?page=1` (20 por página), POST `/api/documents/preview`, POST `/api/documents/issue` com `{input,reviewToken}`, GET `/api/documents/:id/pdf` e POST `/api/documents/:id/revoke`. Todos exigem sessão e as permissões correspondentes; POST também exige CSRF. Verificação pública: GET `/api/verify/:code`, limitada por IP, retorna somente `{kind,issuedAt,schoolName,status}`. A tela pública fica em `/verify/:code`.
+
+Antes de publicar, execute a migration explícita descrita em docs/deploy.md. O QR usa PUBLIC_BASE_URL, ou a RENDER_EXTERNAL_URL automática do Render; em desenvolvimento, o padrão é http://127.0.0.1:3000. Não existe integração automática com o SIGE.

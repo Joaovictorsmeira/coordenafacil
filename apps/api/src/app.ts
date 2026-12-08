@@ -12,6 +12,7 @@ import { readAuthSecret, type readConfig } from "./config.ts";
 import { connectDatabase } from "./db/connection.ts";
 import { ApiError } from "./errors.ts";
 import { loggerOptions } from "./logger.ts";
+import { createLogoStore } from "./modules/documents/logo-store.ts";
 
 type AppEnvironment = ReturnType<typeof readConfig>["APP_ENV"];
 export function buildApp(
@@ -69,7 +70,15 @@ export function buildApp(
       auth = new AuthService(connection.db, readAuthSecret({ ...input, APP_ENV: environment }));
       secured.addHook("onClose", () => connection.client.end());
     }
-    await registerAuthentication(secured, auth, environment !== "development", environment);
+    const input = options.input ?? process.env;
+    await registerAuthentication(
+      secured,
+      auth,
+      environment !== "development",
+      environment,
+      input.PUBLIC_BASE_URL ?? input.RENDER_EXTERNAL_URL,
+      createLogoStore(environment, input),
+    );
     secured.get("/health", async (): Promise<Health> => ({ status: "ok" }));
     if (webRoot) {
       const template = await readFile(join(webRoot, "index.html"), "utf8");

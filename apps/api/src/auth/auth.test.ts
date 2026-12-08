@@ -8,6 +8,7 @@ import { createTestDatabase } from "../../test/database.ts";
 import { buildApp } from "../app.ts";
 import { logAudit } from "../audit/index.ts";
 import { users } from "../db/schema.ts";
+import { documentRoutes } from "../modules/documents/routes.ts";
 import { occurrenceRoutes } from "../modules/occurrences/routes.ts";
 import { studentManagementRoutes } from "../modules/students/management-routes.ts";
 import { studentRoutes } from "../modules/students/routes.ts";
@@ -78,7 +79,13 @@ describe("authentication and route authorization", () => {
   ];
   it("includes every registered API route in the authorization matrix", () => {
     expect([...discovered].sort()).toEqual(
-      [...catalog, ...occurrenceRoutes, ...studentRoutes, ...studentManagementRoutes]
+      [
+        ...catalog,
+        ...occurrenceRoutes,
+        ...studentRoutes,
+        ...studentManagementRoutes,
+        ...documentRoutes,
+      ]
         .map((r) => `${r.method} ${r.url}`)
         .sort(),
     );

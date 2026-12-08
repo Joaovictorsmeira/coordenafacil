@@ -5,6 +5,9 @@ import type { FastifyInstance } from "fastify";
 import { ZodError } from "zod";
 import { logAudit } from "../audit/index.ts";
 import { ApiError } from "../errors.ts";
+import type { LogoStore } from "../modules/documents/logo-store.ts";
+import { registerDocumentRoutes } from "../modules/documents/routes.ts";
+import { DocumentService } from "../modules/documents/service.ts";
 import { registerOccurrenceRoutes } from "../modules/occurrences/routes.ts";
 import { registerStudentManagement } from "../modules/students/management-routes.ts";
 import { registerStudentRoutes } from "../modules/students/routes.ts";
@@ -19,6 +22,8 @@ export async function registerAuthentication(
   auth: AuthService,
   secure: boolean,
   environment: "development" | "demo" | "production",
+  publicOrigin?: string,
+  logoStore?: LogoStore,
 ) {
   await app.register(cookie);
   await app.register(rateLimit, {
@@ -50,7 +55,11 @@ export async function registerAuthentication(
     const path = request.url.split("?")[0] ?? "";
     if (!path.startsWith("/api/") && path !== "/api") return;
     reply.header("Cache-Control", "no-store");
-    if (request.method === "GET" && path === "/api/public/config") return;
+    if (
+      request.method === "GET" &&
+      (path === "/api/public/config" || /^\/api\/verify\/[^/]+$/.test(path))
+    )
+      return;
     const login = path === "/api/auth/login" && request.method === "POST";
     if (!login) {
       request.auth = await auth.authenticate(request.cookies.session);
@@ -76,6 +85,10 @@ export async function registerAuthentication(
   registerOccurrenceRoutes(app, auth.db, auth.now);
   registerStudentRoutes(app, auth.db);
   registerStudentManagement(app, auth.db);
+  registerDocumentRoutes(
+    app,
+    new DocumentService(auth.db, environment, publicOrigin, auth.now, logoStore),
+  );
   app.get("/api/public/config", async () => ({ environment }));
   app.all("/api/*", (_request, reply) => reply.callNotFound());
   app.all("/api", (_request, reply) => reply.callNotFound());

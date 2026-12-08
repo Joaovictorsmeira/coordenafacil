@@ -33,6 +33,7 @@ export default async function setup() {
         PORT: "4174",
         HOST: "127.0.0.1",
         AUTH_SECRET: "playwright-only-auth-secret-2026!",
+        PUBLIC_BASE_URL: "https://escola.example",
         DATABASE_URL: fixture.url,
       },
     });

@@ -100,6 +100,11 @@ function Detail({
     <section className="detail-page">
       <h1>{t.detail}</h1>
       <div className="actions page-actions">
+        {manager && (
+          <Link className="button secondary" to={`/documentos/ocorrencia/${item.id}`}>
+            {ptBR.documents.reportShortcut}
+          </Link>
+        )}
         <Link className="button secondary" to="/ocorrencias">
           {t.backToList}
         </Link>
