@@ -57,6 +57,7 @@ test("secretary registers without a file in three screens, retries once and find
   await page.getByLabel(t.from, { exact: true }).fill(start);
   await page.getByLabel(t.to, { exact: true }).fill(certificateEndDate(start, 3));
   await expect(page.getByRole("listitem").filter({ hasText: student.fullName })).toHaveCount(1);
+  await audit(page);
 });
 test("direction enables attachments and coordination compresses, rotates, downloads and logically deletes a photo", async ({
   page,
@@ -68,6 +69,7 @@ test("direction enables attachments and coordination compresses, rotates, downlo
   await page.getByLabel(t.enable, { exact: true }).check();
   await page.getByRole("button", { name: t.saveSettings, exact: true }).click();
   await expect(page.getByText(t.settingsSaved, { exact: true })).toBeVisible();
+  await audit(page);
   await page.getByRole("button", { name: ptBR.logout, exact: true }).click();
   await expect(page.getByRole("heading", { name: ptBR.loginTitle, exact: true })).toBeVisible();
   await login(page, "coordination@demo.example");
