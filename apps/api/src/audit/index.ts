@@ -11,6 +11,7 @@ const eventSchema = z.strictObject({
     "user",
     "occurrence",
     "student",
+    "class",
     "certificate",
     "document",
     "settings",

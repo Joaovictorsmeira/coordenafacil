@@ -548,6 +548,32 @@ dialog::backdrop {
   overflow-wrap: anywhere;
   font-weight: 500;
 }
+.school-list {
+  list-style: none;
+  padding: 0;
+  margin-block: 1.5rem;
+  display: grid;
+  gap: 1rem;
+}
+.school-list > li {
+  padding: 1.2rem;
+  border: 0.08rem solid var(--line);
+  border-radius: var(--radius);
+  background: white;
+  overflow-wrap: anywhere;
+}
+.school-list h2 {
+  margin-top: 0;
+}
+.school-nav {
+  flex-wrap: wrap;
+  margin-bottom: 1.3rem;
+}
+.student-info dd {
+  margin: 0.3rem 0 1rem;
+  overflow-wrap: anywhere;
+}
+
 .summary dd:last-child {
   margin-bottom: 0;
 }

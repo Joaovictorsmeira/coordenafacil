@@ -30,6 +30,16 @@ export const permissionMatrix = {
 } satisfies Record<string, readonly Role[]>;
 export type Action = keyof typeof permissionMatrix;
 export const auditActions = [
+  "class.view",
+  "class.create",
+  "class.update",
+  "class.delete",
+  "student.create",
+  "student.update",
+  "student.active",
+  "student.transfer",
+  "student.import",
+  "student.import.preview",
   "auth.login",
   "auth.login_failed",
   "auth.logout",

@@ -8,12 +8,16 @@ import { Home } from "./home.tsx";
 import { environmentSchema, http } from "./lib/http.ts";
 import { SessionProvider, useSession } from "./lib/session.tsx";
 import { ChangePasswordPage } from "./pages/change-password.tsx";
+import { ClassesPage } from "./pages/classes.tsx";
 import { EditOccurrencePage } from "./pages/edit-occurrence.tsx";
+import { ImportStudentsPage } from "./pages/import-students.tsx";
 import { LoginForm, LoginPage } from "./pages/login.tsx";
 import { OccurrenceDetailPage } from "./pages/occurrence-detail.tsx";
 import { OccurrenceListPage } from "./pages/occurrence-list.tsx";
 import { RegisterOccurrencePage } from "./pages/register-occurrence.tsx";
 import { StatusPage } from "./pages/status.tsx";
+import { StudentDetailPage } from "./pages/student-detail.tsx";
+import { NewStudentPage, StudentsPage } from "./pages/students.tsx";
 import { ptBR } from "./strings/pt-BR.ts";
 
 function SessionOverlay() {
@@ -75,6 +79,46 @@ function ReadyApp() {
               <Route path="/" element={<Home />} />
               <Route path="/trocar-senha" element={<ChangePasswordPage />} />
               <Route path="/sem-permissao" element={<StatusPage denied />} />
+              <Route
+                path="/alunos"
+                element={
+                  <Protected action="student.view">
+                    <StudentsPage />
+                  </Protected>
+                }
+              />
+              <Route
+                path="/alunos/novo"
+                element={
+                  <Protected action="student.manage">
+                    <NewStudentPage />
+                  </Protected>
+                }
+              />
+              <Route
+                path="/alunos/importar"
+                element={
+                  <Protected action="student.manage">
+                    <ImportStudentsPage />
+                  </Protected>
+                }
+              />
+              <Route
+                path="/alunos/:id"
+                element={
+                  <Protected action="student.view">
+                    <StudentDetailPage />
+                  </Protected>
+                }
+              />
+              <Route
+                path="/turmas"
+                element={
+                  <Protected action="student.manage">
+                    <ClassesPage />
+                  </Protected>
+                }
+              />
               <Route
                 path="/ocorrencias/nova"
                 element={

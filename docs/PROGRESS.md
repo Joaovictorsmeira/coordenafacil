@@ -9,7 +9,7 @@
 ## 1. Estado atual (sobrescreva a cada sessão)
 
 - **Último bloco concluído:** 4 — Ocorrências com acompanhamento
-- **Bloco atual:** 5 — Preparação local concluída na branch `block-05-demo-deploy`; publicação e validação remota pendentes.
+- **Bloco atual:** 6 — Alunos e turmas autorizado pelo humano; branch `block-06-students-classes` parte da preparação do Bloco 5. Validação remota do Bloco 5 em fechamento antes de merge/tag.
 - **Última tag:** `block-04-ux-done` (revisão da seleção; `block-04-done` preservada).
 - **Último checkpoint de implementação:** `6fd6ad8`
 - **Saúde:** `pnpm check` passou com 207 testes Vitest e build após corrigir os comandos de ambiente; `pnpm e2e` anterior passou com 17 cenários locais; `pnpm audit` anterior sem vulnerabilidades. Saúde HTTP e ambiente demo do Render confirmados; fluxos com banco e exposição remota ainda pendentes.
@@ -19,6 +19,24 @@
 ### Em andamento (checkpoints da sessão atual)
 
 > Atualize em cada checkpoint. Se a cota acabar, a outra ferramenta continua daqui.
+
+Plano do Bloco 6
+1. Validar publicação e exposição do Bloco 5, registrando separadamente qualquer critério ainda pendente.
+2. Criar contratos e API para turmas, alunos, inativação e matrícula/transferência com histórico.
+3. Implementar CSV limitado, UTF-8/Windows-1252, com revisão antes de confirmar e repetição por matrícula.
+4. Cobrir autorização de cada rota, isolamento dos dados do responsável e integridade concorrente.
+5. Criar telas simples de alunos, turmas e importação em três passos; preservar dados apenas em memória.
+6. Resolver D-006 com o humano antes da entrada manual; o restante do bloco continua enquanto aguarda.
+7. Executar check, e2e, acessibilidade e auditoria, registrar documentação e fechar o bloco quando os critérios estiverem verificados.
+
+Dependência planejada: csv-parse na API para interpretar CSV com aspas, separadores e linhas do Excel; alternativa descartada: escrever um parser próprio, mais sujeito a erros e manutenção. A decodificação usa TextDecoder nativo.
+
+Checkpoint do Bloco 6
+- API e contratos implementados para turmas, cadastro/edição/inativação de alunos, períodos e transferência. Mutações usam lock transacional e auditoria; professor não acessa dados completos. A estrutura do Bloco 1 atende ao bloco sem migration adicional.
+- CSV suporta UTF-8 e Windows-1252, vírgula/ponto e vírgula, aspas, limite de 1 MB/1.000 linhas, erros por linha, revisão assinada de 15 minutos vinculada ao ator e ao estado dos cadastros. Confirmação revalida o estado; matrícula permite reimportar sem duplicação; turmas novas são criadas com o ano/turno escolhidos. Arquivo e revisão ficam em memória.
+- Primeira rodada: 25 testes novos de parser/API passaram; typecheck e build passaram; 3 e2e novos passaram com axe, importação, repetição, histórico, proteção dos dados e cadastro/edição/inativação pela secretaria. Testes adicionais e verificação geral ainda pendentes.
+- A pergunta sobre cadastro mínimo automático no registro manual foi enviada ao humano e está aguardando resposta; não implementar a decisão D-006 até receber a escolha. Demais entregas prosseguem.
+- Validação real do Bloco 5: 2 e2e publicados passaram (caso completo e busca tolerante), e o verificador confirmou 11 tabelas inacessíveis pela chave pública. A chave pública fornecida anteriormente foi guardada somente no arquivo ignorado .env.demo. Abertura após ociosidade ainda pendente.
 
 Plano do Bloco 5
 1. Conferir documentação oficial de Render e Supabase e as proteções existentes.
