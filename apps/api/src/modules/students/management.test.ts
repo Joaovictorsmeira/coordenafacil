@@ -5,9 +5,11 @@ import {
   type Role,
   roleSchema,
   studentCreateSchema,
+  studentRecordSchema,
 } from "@coordenafacil/shared";
 import { fakerPT_BR as faker } from "@faker-js/faker";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { z } from "zod";
 import { createTestDatabase } from "../../../test/database.ts";
 import { buildApp } from "../../app.ts";
 import { AuthService, csrfToken } from "../../auth/service.ts";
@@ -375,5 +377,15 @@ describe("student management authorization and import integrity", () => {
       await fixture.client`SELECT meta FROM audit_log WHERE actor_id=${actor().id} AND action='student.view'`;
     expect(logs.length).toBeGreaterThan(0);
     expect(JSON.stringify(logs)).not.toContain(marker);
+  });
+  it("keeps the original GET contract for interfaces cached before the list revision", async () => {
+    const response = await app.inject({ url: "/api/students", headers: actor().headers });
+    expect(response.statusCode).toBe(200);
+    const originalContract = z.strictObject({ items: z.array(studentRecordSchema) });
+    expect(originalContract.safeParse(response.json()).success).toBe(true);
+    expect(response.json().items).toHaveLength(100);
+    expect(
+      (await app.inject({ url: "/api/students", headers: actor("teacher").headers })).statusCode,
+    ).toBe(403);
   });
 });

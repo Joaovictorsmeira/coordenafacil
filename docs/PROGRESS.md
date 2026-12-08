@@ -20,6 +20,12 @@
 
 > Atualize em cada checkpoint. Se a cota acabar, a outra ferramenta continua daqui.
 
+Plano de correção antes do Bloco 7
+1. O humano relatou mensagem genérica de falha e autorizou avançar ao bloco de PDFs.
+2. Consulta publicada em demo confirmou HTTP 200 e contrato válido nos filtros atualizados; a ação exata do erro ainda aguarda a resposta à pergunta enviada.
+3. Reproduzir e corrigir a incompatibilidade identificada entre a interface antiga em cache e o GET /api/students, preservando o POST paginado novo e as permissões.
+4. Registrar a correção e prosseguir com o Bloco 7, mantendo o erro específico sob investigação se o relato não corresponder ao caso reproduzido.
+
 Plano da revisão de usabilidade de alunos — autorizada pelo humano
 1. Tornar Editar aluno visível diretamente em cada item e abrir o formulário sem depender de descobrir o botão no detalhe.
 2. Reduzir a lista para dez alunos por página, com total, páginas e navegação acima e abaixo dos resultados.

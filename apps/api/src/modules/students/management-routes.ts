@@ -54,7 +54,7 @@ export function registerStudentManagement(app: FastifyInstance, db: Database) {
     const { page } = z
       .object({ page: z.coerce.number().int().min(1).max(100000).default(1) })
       .parse(req.query);
-    return service.list(authenticatedUser(req), page);
+    return service.legacyList(authenticatedUser(req), page);
   });
   app.post("/api/students/list", view, (req) =>
     service.list(authenticatedUser(req), studentListFiltersSchema.parse(req.body)),

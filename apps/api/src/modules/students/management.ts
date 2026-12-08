@@ -120,6 +120,20 @@ export class StudentManagement {
       });
     });
   }
+  // Old service-worker clients still validate this original GET response.
+  async legacyList(actor: PolicyUser, page = 1) {
+    assertRolePermission(actor, "student.view");
+    return this.db.transaction(async (tx) => {
+      const items = await tx
+        .select(studentColumns)
+        .from(students)
+        .orderBy(students.fullName, students.id)
+        .limit(100)
+        .offset((page - 1) * 100);
+      await logAudit(tx, { actor: actor.id, action: "student.view", entity: "student" });
+      return { items };
+    });
+  }
   async list(
     actor: PolicyUser,
     input: StudentListFilters | number = studentListFiltersSchema.parse({}),
