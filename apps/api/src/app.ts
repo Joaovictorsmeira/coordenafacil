@@ -13,12 +13,18 @@ import { connectDatabase } from "./db/connection.ts";
 import { ApiError } from "./errors.ts";
 import { loggerOptions } from "./logger.ts";
 import { createLogoStore } from "./modules/documents/logo-store.ts";
+import { createFileStorage, type FileStorage } from "./storage/file-storage.ts";
 
 type AppEnvironment = ReturnType<typeof readConfig>["APP_ENV"];
 export function buildApp(
   environment: AppEnvironment,
   webRoot?: string,
-  options: { auth?: AuthService; logStream?: Writable; input?: NodeJS.ProcessEnv } = {},
+  options: {
+    auth?: AuthService;
+    logStream?: Writable;
+    input?: NodeJS.ProcessEnv;
+    fileStorage?: FileStorage;
+  } = {},
 ) {
   const app = Fastify({
     bodyLimit: 16384,
@@ -54,7 +60,9 @@ export function buildApp(
     reply.code(404).send({ code: "NOT_FOUND", message: "Resource not found" }),
   );
   app.register(async (secured) => {
-    await secured.register(helmet);
+    await secured.register(helmet, {
+      contentSecurityPolicy: { directives: { imgSrc: ["'self'", "data:", "blob:"] } },
+    });
     let auth = options.auth;
     if (!auth) {
       const input = options.input ?? process.env;
@@ -78,6 +86,7 @@ export function buildApp(
       environment,
       input.PUBLIC_BASE_URL ?? input.RENDER_EXTERNAL_URL,
       createLogoStore(environment, input),
+      options.fileStorage ?? createFileStorage(environment, input),
     );
     secured.get("/health", async (): Promise<Health> => ({ status: "ok" }));
     if (webRoot) {

@@ -61,3 +61,11 @@ A entrada manual da ocorrência fica como alternativa para coordenação e dire�
 Matrícula e comparecimento usam três passos: modelo, dados e prévia. A Ata pode começar no atalho da ocorrência, já no segundo passo. Sugestões de alunos reutilizam a busca existente. Após emitir, Baixar PDF é a ação principal; um download que falha pode ser repetido pela lista. O teste perde a resposta de uma emissão efetiva e confirma o reenvio sem duplicação.
 
 A lista usa vinte documentos por página e só mostra os modelos permitidos. Revogação pede confirmação e explica que não pode ser desfeita. Modelos ajustáveis ficam recolhidos nas configurações da direção. A verificação pública dispensa login e tem somente escola, tipo, data e situação. Axe aprovado nas telas de escolha, prévia, lista, configurações e verificação; prévia a 390 px/200% sem rolagem horizontal. PDF A4 com fonte embutida e QR inspecionado visualmente; teste em celular físico permanece humano.
+
+## Atestados
+
+O núcleo tem Aluno, Datas e Salvar, com nome/turma selecionados uma vez. Hoje e os atalhos de um, dois ou três dias usam datas inclusivas; calendário continua disponível. A observação fica limitada a duzentos caracteres e orienta a não escrever diagnóstico ou CID. O início mantém cinco cartões principais para gestores; Meus retornos continua acessível como link secundário.
+
+Anexo é desligado por padrão: a etapa de foto não é exibida. Com a opção da direção ligada, aparece uma etapa opcional com aviso de saúde, câmera/seletor de arquivo, prévia, girar e remover. O JPEG da prévia é criado em memória com canvas, sem persistir dados no aparelho. A falha inicial de CSP foi reproduzida no e2e por imagem com dimensões naturais iguais a zero; o servidor passou a permitir blob somente em img-src, preservando as demais diretivas. O e2e exige imagem carregada e giro correto.
+
+Listas usam dez registros por página, filtros por aluno/turma atual/período e pedidos cancelados quando o filtro muda. Download tem nome genérico, exige sessão e não é guardado no Cache Storage. A exclusão pede confirmação. O fluxo com câmera física e a decisão de guardar documentos de saúde continuam na avaliação humana, usando apenas dados fictícios durante a demonstração.

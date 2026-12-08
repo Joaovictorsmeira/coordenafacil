@@ -200,6 +200,56 @@ export const settings = pgTable("settings", {
   ...timestamps(),
 }).enableRLS();
 
+export const files = pgTable(
+  "files",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    storageKey: text("storage_key").notNull().unique(),
+    mime: text({ enum: ["image/jpeg", "application/pdf"] }).notNull(),
+    sizeBytes: integer("size_bytes").notNull(),
+    sha256: text().notNull(),
+    purpose: text({ enum: ["certificate_attachment"] }).notNull(),
+    createdBy: uuid("created_by")
+      .notNull()
+      .references(() => users.id),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    check("files_size_check", sql`${t.sizeBytes} > 0 AND ${t.sizeBytes} <= 5242880`),
+    check("files_mime_check", sql`${t.mime} IN ('image/jpeg','application/pdf')`),
+    check("files_purpose_check", sql`${t.purpose} = 'certificate_attachment'`),
+    check("files_hash_check", sql`${t.sha256} ~ '^[a-f0-9]{64}$'`),
+  ],
+).enableRLS();
+
+export const medicalCertificates = pgTable(
+  "medical_certificates",
+  {
+    id: uuid().primaryKey(),
+    studentId: uuid("student_id")
+      .notNull()
+      .references(() => students.id),
+    startDate: date("start_date").notNull(),
+    endDate: date("end_date").notNull(),
+    notes: text().notNull().default(""),
+    fileId: uuid("file_id")
+      .unique()
+      .references(() => files.id),
+    registeredBy: uuid("registered_by")
+      .notNull()
+      .references(() => users.id),
+    requestDigest: text("request_digest").notNull(),
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
+    ...timestamps(),
+  },
+  (t) => [
+    check("certificates_period_check", sql`${t.endDate} >= ${t.startDate}`),
+    check("certificates_notes_check", sql`char_length(${t.notes}) <= 200`),
+    index("certificates_student_period").on(t.studentId, t.startDate),
+    index("certificates_period").on(t.startDate, t.endDate),
+  ],
+).enableRLS();
+
 export const issuedDocuments = pgTable(
   "issued_documents",
   {

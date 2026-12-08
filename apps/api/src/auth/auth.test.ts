@@ -8,6 +8,7 @@ import { createTestDatabase } from "../../test/database.ts";
 import { buildApp } from "../app.ts";
 import { logAudit } from "../audit/index.ts";
 import { users } from "../db/schema.ts";
+import { certificateRoutes } from "../modules/certificates/routes.ts";
 import { documentRoutes } from "../modules/documents/routes.ts";
 import { occurrenceRoutes } from "../modules/occurrences/routes.ts";
 import { studentManagementRoutes } from "../modules/students/management-routes.ts";
@@ -85,6 +86,7 @@ describe("authentication and route authorization", () => {
         ...studentRoutes,
         ...studentManagementRoutes,
         ...documentRoutes,
+        ...certificateRoutes,
       ]
         .map((r) => `${r.method} ${r.url}`)
         .sort(),

@@ -51,9 +51,9 @@ it("verifies the key, makes bounded reads and accepts blocked tables", async () 
     expect(["id", "key"]).toContain(parsed.searchParams.get("select"));
     return blocked();
   };
-  expect(await checkSupabaseExposure(input, fetcher)).toEqual({ checkedTables: 12 });
+  expect(await checkSupabaseExposure(input, fetcher)).toEqual({ checkedTables: 14 });
   expect(paths[0]).toBe("/auth/v1/settings");
-  expect(paths).toHaveLength(13);
+  expect(paths).toHaveLength(15);
 });
 it("accepts a disabled Data API after validating the public key", async () => {
   expect(
@@ -61,7 +61,7 @@ it("accepts a disabled Data API after validating the public key", async () => {
       input,
       stub(() => Response.json({ message: "Data API disabled" }, { status: 404 })),
     ),
-  ).toEqual({ checkedTables: 12 });
+  ).toEqual({ checkedTables: 14 });
 });
 it("fails for any returned record, or even an accessible empty table", async () => {
   await expect(
@@ -125,5 +125,5 @@ it("refuses service keys and URLs that could disclose a key elsewhere", async ()
   }
   expect(
     await checkSupabaseExposure({ ...input, SUPABASE_ANON_KEY: jwt("anon") }, stub(blocked)),
-  ).toEqual({ checkedTables: 12 });
+  ).toEqual({ checkedTables: 14 });
 });

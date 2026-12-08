@@ -9,7 +9,7 @@
 ## 1. Estado atual (sobrescreva a cada sessão)
 
 - **Último bloco concluído:** 7 — Documentos em PDF com verificação, declarações e Relatório/Ata provisório.
-- **Bloco atual:** 7 concluído no código; publicação da versão depende dos passos humanos abaixo.
+- **Bloco atual:** 8 — Atestados, autorizado pelo humano e em validação.
 - **Última tag:** `block-07-done` (tags dos blocos anteriores preservadas).
 - **Último checkpoint de implementação:** `d903c74`
 - **Saúde:** `pnpm check` passou com 271 testes e build; `pnpm e2e` passou com 28 cenários; `pnpm audit` sem vulnerabilidades. Schema e migrations comparados sem diferenças. PDF A4 e prévia móvel a 390 px/200% revisados. Testes usam exclusivamente banco local e Storage simulado; a versão nova ainda não foi validada na URL publicada.
@@ -546,3 +546,24 @@ Checkpoint de validação — Codex / GPT-6
 - Primeira rodada completa passou com 263 testes e build; os 28 e2e passaram. A ampliação posterior conferiu rollback da auditoria, paginação, CSRF, metadados PNG e integridade do logo.
 - Ajuste antes do fechamento: logos persistidos vão para Storage privado no ambiente publicado; o banco guarda apenas referência e SHA-256. PDF sem logo dispensa essa configuração. Preservar objetos antigos garante reimpressão; imagem ausente/alterada causa erro explícito. O adaptador local existe somente em development, e os testes usam memória/fetch simulado.
 - A suíte de documentos passou novamente, com 25 testes. Falta finalizar testes do adaptador e repetir check/e2e sobre o estado definitivo. Migration 0003 aplicada somente no desenvolvimento local. Supabase e Render ainda precisam dos passos humanos documentados; nenhuma migration remota foi executada.
+
+Plano do Bloco 8 — autorizado pelo humano
+1. Criar medical_certificates e files, com RLS, índices, restrições e revogação condicional de privilégios.
+2. Implementar registro idempotente, lista paginada/filtros, detalhe e exclusão lógica auditados, somente para secretaria/coordenação/direção.
+3. Manter anexo desligado por padrão e recusar arquivo quando desabilitado; configuração somente pela direção.
+4. Criar FileStorage local privado e Supabase privado, com contrato local obrigatório e contrato remoto condicional apenas com SUPABASE_TEST_* explícitas.
+5. Validar magic bytes/tamanho e normalizar imagens com sharp (1600 px, JPEG ~80, sem EXIF); validar PDFs e manter download autenticado/auditado.
+6. Criar assistente Aluno → Datas → Salvar, incluindo foto opcional, compressão/prévia/giro quando habilitado; lista com filtros e paginação.
+7. Cobrir permissões, datas, campos proibidos, uploads, GPS/EXIF, download, rollback/repetição e e2e com/sem anexo; executar check/e2e/audit.
+8. Documentar migration/bucket no deploy e fechar o bloco com merge/tag, enviando ao GitHub pela autorização persistente; não iniciar offline.
+Dependências planejadas: sharp, explicitamente requerido no bloco, para decodificação limitada e remoção de EXIF; pdf-lib para validar e normalizar PDFs sem executar seu conteúdo (alternativa: aceitar apenas o cabeçalho, insuficiente para validar o arquivo). Não será usado navegador headless nem serviço pago.
+A publicação do Bloco 7 ainda não foi confirmada pelo humano; isso não impede desenvolver e testar localmente o Bloco 8. Migrations remotas continuam explícitas e humanas.
+Checkpoint do Bloco 8 — Codex / GPT-6
+- Núcleo/API, migration 0004, armazenamento privado, normalização de arquivos e telas implementados. A primeira rodada aprovada teve 45 testes (atestados, contrato e modelo de dados), incluindo GPS gerado na fixture, limite de pixels, exclusão e rollback. Tipos da API, web e e2e passaram.
+- Docker estava fechado; a ferramenta iniciou o Desktop por usuário e subiu o banco existente sem resetar volumes. As falhas iniciais por conexão recusada foram de ambiente; os testes foram repetidos com o PostgreSQL saudável, sem skips ou alterações de asserções.
+- O contrato local sempre roda; contrato Supabase é gerado somente com SUPABASE_TEST_* explícitas, conforme o bloco. Elas não estão configuradas aqui. E2E usa o servidor compilado e o driver Supabase real com um preload exclusivo do processo de teste que simula HTTP para um host fictício; o código de produção não contém escape para disco em demo.
+- Falta validar os novos e2e, inspeção visual, check/audit completos e documentação de publicação. Migration remota não executada; flag de anexos permanece desligada por padrão.
+Checkpoint de navegador — Codex / GPT-6
+- Os 17 testes de atestados passaram novamente, incluindo GPS/EXIF e PDF criptografado/inválido. Os três e2e novos passaram, com cadastro sem arquivo em três telas, atalhos inclusivos, resposta perdida sem duplicação, filtros, foto comprimida/girada, download protegido, exclusão lógica e professor bloqueado.
+- Corrigida a prévia bloqueada pela CSP: o teste falhou antes (naturalWidth/naturalHeight zero e erro img-src no trace) e passou depois de permitir blob apenas em img-src. Preservadas as demais diretivas do Helmet. Um timeout inicial de abertura do navegador não se repetiu com as mesmas asserções e prazos; nenhum teste foi desativado.
+- Auditoria sem vulnerabilidades. Falta check/e2e completos, comparação final de migrations e fechamento. Contrato Supabase remoto não executado porque SUPABASE_TEST_* não estão configuradas; cenário de Storage em e2e usa somente host fictício/interceptador de teste.
