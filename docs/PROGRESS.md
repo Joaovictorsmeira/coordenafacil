@@ -45,6 +45,10 @@ Passagem ao humano
 - Sem URL pública, não marcar o bloco concluído, não fazer merge e não criar block-05-done. Manter a branch atual.
 - Critérios pendentes: URL HTTPS e faixa demo, caso completo e busca no Supabase, exposição real, região escolhida e comportamento após ociosidade. A observação da primeira visita também deve considerar a página de carregamento do próprio Render.
 
+Suporte à configuração publicada — Codex / GPT-6
+- O humano informou que o Render iniciou após corrigir o comando de build e o AUTH_SECRET; a URL pública ainda não foi fornecida para validação independente.
+- A primeira tentativa humana de migration parou antes de conectar porque .env.demo não existia. Foi criado um modelo local ignorado pelo Git, com DATABASE_URL, AUTH_SECRET e chave pública vazios para preenchimento pelo humano com os valores dos painéis. Nenhuma migration remota foi executada pela ferramenta e nenhum segredo foi registrado neste documento.
+
 Checkpoint da seleção
 - Sugestões automáticas após duas letras e pausa de 300 ms, com cancelamento da busca anterior e nova tentativa em falha.
 - Seleção mostra uma identificação única, com troca pelo teclado e foco preservado. A escolha por turma fica como alternativa e os recentes somem enquanto se digita.
