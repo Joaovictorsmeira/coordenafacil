@@ -13,7 +13,7 @@
 - **Última tag:** `block-06-done`
 - **Último checkpoint de implementação:** `d84db1a`
 - **Saúde:** `pnpm check` passou com 237 testes e build; `pnpm e2e` passou com 23 cenários; `pnpm audit` sem vulnerabilidades. Tipos dos testes e2e conferidos após os últimos ajustes. Bloco 5 permanece validado com 2 e2e remotos e 11 tabelas protegidas.
-- **Próximo passo:** Bloco 7 — Documentos em PDF com verificação, quando o humano autorizar. Bloco 6 fechado com merge/tag local; nenhum push ou deploy desta versão foi feito. A publicação ainda roda a versão do Bloco 5.
+- **Próximo passo:** no Render, selecionar a branch main e executar o deploy manual do Bloco 6. O humano autorizou e a ferramenta enviou a main e as tags ao GitHub; a configuração do painel continua humana. Bloco 7 — Documentos em PDF com verificação, quando o humano autorizar.
 - **Ambiente local:** Docker Desktop 4.101.0 com Docker Engine 29.10.1. O PostgreSQL 17 aceita conexões independentes nos bancos de desenvolvimento e de teste.
 
 ### Em andamento (checkpoints da sessão atual)
@@ -265,7 +265,7 @@ Decisões grandes ganham arquivo próprio em `docs/adr/NNNN-titulo.md`.
 
 **Bloco 5:** publicação e validação concluídas. Aplicar a primeira avaliação com participantes e confirmar a necessidade de offline pelo roteiro de docs/AVALIACAO.md. O humano autorizou seguir no código do Bloco 6 enquanto essas tarefas externas ficam pendentes. Não enviar segredos pela conversa.
 
-**Bloco 6:** concluído, sem pendência de decisão. Alterações salvas na main e tag block-06-done; publicação depende de push autorizado e deploy manual. Não são necessárias migrations novas neste bloco.
+**Bloco 6:** concluído, sem pendência de decisão. Main e tag block-06-done enviadas ao GitHub por autorização explícita do humano. No Render, mudar Branch para main, salvar e executar Manual Deploy → Deploy latest commit. Não são necessárias migrations novas neste bloco. O deploy ainda não foi confirmado.
 
 **Agora (antes ou junto do Bloco 0):**
 - [ ] **Descobrir se a escola-piloto é estadual (usa o SIGE)** e **o que a coordenação ainda faz fora do SIGE** (papel, Word, mensagens, boca a boca). Essa resposta decide o recorte do projeto.
@@ -298,6 +298,10 @@ Decisões grandes ganham arquivo próprio em `docs/adr/NNNN-titulo.md`.
 ---
 
 ## 8. Diário (entrada mais recente no topo)
+
+### 2026-12-08 — Código do Bloco 6 enviado ao GitHub — Codex / GPT-6
+
+O humano pediu explicitamente para executar o envio. git push -u origin main --follow-tags concluiu com sucesso e publicou a main com o fechamento aa44af1 e as tags locais até block-06-done. A consulta remota confirmou o commit da main. Esta entrada atualiza o estado após o envio; os registros anteriores de ausência de push descrevem o estado histórico daqueles checkpoints. O código da aplicação não mudou, e os testes aprovados continuam sendo 237 e 23 e2e. O painel do Render não foi alterado pela ferramenta; falta selecionar main e executar o deploy manual para disponibilizar a nova opção.
 
 ### 2026-12-08 — Bloco 6 concluído, incluindo D-006 — Codex / GPT-6
 
