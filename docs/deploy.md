@@ -164,11 +164,11 @@ O plano gratuito é destinado aos exemplos fictícios deste projeto. Antes de da
 
 ## Registro da publicação
 
-- URL pública — https://coordenafacil.onrender.com; /health respondeu 200 e /api/public/config confirmou demo. Fluxos com banco ainda pendentes.
-- Região Supabase escolhida — pendente.
+- URL pública — https://coordenafacil.onrender.com; /health respondeu 200, /api/public/config confirmou demo e os dois cenários publicados passaram.
+- Região Supabase — us-west-2 conforme o endpoint do Session pooler fornecido pelo humano; painel não inspecionado pela ferramenta.
 - Região Render — Virginia no Blueprint, conferir no painel.
-- Migrations e exposição no Supabase — pendentes de execução pelo humano.
-- Fumaça e busca com erro de digitação na URL publicada — pendentes.
-- Retomada após ociosidade — pendente de observação.
+- Migrations e exemplos — executados pelo humano; o fluxo publicado funcionou. Exposição verificada: onze tabelas inacessíveis pela chave pública.
+- Fumaça e busca com erro de digitação na URL publicada — dois cenários aprovados.
+- Abertura após ociosidade — depois de mais de quinze minutos sem acessos da ferramenta, a primeira visita mostrou O sistema está acordando e chegou ao login em cerca de 4,1 segundos. Não foram feitos pings para manter o serviço ativo.
 
 Documentação oficial consultada em 08/12/2026. Os limites e nomes das opções podem mudar. A preparação local não comprova que o serviço já está publicado.
