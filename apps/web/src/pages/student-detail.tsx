@@ -14,11 +14,11 @@ import { SchoolNav } from "./students.tsx";
 
 const t = ptBR.students,
   empty = z.undefined();
-export function StudentDetailPage() {
+export function StudentDetailPage({ initialEdit = false }: { initialEdit?: boolean }) {
   const { session } = useSession();
   const { id } = useParams(),
     detail = useRemote(`/api/students/${id}/details`, studentDetailSchema);
-  const [edit, setEdit] = useState(false),
+  const [edit, setEdit] = useState(initialEdit),
     [transfer, setTransfer] = useState(false),
     [classId, setClassId] = useState(""),
     [date, setDate] = useState(todayAtSchool),

@@ -5,7 +5,9 @@ import type {
   SchoolClassInput,
   StudentCreate,
   StudentInput,
+  StudentListFilters,
 } from "@coordenafacil/shared";
+import { studentListFiltersSchema, studentPageSize } from "@coordenafacil/shared";
 import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { logAudit } from "../../audit/index.ts";
 import type { Database, DatabaseTransaction } from "../../db/connection.ts";
@@ -118,17 +120,59 @@ export class StudentManagement {
       });
     });
   }
-  async list(actor: PolicyUser, page = 1) {
+  async list(
+    actor: PolicyUser,
+    input: StudentListFilters | number = studentListFiltersSchema.parse({}),
+  ) {
     assertRolePermission(actor, "student.view");
+    const filters = studentListFiltersSchema.parse(
+      typeof input === "number" ? { page: input } : input,
+    );
+    const query = filters.q.replace(/[\\%_]/g, "\\$&");
+    const where = and(
+      filters.q
+        ? sql`public.normalize_name(${students.fullName}) LIKE public.normalize_name(${`%${query}%`})`
+        : undefined,
+      filters.classId === "none"
+        ? isNull(enrollments.id)
+        : filters.classId
+          ? eq(enrollments.classId, filters.classId)
+          : undefined,
+      filters.status === "all" ? undefined : eq(students.active, filters.status === "active"),
+    );
+    const currentEnrollment = and(
+      eq(enrollments.studentId, students.id),
+      isNull(enrollments.endDate),
+    );
     return this.db.transaction(async (tx) => {
-      const items = await tx
-        .select(studentColumns)
+      const [count] = await tx
+        .select({ total: sql<number>`count(*)::int` })
         .from(students)
+        .leftJoin(enrollments, currentEnrollment)
+        .where(where);
+      const total = count?.total ?? 0;
+      const totalPages = Math.max(1, Math.ceil(total / studentPageSize));
+      const page = Math.min(filters.page, totalPages);
+      const items = await tx
+        .select({
+          id: students.id,
+          fullName: students.fullName,
+          registrationNumber: students.registrationNumber,
+          active: students.active,
+          classId: schoolClasses.id,
+          className: schoolClasses.name,
+          classYear: schoolClasses.year,
+          classShift: schoolClasses.shift,
+        })
+        .from(students)
+        .leftJoin(enrollments, currentEnrollment)
+        .leftJoin(schoolClasses, eq(schoolClasses.id, enrollments.classId))
+        .where(where)
         .orderBy(students.fullName, students.id)
-        .limit(100)
-        .offset((page - 1) * 100);
+        .limit(studentPageSize)
+        .offset((page - 1) * studentPageSize);
       await logAudit(tx, { actor: actor.id, action: "student.view", entity: "student" });
-      return { items };
+      return { items, page, pageSize: studentPageSize, total, totalPages };
     });
   }
   private async find(tx: DatabaseTransaction, id: string) {

@@ -113,6 +113,8 @@ Público: professores e coordenadores mais velhos, com pouca prática em tecnolo
 
 Por decisão D-006 aprovada no Bloco 6, coordenação e direção também podem escolher Digitar nome e turma no primeiro passo. A turma vem dos cadastros existentes. O aluno mínimo e a matrícula são criados automaticamente na mesma transação da ocorrência, somente ao salvar o terceiro passo. A tela apresenta cadastros com o mesmo nome e turma e exige escolha explícita para criar outra pessoa com o mesmo nome; nomes iguais não fundem históricos automaticamente. A busca com sugestões continua sendo o caminho inicial. Professor usa somente alunos cadastrados; as permissões existentes são preservadas.
 
+Na gestão de alunos, a lista tem dez itens por página, com acesso explícito a Editar aluno e filtros globais por nome, turma atual e situação. Os filtros são aplicados no servidor antes da paginação e os nomes vão no corpo de POST /api/students/list. Filtros e página ficam somente em memória, são mantidos ao voltar da edição e são descartados ao sair ou trocar de conta. Não há mudança de permissões.
+
 ## 5. Stack (decisões fechadas)
 
 | Tema | Decisão | Observação |

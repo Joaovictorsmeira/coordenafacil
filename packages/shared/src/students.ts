@@ -23,7 +23,31 @@ export const studentCreateSchema = studentInputSchema.extend({
   startDate: z.iso.date(),
 });
 export const studentRecordSchema = studentInputSchema.extend({ id: z.uuid(), active: z.boolean() });
-export const studentListSchema = z.strictObject({ items: z.array(studentRecordSchema) });
+export const studentPageSize = 10;
+export const studentListFiltersSchema = z.strictObject({
+  q: z.string().trim().max(200).default(""),
+  classId: z.union([z.uuid(), z.literal("none"), z.literal("")]).default(""),
+  status: z.enum(["all", "active", "inactive"]).default("all"),
+  page: z.number().int().min(1).max(100000).default(1),
+});
+export const studentListSchema = z.strictObject({
+  items: z
+    .array(
+      studentRecordSchema
+        .pick({ id: true, fullName: true, registrationNumber: true, active: true })
+        .extend({
+          classId: z.uuid().nullable(),
+          className: z.string().nullable(),
+          classYear: z.number().int().nullable(),
+          classShift: shiftSchema.nullable(),
+        }),
+    )
+    .max(studentPageSize),
+  page: z.number().int().min(1),
+  pageSize: z.literal(studentPageSize),
+  total: z.number().int().min(0),
+  totalPages: z.number().int().min(1),
+});
 export const enrollmentSchema = z.strictObject({
   id: z.uuid(),
   classId: z.uuid(),
@@ -75,6 +99,7 @@ export const importResultSchema = z.strictObject({ processed: z.number().int() }
 export type StudentInput = z.infer<typeof studentInputSchema>;
 export type StudentCreate = z.infer<typeof studentCreateSchema>;
 export type StudentRecord = z.infer<typeof studentRecordSchema>;
+export type StudentListFilters = z.infer<typeof studentListFiltersSchema>;
 export type SchoolClassInput = z.infer<typeof schoolClassInputSchema>;
 export type ImportInput = z.infer<typeof importInputSchema>;
 export type ImportPreview = z.infer<typeof importPreviewSchema>;

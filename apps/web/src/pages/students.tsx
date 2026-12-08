@@ -1,12 +1,18 @@
-import { studentListSchema, studentRecordSchema } from "@coordenafacil/shared";
-import { useRef, useState } from "react";
+import {
+  type StudentListFilters,
+  studentListFiltersSchema,
+  studentListSchema,
+  studentRecordSchema,
+} from "@coordenafacil/shared";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { LoadState } from "../components/occurrence-fields.tsx";
+import { LoadState, SelectField } from "../components/occurrence-fields.tsx";
+import { StudentClassFilter } from "../components/student-class-filter.tsx";
 import { StudentForm } from "../components/student-form.tsx";
 import { Button, TextField } from "../components/ui.tsx";
-import { http } from "../lib/http.ts";
+import { codeOf, http } from "../lib/http.ts";
 import { occurrenceId } from "../lib/occurrence-id.ts";
-import { useRemote } from "../lib/remote.ts";
+import { useStudentFilters } from "../lib/student-filters.tsx";
 import { ptBR } from "../strings/pt-BR.ts";
 
 const t = ptBR.students;
@@ -26,9 +32,66 @@ export function SchoolNav() {
   );
 }
 export function StudentsPage() {
-  const [page, setPage] = useState(1),
-    [query, setQuery] = useState("");
-  const list = useRemote(`/api/students?page=${page}`, studentListSchema);
+  const { filters, setFilters } = useStudentFilters();
+  const [version, setVersion] = useState(0);
+  const [result, setResult] = useState<{
+    key: string;
+    data?: ReturnType<typeof studentListSchema.parse>;
+    error?: string;
+  }>();
+  const key = JSON.stringify([filters, version]);
+  useEffect(() => {
+    const controller = new AbortController();
+    const timer = setTimeout(
+      () => {
+        http("/api/students/list", studentListSchema, filters, controller.signal)
+          .then((data) => {
+            if (!controller.signal.aborted) setResult({ key, data });
+          })
+          .catch((error) => {
+            if (!controller.signal.aborted) setResult({ key, error: codeOf(error) });
+          });
+      },
+      filters.q ? 300 : 0,
+    );
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [filters, key]);
+  const data = result?.key === key ? result.data : undefined;
+  const error = result?.key === key ? result.error : undefined;
+  const resultsHeading = useRef<HTMLHeadingElement>(null);
+  const focusResults = useRef(false);
+  useLayoutEffect(() => {
+    if (data && focusResults.current) {
+      resultsHeading.current?.focus();
+      focusResults.current = false;
+    }
+  }, [data]);
+  function change(fields: Partial<StudentListFilters>) {
+    focusResults.current = false;
+    setFilters((current) => ({ ...current, ...fields, page: 1 }));
+  }
+  function page(number: number) {
+    focusResults.current = true;
+    setFilters((current) => ({ ...current, page: number }));
+  }
+  const pager = data && (
+    <nav className="actions pagination" aria-label={t.pagination}>
+      <Button variant="secondary" disabled={data.page === 1} onClick={() => page(data.page - 1)}>
+        {ptBR.occurrences.previous}
+      </Button>
+      <span>{t.pageOf(data.page, data.totalPages)}</span>
+      <Button
+        variant="secondary"
+        disabled={data.page >= data.totalPages}
+        onClick={() => page(data.page + 1)}
+      >
+        {ptBR.occurrences.more}
+      </Button>
+    </nav>
+  );
   return (
     <section className="task-page">
       <h1>{t.title}</h1>
@@ -37,49 +100,72 @@ export function StudentsPage() {
       <Link className="button primary" to="/alunos/novo">
         {t.newStudent}
       </Link>
-      <TextField label={t.search} value={query} onChange={(e) => setQuery(e.target.value)} />
-      {!list.data ? (
-        <LoadState error={list.error} retry={list.refresh} />
+      <form onSubmit={(event) => event.preventDefault()}>
+        <fieldset className="student-filters">
+          <legend>{t.filters}</legend>
+          <TextField
+            label={t.search}
+            hint={t.searchHelp}
+            value={filters.q}
+            maxLength={200}
+            onChange={(e) => change({ q: e.target.value })}
+          />
+          <StudentClassFilter value={filters.classId} onChange={(classId) => change({ classId })} />
+          <SelectField
+            label={t.statusFilter}
+            value={filters.status}
+            onChange={(status) => change({ status: status as StudentListFilters["status"] })}
+          >
+            <option value="all">{t.allStatuses}</option>
+            <option value="active">{t.onlyActive}</option>
+            <option value="inactive">{t.onlyInactive}</option>
+          </SelectField>
+          <Button variant="quiet" onClick={() => change(studentListFiltersSchema.parse({}))}>
+            {t.clearFilters}
+          </Button>
+        </fieldset>
+      </form>
+      {!data ? (
+        error ? (
+          <LoadState
+            error={error}
+            retry={() => {
+              focusResults.current = true;
+              setVersion((v) => v + 1);
+            }}
+          />
+        ) : (
+          <p role="status">{t.loading}</p>
+        )
       ) : (
         <>
-          {!list.data.items.length && <p>{t.empty}</p>}
+          <h2 ref={resultsHeading} tabIndex={-1}>
+            {t.results}
+          </h2>
+          <p role="status">{t.resultCount(data.total, data.pageSize)}</p>
+          {pager}
+          {!data.items.length && <p>{t.empty}</p>}
           <ul className="school-list">
-            {list.data.items
-              .filter((s) =>
-                s.fullName.toLocaleLowerCase("pt-BR").includes(query.toLocaleLowerCase("pt-BR")),
-              )
-              .map((s) => (
-                <li key={s.id} className="task-card">
+            {data.items.map((s) => (
+              <li key={s.id} className="task-card">
+                <h2>
                   <Link className="text-link" to={`/alunos/${s.id}`}>
                     {s.fullName}
                   </Link>
-                  <p>{s.active ? t.active : t.inactive}</p>
-                </li>
-              ))}
+                </h2>
+                <p>
+                  {s.className && s.classYear && s.classShift
+                    ? t.classLabel(s.className, s.classYear, t.shifts[s.classShift])
+                    : t.noClass}
+                </p>
+                <p>{s.active ? t.active : t.inactive}</p>
+                <Link className="button secondary" to={`/alunos/${s.id}/editar`}>
+                  {t.editStudent}
+                </Link>
+              </li>
+            ))}
           </ul>
-          <div className="actions">
-            <Button
-              variant="secondary"
-              disabled={page === 1}
-              onClick={() => {
-                setPage(page - 1);
-                setQuery("");
-              }}
-            >
-              {ptBR.occurrences.previous}
-            </Button>
-            <span>{ptBR.occurrences.page(page)}</span>
-            <Button
-              variant="secondary"
-              disabled={list.data.items.length < 100}
-              onClick={() => {
-                setPage(page + 1);
-                setQuery("");
-              }}
-            >
-              {ptBR.occurrences.more}
-            </Button>
-          </div>
+          {!!data.items.length && pager}
         </>
       )}
     </section>

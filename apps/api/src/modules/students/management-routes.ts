@@ -6,6 +6,7 @@ import {
   schoolClassInputSchema,
   studentCreateSchema,
   studentInputSchema,
+  studentListFiltersSchema,
   transferSchema,
 } from "@coordenafacil/shared";
 import type { FastifyInstance } from "fastify";
@@ -20,6 +21,7 @@ export const studentManagementRoutes = [
   { method: "POST", url: "/api/school-classes/:id/edit", action: "student.manage" },
   { method: "POST", url: "/api/school-classes/:id/delete", action: "student.manage" },
   { method: "GET", url: "/api/students", action: "student.view" },
+  { method: "POST", url: "/api/students/list", action: "student.view" },
   { method: "POST", url: "/api/students", action: "student.manage" },
   { method: "GET", url: "/api/students/:id/details", action: "student.view" },
   { method: "POST", url: "/api/students/:id/edit", action: "student.manage" },
@@ -54,6 +56,9 @@ export function registerStudentManagement(app: FastifyInstance, db: Database) {
       .parse(req.query);
     return service.list(authenticatedUser(req), page);
   });
+  app.post("/api/students/list", view, (req) =>
+    service.list(authenticatedUser(req), studentListFiltersSchema.parse(req.body)),
+  );
   app.post("/api/students", manage, (req, reply) => {
     reply.code(201);
     return service.create(authenticatedUser(req), studentCreateSchema.parse(req.body));

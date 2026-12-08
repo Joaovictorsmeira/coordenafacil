@@ -555,6 +555,17 @@ dialog::backdrop {
   display: grid;
   gap: 1rem;
 }
+.student-filters {
+  margin-block: 1.5rem;
+  padding: 1rem;
+  border: 0.08rem solid var(--line);
+  border-radius: var(--radius);
+  min-inline-size: 0;
+}
+.student-filters legend {
+  padding-inline: 0.4rem;
+  font-weight: 600;
+}
 .school-list > li {
   padding: 1.2rem;
   border: 0.08rem solid var(--line);
