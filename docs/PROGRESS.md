@@ -598,3 +598,14 @@ Checkpoint de navegador — Codex / GPT-6
 Checkpoint de integridade — Codex / GPT-6
 - Reproduzido um caso em que o commit já ocorreu e somente sua confirmação se perdeu: a limpeza anterior removia o arquivo de um atestado válido. O novo teste falhou antes, com FILE_STORAGE_UNAVAILABLE no reenvio/download, e passou após consultar a existência dos metadados antes de remover o objeto.
 - Em incerteza de conexão com o banco, o objeto privado é preservado; em rollback confirmado, a limpeza continua funcionando. O reenvio recupera o mesmo atestado sem duplicar ou perder o arquivo. Suíte de atestados passou com dezoito testes; nova verificação completa em fechamento. Reconciliação de resíduos privados não referenciados fica vinculada à futura retenção do Bloco 13.
+
+Plano de correção da atualização PWA — Codex / GPT-6
+1. O humano relatou que a interface fica uma versão atrás após deploy e pediu comandos claros.
+2. Consulta HTTP pública confirmou que o bundle publicado já contém /atestados e /documentos; o Git remoto está em d8a4ba8.
+3. Identificado registerType=prompt com registerSW sem onNeedRefresh: o worker novo fica aguardando sem botão na tela.
+4. Exibir aviso persistente com Atualizar aplicativo, orientando salvar antes de atualizar, sem recarregar automaticamente formulários.
+5. Cobrir aviso/ação com regressão e conferir build, testes e fluxo no navegador; documentar comandos exatos e publicação da correção.
+Checkpoint PWA — Codex / GPT-6
+- Regressão real reproduzida: foi instalado um service worker novo a partir de uma mudança no sw.js do build local; registration.waiting ficou verdadeiro, mas não havia botão. O e2e falhou antes em Atualizar aplicativo invisível.
+- Implementados onNeedRefresh, aviso acessível com orientação para salvar e atualização somente por ação explícita. O mesmo e2e passou, preservando um nome fictício ainda não salvo até a confirmação e verificando a troca do worker/recarregamento depois do clique.
+- Os oito e2e de login/casco PWA e o novo cenário passaram (nove no total), incluindo axe no aviso. Testes web (12), tipos de todo o workspace e build aprovados. Verificação completa em execução; sem mudança de banco, API ou permissões.

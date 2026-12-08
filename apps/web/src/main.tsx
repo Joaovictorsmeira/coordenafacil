@@ -5,7 +5,9 @@ import { BrowserRouter } from "react-router-dom";
 import "@fontsource/atkinson-hyperlegible-next/latin-400.css";
 import "@fontsource/atkinson-hyperlegible-next/latin-600.css";
 import { App } from "./app.tsx";
+import { AppUpdateNotice } from "./components/app-update-notice.tsx";
 import { ErrorBoundary } from "./components/error-boundary.tsx";
+import { appUpdates } from "./lib/app-update.ts";
 import "./style.css";
 
 const root = document.getElementById("root");
@@ -17,9 +19,14 @@ createRoot(root).render(
   <ErrorBoundary>
     <QueryClientProvider client={client}>
       <BrowserRouter>
+        <AppUpdateNotice />
         <App />
       </BrowserRouter>
     </QueryClientProvider>
   </ErrorBoundary>,
 );
-registerSW();
+const updateSW = registerSW({
+  onNeedRefresh() {
+    appUpdates.offer(() => updateSW(true));
+  },
+});
