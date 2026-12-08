@@ -8,19 +8,49 @@
 
 ## 1. Estado atual (sobrescreva a cada sessão)
 
-- **Último bloco concluído:** 4 — Ocorrências com acompanhamento
-- **Bloco atual:** nenhum em andamento. Revisão da seleção de aluno concluída; entrada manual adiada pelo humano.
-- **Última tag:** `block-04-ux-done` (revisão da seleção; `block-04-done` preservada).
-- **Último checkpoint de implementação:** `1377baf`
-- **Saúde:** revisão passou em `pnpm check` com 186 testes e build, 14 e2e completos e um novo cenário de debounce e teclado executado isoladamente. `pnpm audit` sem vulnerabilidades.
-- **Próximo passo:** Bloco 5 — Publicação de demonstração com Supabase e Render, quando o humano mandar seguir. Avaliar a entrada manual na etapa de alunos e turmas.
+- **Último bloco concluído:** 5 — Publicação de demonstração com Supabase e Render
+- **Bloco atual:** 5 concluído; Bloco 6 já autorizado pelo humano e implementado em sua branch, aguardando a escolha sobre entrada manual.
+- **Última tag:** `block-05-done`
+- **Último checkpoint de implementação:** `3f099a2`
+- **Saúde:** Bloco 5 verificado com 207 testes e build, 17 e2e locais anteriores, 2 e2e contra a URL publicada e exposição de 11 tabelas bloqueada. Abertura após intervalo de 15 minutos verificada. Auditoria sem vulnerabilidades. A branch do Bloco 6 também passou com 233 testes e 21 e2e.
+- **Próximo passo:** continuar na branch block-06-students-classes. Cadastro, turmas, transferência e CSV passaram nos testes; a escolha D-006 sobre entrada manual ainda aguarda resposta. A avaliação presencial e a decisão de offline seguem pendentes do humano, sem impedir o avanço autorizado do código.
 - **Ambiente local:** Docker Desktop 4.101.0 com Docker Engine 29.10.1. O PostgreSQL 17 aceita conexões independentes nos bancos de desenvolvimento e de teste.
 
 ### Em andamento (checkpoints da sessão atual)
 
 > Atualize em cada checkpoint. Se a cota acabar, a outra ferramenta continua daqui.
 
-Nenhuma atividade em andamento. O humano decidiu adiar o preenchimento manual para a etapa de alunos e turmas. A estratégia de vincular esses registros ao histórico será definida nessa etapa. A revisão atual fica restrita às sugestões automáticas e à seleção sem repetição.
+Plano do Bloco 5
+1. Conferir documentação oficial de Render e Supabase e as proteções existentes.
+2. Criar render.yaml para um serviço Node, com ambiente demo e segredos externos.
+3. Verificar fallback SPA, cache e recusa de armazenamento local em ambientes publicados.
+4. Implementar verificador de exposição pela chave pública, com falha segura.
+5. Preparar teste remoto com E2E_BASE_URL reutilizando o caso completo e busca.
+6. Escrever docs/deploy.md com configuração, migrations, dados fictícios e retomada.
+7. Executar verificações locais e registrar os passos que o humano deve fazer.
+8. Após receber a URL, validar fumaça e exposição no serviço publicado antes de concluir o bloco.
+
+O humano autorizou iniciar o Bloco 5. Os passos de criação de contas e uso dos painéis são dele, conforme AGENTS.md e o próprio bloco. A implementação local será preparada antes dessa passagem. A entrada manual continua adiada para a etapa de alunos e turmas.
+
+Checkpoint de preparação
+- render.yaml preparado para serviço único, Node 26, pnpm fixo, ambiente demo, segredos externos e publicação manual. Início usa Node diretamente; migrations continuam explícitas.
+- Verificador de exposição preparado com chave pública validada, onze tabelas, falha segura e ausência de conteúdo/segredos no resultado. Cache e fallback SPA cobertos, incluindo correção de /health/* que antes podia receber HTML.
+- Fumaça reutiliza os fluxos originais e E2E_BASE_URL seleciona somente os dois cenários publicados, com guarda de ambiente demo e sem abrir banco remoto. Os dois cenários passaram na execução local.
+- docs/deploy.md contém o roteiro para o humano. Ele publicou o código no GitHub; origin e origin/block-05-demo-deploy estão configurados. A URL pública fornecida é https://coordenafacil.onrender.com.
+- A primeira execução e2e passou em 16 cenários e atingiu o orçamento total de 30 segundos no teste antigo de primeira abertura, durante axe/foco antes do login. Esse orçamento foi ampliado para 60 segundos para inicialização fria; asserções e tempos de espera individuais foram preservados. A repetição passou nos 17 cenários, incluindo a fumaça sobre servidor local. pnpm check passou com 203 testes e build; auditoria sem vulnerabilidades.
+- A seleção remota foi conferida com E2E_BASE_URL e Playwright --list: somente os dois cenários publicados aparecem. Testes unitários verificaram que o setup remoto não chama o banco de testes nem migrations, e recusa ambiente production e contas fora de demo.example.
+
+Fechamento publicado
+- O humano preparou Supabase e Render. Os dois testes publicados passaram em https://coordenafacil.onrender.com; faixa demo, registro/acompanhamento e busca com acentos/erro confirmados.
+- O verificador confirmou as onze tabelas inacessíveis pela chave pública. Nenhum segredo foi registrado no repositório. O endpoint do pooler indica us-west-2; a região de Virginia continua sendo a definida no Blueprint do Render, sem inspeção do painel pela ferramenta.
+- Após mais de quinze minutos sem acesso da ferramenta, a primeira abertura mostrou O sistema está acordando e chegou ao login em cerca de 4,1 segundos, sem página em branco. Não foram criados pings de manutenção.
+- Merge local e tag block-05-done; sem push. A avaliação com pessoas da escola e a confirmação sobre offline permanecem tarefas humanas em docs/AVALIACAO.md.
+
+Suporte à configuração publicada — Codex / GPT-6
+- Plano da correção: confirmar o destino sem expor segredos, reproduzir a carga de ambiente em um diretório temporário, cobrir os comandos documentados com teste sem rede, substituir --run por execução direta e entregar ao humano os comandos corretos antes da validação remota.
+- O humano informou que o Render iniciou após corrigir o comando de build e o AUTH_SECRET. A URL fornecida respondeu /health 200 e /api/public/config com environment=demo em consulta independente.
+- A primeira tentativa humana de migration parou antes de conectar porque .env.demo não existia. Foi criado um modelo local ignorado pelo Git, com DATABASE_URL, AUTH_SECRET e chave pública vazios para preenchimento pelo humano com os valores dos painéis. Nenhuma migration remota foi executada pela ferramenta e nenhum segredo foi registrado neste documento.
+- Diagnóstico posterior confirmou que .env.demo aponta ao projeto Supabase informado, mas nenhuma tabela existe em public ou drizzle. Uma reprodução isolada confirmou que node --env-file=.env.demo --run ignora o arquivo no Node 26.13.1; a chamada direta carrega o ambiente correto. Assim, os sucessos anteriores e ADMIN_EXISTS não comprovaram a preparação remota. O roteiro foi corrigido para invocar os scripts diretamente; testes executam esses comandos com configuração temporária inválida, sem acessar banco ou rede.
 
 Checkpoint da seleção
 - Sugestões automáticas após duas letras e pausa de 300 ms, com cancelamento da busca anterior e nova tentativa em falha.
@@ -47,7 +77,7 @@ Verificação do Bloco 4 original
 | 2 | Login, permissões e auditoria | ✅ concluído | Codex / GPT-6.1-sol | 2026-12-07 | `block-02-done` |
 | 3 | Fundação da interface | ✅ concluído | Codex / GPT-6.1-sol | 2026-12-07 | `block-03-done` |
 | 4 | Ocorrências com acompanhamento (caso fictício completo) | ✅ concluído | Codex / GPT-6 | 2026-12-07 | `block-04-done` |
-| 5 | Publicação de demonstração (Supabase + Render) | ⬜ | | | |
+| 5 | Publicação de demonstração (Supabase + Render) | ✅ concluído e validado na URL pública | Codex / GPT-6 | 2026-12-08 | `block-05-done` |
 | 6 | Alunos, turmas, transferência e importação CSV | ⬜ | | | |
 | 7 | Documentos em PDF com verificação (inclui Relatório/Ata) | ⬜ | | | |
 | 8 | Atestados | ⬜ | | | |
@@ -118,7 +148,16 @@ Todos os textos estão em strings/pt-BR.ts. O teste AST de JSX acusa texto visí
 Para um arquivo, use `pnpm --filter @coordenafacil/api test src/db/model.test.ts`. O helper apps/api/test/database.ts disponibiliza bancos temporários para novas suítes. A matriz de papéis e ausência de sessão é gerada nas suítes auth/auth.test.ts e modules/occurrences/occurrences.test.ts, esta última cobrindo também students. Um teste compara o catálogo completo com as rotas registradas para detectar rotas sem cobertura. Todos os papéis podem consultar alunos mínimos; a busca POST também exige CSRF. policies/policies.test.ts cobre todas as ações e papéis, inclusive autoria, janela de edição e retirada por possível duplicidade. A API executa arquivos de teste em sequência para evitar disputa entre hashes Argon2 reais, preservando os parâmetros, asserções e prazos dos testes. `pnpm e2e` verifica o serviço compilado no navegador.
 
 ### Publicação (Supabase + Render)
-_(preencher no Bloco 5: URL da demonstração, região escolhida, como migrar, como retomar o projeto pausado, variáveis no Render — **nomes, nunca valores**)_
+
+Preparação local do Bloco 5 concluída e testada. render.yaml define um único Web Service gratuito em Virginia, Node 26, pnpm 10.34.9 instalado no build, APP_ENV=demo, NODE_ENV=production, HOST=0.0.0.0 e STORAGE_DRIVER=supabase. DATABASE_URL e AUTH_SECRET são preenchidos no painel com sync:false. O serviço acompanha a branch do Blueprint, com auto deploy desligado. O build inclui dependências de desenvolvimento para compilar; o início usa node apps/api/dist/server.js. Migrations e seed são comandos explícitos. O serviço não cria contas nem executa migrations ao subir.
+
+O roteiro docs/deploy.md orienta GitHub, Supabase, pooler de sessão com SSL, conta inicial, seed, Data API desativada, configuração Render, retomada e verificação. O humano publicou origin/block-05-demo-deploy no GitHub. URL do Render e região efetiva do Supabase ainda estão pendentes. Nenhuma credencial foi solicitada pela conversa ou salva no repositório. Não há upload neste bloco; não foi adicionada chave de serviço ou bucket.
+
+pnpm check:exposure usa SUPABASE_URL e SUPABASE_ANON_KEY do ambiente, aceitando somente chave pública anon ou publishable e host HTTPS do Supabase. Valida a chave pela configuração pública antes de testar as onze tabelas. Faz leituras limitadas de id/key, recusa redirecionamentos e falha em exposição, acesso mesmo vazio, chave inválida, falha de rede ou resultado inconclusivo. O teste compara o inventário com o schema. Conteúdo, URL e chaves não são impressos. Essa verificação não adiciona Supabase Auth ao aplicativo.
+
+E2E_BASE_URL seleciona somente e2e/published.spec.ts. O setup exige ambiente demo antes das ações e não abre banco nem executa migrations. Os dois cenários reutilizam e2e/flows/occurrence-case.ts, com o caso completo e a busca com acentos/erro. Traces ficam desligados no modo remoto. Sem E2E_BASE_URL, os mesmos cenários rodam no PostgreSQL local junto da suíte normal. E2E_TEACHER_EMAIL, E2E_COORDINATION_EMAIL e E2E_PASSWORD podem fornecer credenciais fictícias específicas; e-mails são limitados ao domínio demo.example.
+
+A aplicação mostra a recuperação de conexão quando o casco já carregou. Na primeira visita observada após mais de quinze minutos sem acesso da ferramenta, o texto O sistema está acordando apareceu e o login ficou pronto em cerca de 4,1 segundos. Em outras visitas, o Render ainda pode exibir sua própria página antes de entregar o HTML. Não há pings para manter serviços acordados.
 
 ### Offline, duplicidade e voz
 O Bloco 3 prepara somente o casco PWA. VitePWA gera o manifesto e o service worker com runtime Workbox embutido. O precache contém HTML, JavaScript, CSS, fontes WOFF2 e ícone. Navegações para API e health são excluídas do fallback, e não há cache de respostas da API. Offline com registros e sincronização fica para o Bloco 9, sujeito à confirmação da escola.
@@ -171,6 +210,7 @@ Decisões grandes ganham arquivo próprio em `docs/adr/NNNN-titulo.md`.
 | `vite-plugin-pwa`, `workbox-window` | 3 | Manifesto, precache e registro do casco PWA | Service worker manual |
 | `@fontsource/atkinson-hyperlegible-next` | 3 | Fonte legível hospedada na mesma origem | Consulta a fonte de terceiros |
 | glob 14.0.6 na dependência do workbox-build | 3 | Corrigir quatro alertas moderados de glob/minimatch. Build e precache foram verificados após o override | Manter as versões vulneráveis pedidas pelo Workbox |
+| yaml 2.9.1 | 5 | Validar o render.yaml com parser YAML real nos testes | Comparação textual que não validaria a estrutura |
 
 ---
 
@@ -187,6 +227,8 @@ Decisões grandes ganham arquivo próprio em `docs/adr/NNNN-titulo.md`.
 ## 7. Pendências do humano (fora do código)
 
 **Revisão do Bloco 4:** nenhuma pendência humana. A entrada manual foi adiada. A busca automática e a remoção de repetições estão implementadas e testadas.
+
+**Bloco 5:** publicação e validação concluídas. Aplicar a primeira avaliação com participantes e confirmar a necessidade de offline pelo roteiro de docs/AVALIACAO.md. O humano autorizou seguir ao Bloco 6 enquanto essas tarefas externas ficam pendentes. Não enviar segredos pela conversa.
 
 **Agora (antes ou junto do Bloco 0):**
 - [ ] **Descobrir se a escola-piloto é estadual (usa o SIGE)** e **o que a coordenação ainda faz fora do SIGE** (papel, Word, mensagens, boca a boca). Essa resposta decide o recorte do projeto.
@@ -220,6 +262,20 @@ Decisões grandes ganham arquivo próprio em `docs/adr/NNNN-titulo.md`.
 
 ## 8. Diário (entrada mais recente no topo)
 
+### 2026-12-08 — Bloco 5 concluído e validado — Codex / GPT-6
+
+Após o humano executar os comandos diretos corrigidos, a fumaça publicada passou nos dois cenários: caso completo em três telas e busca com acentos/erro de digitação. O verificador passou com onze tabelas inacessíveis pela chave pública. Uma abertura após quinze minutos sem acessos da ferramenta mostrou a mensagem de recuperação e chegou ao login em aproximadamente 4,1 segundos. O endpoint fornecido indica pooler us-west-2; a região do Render segue Virginia no Blueprint, sem acesso da ferramenta ao painel.
+
+O Bloco 5 já tinha 207 testes e build aprovados e 17 e2e locais. A auditoria atual não encontrou vulnerabilidades. O fechamento faz merge sem fast-forward na main e tag block-05-done, sem push. O humano autorizou avançar ao Bloco 6, cujas entregas de cadastro, turmas, transferência e CSV estão em branch própria com 233 testes e 21 e2e aprovados; a pergunta da entrada manual continua pendente. Avaliação presencial e decisão de offline não foram simuladas pela ferramenta.
+
+### 2026-12-08 — Correção dos comandos da demonstração — Codex / GPT-6
+
+O humano forneceu https://coordenafacil.onrender.com/entrar e informou que o Supabase continuava sem tabelas após os comandos anteriores. A consulta HTTP confirmou /health 200 e APP_ENV demo; uma consulta somente aos metadados PostgreSQL confirmou o projeto configurado em .env.demo e ausência de tabelas em public/drizzle, sem imprimir credenciais ou registros.
+
+Uma reprodução isolada no Node 26.13.1 demonstrou que --env-file combinado com --run não carrega o arquivo para o script chamado, permitindo o uso posterior do .env local. O roteiro passou a chamar diretamente scripts/database.ts e scripts/check-supabase-exposure.ts. Quatro novos testes executam os comandos do roteiro com ambientes temporários e validam as recusas antes de qualquer conexão. Falharam antes da correção e passaram depois. pnpm check passou com 207 testes e build. Sem alteração de dependências ou interface; e2e não foi repetido.
+
+Nenhuma escrita remota foi feita pela ferramenta. O humano deve executar os comandos corrigidos de migration, conta inicial e seed antes da fumaça publicada, da checagem de exposição e da conclusão do bloco.
+
 > **Modelo de entrada** (copie e preencha ao fim de cada sessão ou bloco):
 
 ```
@@ -250,6 +306,24 @@ Decisões grandes ganham arquivo próprio em `docs/adr/NNNN-titulo.md`.
 ```
 
 ### Entradas
+
+### 2026-12-08 — Orientação de configuração no Render — Codex / GPT-6
+
+O humano informou que publicou o código no GitHub e pediu instruções mais claras para os campos do Render. O roteiro recebeu a ordem explícita Supabase antes da publicação e uma seção para New → Web Service, com Name, Node, branch, região, raiz vazia, Free, comandos completos, health check e cada variável. A alternativa Blueprint foi separada para não misturar os formulários. Ainda não foram informados o endereço do repositório, a configuração do banco ou a URL do serviço. Esta alteração é só de documentação; a validação publicada continua pendente.
+
+### 2026-12-08 — Bloco 5, preparação local concluída — Codex / GPT-6
+
+O humano autorizou iniciar o próximo bloco. Foi criado render.yaml para um único Web Service Node, com plano Free, Virginia, Node 26, pnpm fixado no build, APP_ENV=demo, armazenamento supabase, health check e segredos preenchidos no painel. Publicação automática fica desligada. O comando de início usa Node diretamente e migrations/seed continuam explícitos. A documentação oficial dos provedores foi consultada e vinculada em docs/deploy.md.
+
+O verificador check:exposure valida a chave pública antes de verificar as onze tabelas e recusa dados, tabela acessível mesmo vazia, rede indisponível e resultado inconclusivo. Também recusa chaves de serviço e URLs que poderiam encaminhar credenciais a outro destino. O comando não imprime URL, chave ou conteúdo. Seus testes incluem cobertura do inventário do schema e saída de erro do processo real. Não há SDK ou autenticação Supabase na aplicação.
+
+Os testes de publicação verificam YAML real, SPA, cache, /health/* fora do fallback e encerramento do processo com armazenamento local em demo/production. O fallback de /health/* foi corrigido. Os fluxos e2e do caso completo e da busca foram extraídos para helper compartilhado, preservando as asserções e contagem. E2E_BASE_URL seleciona apenas os dois testes publicados, com guarda de ambiente demo e sem inicializar banco ou migrations. Isso foi testado e a seleção de dois cenários foi confirmada por --list.
+
+pnpm check passou com 203 testes Vitest e build, pnpm e2e passou com 17 cenários locais e pnpm audit não encontrou vulnerabilidades. Uma primeira execução e2e atingiu o tempo total do teste antigo de abertura fria durante axe/foco, antes do login. O orçamento total desse cenário passou de 30 para 60 segundos, mantendo asserções e tempos individuais; a repetição completa passou. A única dependência nova é yaml 2.9.1 para validar o Blueprint. Permanecem os avisos conhecidos de use client no build.
+
+Código salvo em 6fd6ad8, na branch block-05-demo-deploy. A parte humana está pronta para execução em docs/deploy.md. O repositório ainda não tem remoto e nenhum serviço foi criado, configurado ou acessado pela ferramenta. Sem URL pública, não foram feitas fumaça remota, exposição real, validação das extensões no Supabase ou observação de retomada após ociosidade. A primeira visita fria pode mostrar a página do Render antes do HTML da aplicação, limitação registrada no roteiro.
+
+Continuar nesta branch depois que o humano executar o roteiro e fornecer a URL. Usar as variáveis guardadas localmente para a exposição, sem pedir segredos no chat. Registrar resultados, região efetiva e URL; concluir o bloco somente após os critérios publicados passarem. Sem merge, tag block-05-done ou push nesta etapa, conforme a passagem humana exigida pelo bloco.
 
 ### 2026-12-07 — Revisão da seleção de aluno concluída — Codex / GPT-6
 

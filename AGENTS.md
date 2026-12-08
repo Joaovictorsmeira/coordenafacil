@@ -111,6 +111,7 @@ Detalhes e limites em `docs/BLUEPRINT.md` §9 e §14. O resumo que você **não 
 | `pnpm dev` | sobe API e web em modo desenvolvimento |
 | `pnpm check` | formatação + lint + tipos + testes unitários e de integração + build |
 | `pnpm e2e` | testes ponta a ponta (Playwright) |
+| `pnpm check:exposure` | verifica as tabelas pela chave pública do Supabase; exige SUPABASE_URL e SUPABASE_ANON_KEY e falha se houver exposição ou resultado inconclusivo |
 
 ## 8. Passagem de bastão entre ferramentas
 

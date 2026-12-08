@@ -1,0 +1,174 @@
+# Publicar a demonstração com Supabase e Render
+
+Este roteiro usa somente dados fictícios. O Bloco 5 será concluído depois de validar a URL publicada. A preparação local está na branch `block-05-demo-deploy`.
+
+## Ordem dos passos
+
+Prepare o banco no Supabase antes de finalizar a publicação no Render. Você pode preencher o formulário do Render antes, mas precisa de DATABASE_URL do Supabase, do segredo AUTH_SECRET e das migrations aplicadas para o sistema funcionar. Se o código já está no GitHub, continue na seção 2. A seção 5 mostra tanto a configuração automática por Blueprint quanto os campos da tela Web Service.
+
+## 1. Preparar o repositório
+
+Crie suas contas no GitHub, Supabase e Render, se ainda não tiver. Publique o repositório no GitHub, preservando `.gitignore`. Antes de enviar, confira `git status` e garanta que nenhum arquivo `.env` esteja incluído. A ferramenta não faz push automaticamente.
+
+Se ainda não houver remoto configurado, depois de criar um repositório vazio no seu GitHub execute você mesmo, substituindo o endereço pelo seu:
+
+```powershell
+git remote add origin https://github.com/SEU_USUARIO/coordenafacil.git
+git push -u origin block-05-demo-deploy
+```
+
+O Render deve receber o commit que contém `render.yaml`. Enquanto o Bloco 5 estiver na branch de preparação, publique e selecione `block-05-demo-deploy` no Blueprint. O serviço acompanha a branch escolhida para o Blueprint. Ao concluir e fazer merge, altere a branch do serviço para `main` no painel. [Branch do Blueprint](https://render.com/docs/blueprint-spec).
+
+Na máquina local, mantenha Node.js 26 e pnpm 10.34.9. Execute `pnpm install --frozen-lockfile` e `pnpm build`. Os testes de integração continuam usando somente o PostgreSQL local do Docker.
+
+## 2. Criar o projeto no Supabase
+
+Crie um projeto dedicado à demonstração. Escolha São Paulo, se disponível, ou a região mais próxima do Brasil indicada no painel. Guarde a senha do banco em um gerenciador de senhas. [Regiões disponíveis](https://supabase.com/docs/guides/platform/regions).
+
+Na seção **Data API**, desative **Enable Data API**. O aplicativo acessa o PostgreSQL pelo servidor. As migrations também habilitam RLS sem políticas e revogam acesso de `anon` e `authenticated`. O controle do painel complementa essas proteções. [Documentação da Data API](https://supabase.com/docs/guides/api/securing-your-api).
+
+Em **Connect**, escolha **Session pooler**, normalmente na porta 5432, e copie a URI PostgreSQL completa. Preserve o usuário com o identificador do projeto. Substitua o marcador da senha pela senha do banco, codificando caracteres especiais na URI. Use a opção SSL indicada no painel, com `sslmode=require`. O pooler de sessão permite IPv4 e é compatível com as conexões persistentes e prepared statements usados aqui. [Conexão PostgreSQL](https://supabase.com/docs/guides/database/connecting-to-postgres).
+
+O código atual ainda não envia arquivos. `STORAGE_DRIVER=supabase` reserva o armazenamento publicado para o serviço privado que será implementado com os anexos. Não é necessário criar bucket nem fornecer chave de serviço neste bloco. A autenticação dos usuários continua sendo a do CoordenaFácil.
+
+## 3. Guardar a configuração local da demonstração
+
+Crie `.env.demo` na raiz, usando os nomes abaixo. Esse arquivo é ignorado pelo Git. Preencha os valores somente no seu computador e no painel indicado. Não envie segredos pela conversa.
+
+```dotenv
+APP_ENV=demo
+STORAGE_DRIVER=supabase
+DATABASE_URL=URI_DO_SESSION_POOLER_COM_SSL
+AUTH_SECRET=
+SUPABASE_URL=https://IDENTIFICADOR.supabase.co
+SUPABASE_ANON_KEY=CHAVE_PUBLICA_DO_PROJETO
+ADMIN_NAME=Direção Fictícia
+ADMIN_EMAIL=administracao@demo.example
+```
+
+Para gerar `AUTH_SECRET`, execute localmente `node -e "process.stdout.write(require('node:crypto').randomBytes(48).toString('base64url'))"` e guarde o resultado. A chave pública vem de **API Keys**, como chave `sb_publishable_…` ou a chave legada `anon`. O verificador recusa `service_role` e `sb_secret_…`. Esses dois campos SUPABASE são usados apenas pela verificação de exposição, fora do navegador. [Chaves da API](https://supabase.com/docs/guides/getting-started/api-keys).
+
+## 4. Aplicar migrations e criar os exemplos
+
+Na raiz do projeto, os comandos abaixo executam os scripts diretamente e carregam `.env.demo`. Não combine `--env-file` com `node --run`: essa combinação não carregou as variáveis do arquivo na versão de Node validada e permitiu que o script seguinte usasse o `.env` local. A execução direta evita esse desvio de banco.
+
+```powershell
+node --env-file=.env.demo scripts/database.ts migrate
+node --env-file=.env.demo scripts/database.ts admin
+node --env-file=.env.demo scripts/database.ts seed
+node --env-file=.env.demo scripts/check-supabase-exposure.ts
+```
+
+No banco vazio, `admin:create` cria a primeira direção e mostra uma senha provisória uma vez. Guarde-a e troque-a no primeiro acesso. Se uma direção já existir, o comando devolve `ADMIN_EXISTS`; use a conta existente. O seed acrescenta as seis contas fictícias e os casos do roteiro, preservando registros existentes. As contas e a senha de demonstração estão no README.
+
+O resultado esperado da exposição é **11 tabelas inacessíveis pela chave pública**. O script valida a chave pela configuração pública do serviço antes de testar as tabelas. Ele consulta somente uma coluna identificadora, limitada a uma linha, e não imprime o conteúdo. Falha se houver dados, tabela acessível mesmo vazia, chave inválida, timeout ou erro inconclusivo. O verificador não implementa login pelo Supabase.
+
+Se a verificação falhar, confira o projeto, a chave pública, a Data API e as migrations. Não considere um erro de rede como aprovação. Os testes de integração nunca devem receber essa conexão do Supabase em `TEST_DATABASE_URL`.
+
+## 5. Criar o serviço no Render
+
+### Se você abriu New → Web Service
+
+Conecte o repositório que acabou de publicar e preencha os campos abaixo. Este é o formulário em que aparecem Build Command e Start Command. [Formulário de Web Service](https://render.com/docs/web-services).
+
+| Campo no painel | Preencher com |
+|---|---|
+| Name | coordenafacil-demo |
+| Language / Runtime | Node |
+| Branch | A branch que você enviou com o código atual; se seguiu os comandos acima, block-05-demo-deploy |
+| Region | Virginia |
+| Root Directory | Deixar vazio, pois o projeto usa a raiz do repositório |
+| Instance Type / Plan | Free |
+| Auto-Deploy | Off |
+| Health Check Path, em Advanced | /health |
+
+Em **Build Command**, cole a linha inteira:
+
+```sh
+npm install --global pnpm@10.34.9 && pnpm install --frozen-lockfile --prod=false && pnpm build
+```
+
+Em **Start Command**, cole:
+
+```sh
+node apps/api/dist/server.js
+```
+
+Em **Environment Variables**, adicione uma linha por variável:
+
+| Key | Value |
+|---|---|
+| NODE_VERSION | 26 |
+| NODE_ENV | production |
+| APP_ENV | demo |
+| HOST | 0.0.0.0 |
+| STORAGE_DRIVER | supabase |
+| DATABASE_URL | A URI do Session pooler obtida no Supabase e guardada em .env.demo |
+| AUTH_SECRET | O segredo aleatório gerado na seção 3 |
+
+Depois de completar a preparação do banco das seções 2 a 4, clique em **Deploy Web Service**. A porta é fornecida pelo Render; não precisa adicionar uma variável PORT. Os dois valores secretos são preenchidos no próprio painel.
+
+### Se você abriu New → Blueprint
+
+No Render, escolha **New → Blueprint**, conecte o repositório e selecione a branch que contém a configuração. O arquivo cria um único **Web Service**, com API e interface na mesma origem. O plano é Free e a região escolhida é Virginia. [Blueprints](https://render.com/docs/blueprint-spec), [regiões](https://render.com/docs/regions).
+
+Preencha `DATABASE_URL` e `AUTH_SECRET` quando o painel solicitar. Esses campos têm `sync: false`; o arquivo não contém os valores. Em atualizações de um serviço já existente, preencha ou ajuste esses segredos manualmente no painel.
+
+Confira os demais valores do Blueprint:
+
+| Configuração | Valor |
+|---|---|
+| APP_ENV | demo |
+| NODE_ENV | production |
+| NODE_VERSION | 26 |
+| HOST | 0.0.0.0 |
+| STORAGE_DRIVER | supabase |
+| Health check | /health |
+| Build | npm install --global pnpm@10.34.9 && pnpm install --frozen-lockfile --prod=false && pnpm build |
+| Início | node apps/api/dist/server.js |
+
+O build instala também as dependências necessárias à compilação, mesmo com NODE_ENV=production. O início usa Node diretamente. A versão principal do Node está limitada a 26, e o pnpm está fixado. O serviço usa a porta fornecida pelo Render. [Node no Render](https://render.com/docs/node-version), [ferramentas de build](https://render.com/articles/pinning-nodejs-python-ruby-versions), [porta e host](https://render.com/docs/web-services).
+
+A publicação automática está desligada. Aplique migrations explicitamente antes de publicar uma versão que dependa delas; depois use **Manual Deploy**. O build e a inicialização não executam migrations nem seed.
+
+## 6. Validar o site publicado
+
+Abra a URL HTTPS indicada pelo Render. Confira a faixa **AMBIENTE DE DEMONSTRAÇÃO — dados fictícios**. Faça os três passos de teste do README, incluindo registrar, assumir, anotar, combinar retorno e resolver. Teste também uma busca por nome sem acento e com um pequeno erro.
+
+Para executar somente a fumaça HTTP contra essa URL:
+
+```powershell
+$env:E2E_BASE_URL='https://SEU-SERVICO.onrender.com'
+pnpm exec playwright test
+Remove-Item Env:E2E_BASE_URL
+node --env-file=.env.demo scripts/check-supabase-exposure.ts
+```
+
+O modo remoto verifica APP_ENV=demo antes de modificar registros, usa apenas os dois cenários publicados e não cria banco local nem executa migrations. Ele reutiliza o mesmo caso completo e o teste de busca do Bloco 4. A ocorrência criada pelo caso é excluída logicamente ao final. Os demais registros são preservados. Traces remotos ficam desativados.
+
+Por padrão, a fumaça usa `teacher1@demo.example`, `coordination@demo.example` e a senha fictícia do README. Se mudar essas credenciais de demonstração, configure `E2E_TEACHER_EMAIL`, `E2E_COORDINATION_EMAIL` e `E2E_PASSWORD` no seu ambiente local, sem colocá-las no repositório. Os e-mails devem continuar no domínio fictício `demo.example`.
+
+Depois, remova essas variáveis para voltar à suíte local. Não use E2E_BASE_URL para apontar o restante dos testes de integração a um banco remoto.
+
+Envie pela conversa apenas a URL pública e a confirmação de que os passos foram executados. A ferramenta validará a fumaça publicada e a exposição usando a configuração já guardada localmente, sem imprimir as chaves.
+
+## 7. Antes de uma apresentação
+
+Abra o Supabase e retome o projeto se estiver pausado. Aguarde o banco ficar disponível. Projetos gratuitos podem pausar após baixa atividade por sete dias. Confira novamente os limites no painel. [Pausa de projetos](https://supabase.com/docs/guides/platform/free-project-pausing).
+
+O Render gratuito suspende o serviço após 15 minutos sem tráfego; a retomada pode levar cerca de um minuto. O disco é efêmero e há uma franquia de 750 horas gratuitas por workspace ao mês. Acompanhe os limites de tráfego e build no painel. Não configure pings para manter o serviço acordado. [Limites gratuitos](https://render.com/docs/free).
+
+Teste uma abertura depois de ocioso. Se o casco PWA já estiver no aparelho, a aplicação pode mostrar **O sistema está acordando** enquanto aguarda a API. Em uma primeira visita, antes de o HTML chegar, o Render pode apresentar sua própria página de carregamento; o aplicativo não controla essa tela. Registre o comportamento real na validação publicada.
+
+O plano gratuito é destinado aos exemplos fictícios deste projeto. Antes de dados reais, cumpra o portão do BLUEPRINT, incluindo planos adequados e restauração de backup testada. Confira a cobertura do seu plano na [documentação de backups](https://supabase.com/docs/guides/platform/backups).
+
+## Registro da publicação
+
+- URL pública — https://coordenafacil.onrender.com; /health respondeu 200, /api/public/config confirmou demo e os dois cenários publicados passaram.
+- Região Supabase — us-west-2 conforme o endpoint do Session pooler fornecido pelo humano; painel não inspecionado pela ferramenta.
+- Região Render — Virginia no Blueprint, conferir no painel.
+- Migrations e exemplos — executados pelo humano; o fluxo publicado funcionou. Exposição verificada: onze tabelas inacessíveis pela chave pública.
+- Fumaça e busca com erro de digitação na URL publicada — dois cenários aprovados.
+- Abertura após ociosidade — depois de mais de quinze minutos sem acessos da ferramenta, a primeira visita mostrou O sistema está acordando e chegou ao login em cerca de 4,1 segundos. Não foram feitos pings para manter o serviço ativo.
+
+Documentação oficial consultada em 08/12/2026. Os limites e nomes das opções podem mudar. A preparação local não comprova que o serviço já está publicado.
