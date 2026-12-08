@@ -9,11 +9,11 @@
 ## 1. Estado atual (sobrescreva a cada sessão)
 
 - **Último bloco concluído:** 8 — Atestados com período, filtros e anexos privados opcionais.
-- **Bloco atual:** 8 concluído no código; publicação da versão depende dos passos humanos abaixo.
-- **Última tag:** `block-08-done` (tags dos blocos anteriores preservadas).
-- **Último checkpoint de implementação:** `2747dbb` (base bdf0a11).
+- **Bloco atual:** 8 concluído; correção do aviso de atualização do PWA concluída, aguardando publicação no Render.
+- **Última tag:** `block-08-pwa-done` (block-08-done e tags anteriores preservadas).
+- **Último checkpoint de implementação:** `848a51f` (correção PWA; núcleo do Bloco 8 em 2747dbb).
 - **Saúde:** `pnpm check` passou com 296 testes e build; `pnpm e2e` passou com 31 cenários; `pnpm audit` sem vulnerabilidades. Schema e migrations comparados sem diferenças. Assistente a 390 px/200% revisado sem rolagem horizontal. Contrato local do FileStorage passou; contrato remoto não configurado, conforme condição explícita do bloco. Bancos são exclusivamente locais e o Storage de e2e é simulado. A versão nova ainda não foi validada na URL publicada.
-- **Próximo passo:** humano executa `node --env-file=.env.demo scripts/database.ts migrate`, depois Manual Deploy da main no Render. O comando aplica migrations pendentes dos Blocos 7 e 8 em ordem. Usar Atestados com aluno/período dispensa novas chaves; anexos continuam desligados por padrão. Para habilitá-los, seguir bucket privado/chave de servidor e opção da direção em deploy.md. Após publicar, conferir as catorze tabelas e os fluxos. Bloco 9 é condicional à confirmação da dor de internet instável e não foi iniciado.
+- **Próximo passo:** publicar a main no Render com Clear build cache & deploy e conferir o commit. Abrir em janela anônima ou fechar todas as janelas antigas para carregar a correção PWA uma vez. Documentos e Atestados já responderam HTTP 200 na demonstração com conta fictícia da coordenação; o bundle publicado já continha ambas as rotas. A correção PWA não cria migration; o comando node --env-file=.env.demo scripts/database.ts migrate continua sendo o comando explícito para qualquer pendência anterior. Bucket opcional e sua checagem publicada permanecem humanos. Bloco 9 não iniciado e condicionado à confirmação da necessidade.
 - **Ambiente local:** Docker Desktop 4.101.0 com Docker Engine 29.10.1. O PostgreSQL 17 aceita conexões independentes nos bancos de desenvolvimento e de teste.
 
 ### Em andamento (checkpoints da sessão atual)
@@ -345,6 +345,14 @@ Decisões grandes ganham arquivo próprio em `docs/adr/NNNN-titulo.md`.
 
 ## 8. Diário (entrada mais recente no topo)
 
+### 2026-12-08 — Correção de atualização do PWA após deploy — Codex / GPT-6
+
+O humano relatou que Documentos só apareceu no deploy seguinte e Atestados ainda não aparecia, pedindo comandos exatos. Consulta pública confirmou o bundle com /documentos e /atestados, e a main remota em d8a4ba8. Uma sessão fictícia de coordenação confirmou HTTP 200 e listas válidas em GET /api/documents e POST /api/certificates/list; foi encerrada com logout. Nenhum dado, token ou credencial foi impresso e nenhuma migration remota foi executada. O problema reproduzido era o worker novo aguardando sem aviso: registerType=prompt estava combinado com registerSW sem onNeedRefresh.
+
+Foi criado um aviso acessível com Atualizar aplicativo e orientação para salvar o formulário antes de atualizar. O e2e instala um worker novo alterando temporariamente o sw.js compilado local, confirma registration.waiting e mantém um nome fictício não salvo no formulário. Antes da correção o teste falhou por ausência do botão; após onNeedRefresh e aviso, passou, incluindo ativação/recarregamento somente após clique e axe. O sw.js do teste é restaurado em finally. Não há atualização automática de formulários, cache de dados sensíveis ou pings periódicos.
+
+pnpm check passou com 296 testes/build; nove e2e focados (oito de login/casco e a regressão nova) passaram. Os 31 e2e completos do Bloco 8 continuam registrados na etapa anterior; nesta correção foi executada a suíte relevante ao casco/atualização. Auditoria sem vulnerabilidades; nenhuma dependência, migration, permissão ou contrato de API mudou. Comandos exatos de pasta, migration, branch/root, build/start e publicação foram documentados em deploy.md. Merge sem fast-forward na main, tag adicional block-08-pwa-done e envio autorizado ao GitHub, preservando a tag original. O usuário ainda precisa publicar a correção no Render e carregar a nova versão uma vez em janela limpa.
+
 ### 2026-12-08 — Bloco 8 concluído — Codex / GPT-6
 
 O humano autorizou avançar ao bloco de atestados. Foram criadas medical_certificates e files pela migration 0004, com RLS, revogação condicional, validações de período/observação/tamanho/MIME e índices. O registro usa aluno, período inclusivo e observação de até duzentos caracteres, sem campos de diagnóstico ou CID. Secretaria, coordenação e direção registram, filtram, consultam e excluem logicamente; professor é recusado. Listas têm dez itens por página e filtros por aluno, turma atual e sobreposição de período. Toda leitura/alteração e download é auditada, sem conteúdo.
@@ -598,3 +606,14 @@ Checkpoint de navegador — Codex / GPT-6
 Checkpoint de integridade — Codex / GPT-6
 - Reproduzido um caso em que o commit já ocorreu e somente sua confirmação se perdeu: a limpeza anterior removia o arquivo de um atestado válido. O novo teste falhou antes, com FILE_STORAGE_UNAVAILABLE no reenvio/download, e passou após consultar a existência dos metadados antes de remover o objeto.
 - Em incerteza de conexão com o banco, o objeto privado é preservado; em rollback confirmado, a limpeza continua funcionando. O reenvio recupera o mesmo atestado sem duplicar ou perder o arquivo. Suíte de atestados passou com dezoito testes; nova verificação completa em fechamento. Reconciliação de resíduos privados não referenciados fica vinculada à futura retenção do Bloco 13.
+
+Plano de correção da atualização PWA — Codex / GPT-6
+1. O humano relatou que a interface fica uma versão atrás após deploy e pediu comandos claros.
+2. Consulta HTTP pública confirmou que o bundle publicado já contém /atestados e /documentos; o Git remoto está em d8a4ba8.
+3. Identificado registerType=prompt com registerSW sem onNeedRefresh: o worker novo fica aguardando sem botão na tela.
+4. Exibir aviso persistente com Atualizar aplicativo, orientando salvar antes de atualizar, sem recarregar automaticamente formulários.
+5. Cobrir aviso/ação com regressão e conferir build, testes e fluxo no navegador; documentar comandos exatos e publicação da correção.
+Checkpoint PWA — Codex / GPT-6
+- Regressão real reproduzida: foi instalado um service worker novo a partir de uma mudança no sw.js do build local; registration.waiting ficou verdadeiro, mas não havia botão. O e2e falhou antes em Atualizar aplicativo invisível.
+- Implementados onNeedRefresh, aviso acessível com orientação para salvar e atualização somente por ação explícita. O mesmo e2e passou, preservando um nome fictício ainda não salvo até a confirmação e verificando a troca do worker/recarregamento depois do clique.
+- Os oito e2e de login/casco PWA e o novo cenário passaram (nove no total), incluindo axe no aviso. Testes web (12), tipos de todo o workspace e build aprovados. Verificação completa em execução; sem mudança de banco, API ou permissões.

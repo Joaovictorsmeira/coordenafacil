@@ -223,3 +223,16 @@ Desligar anexos bloqueia novos arquivos e remove a etapa de foto. Arquivos já c
 Confira as **catorze** tabelas com `node --env-file=.env.demo scripts/check-supabase-exposure.ts` após a migration. Para testar Storage remotamente, use um bucket de teste privado separado e somente SUPABASE_TEST_URL, SUPABASE_TEST_BUCKET e SUPABASE_TEST_SECRET_KEY (ou SUPABASE_TEST_SERVICE_ROLE_KEY), depois execute `pnpm --filter @coordenafacil/api test src/storage/file-storage.test.ts`. O contrato remoto é criado somente quando essas variáveis estão presentes; o contrato local roda sempre. A suíte de banco permanece exclusivamente no PostgreSQL local. O contrato cria e remove somente objetos fictícios com chaves aleatórias, sem limpar o bucket.
 
 A validação do bucket publicado e o teste da câmera em celular físico dependem do humano. O E2E automatizado usa um simulador exclusivo do processo de teste para os endpoints Storage, exercitando o driver Supabase sem enviar arquivos para a nuvem. Referências: [upload privado do Storage](https://supabase.com/docs/reference/self-hosting-storage/retrieve-an-object), [chaves de servidor](https://supabase.com/docs/guides/api/api-keys), [normalização de imagens](https://sharp.pixelplumbing.com/api-output/).
+
+## Quando uma função não aparece depois do deploy
+
+Confirme no Render **Branch=main** e **Root Directory vazio**. Copie os comandos do render.yaml sem abreviar:
+
+- Build Command: `npm install --global pnpm@10.34.9 && pnpm install --frozen-lockfile --prod=false && pnpm build`
+- Start Command: `node apps/api/dist/server.js`
+
+Após aplicar migrations pendentes no computador, use **Manual Deploy → Clear build cache & deploy** e confira se o commit publicado é o mais recente da main. O comando inicia um build novo com o código atual. [Opções de publicação do Render](https://render.com/docs/deploys).
+
+Para distinguir versão do navegador de versão do servidor, abra a URL em janela anônima. Atestados fica em /atestados e Documentos em /documentos, disponíveis para secretaria, coordenação e direção. A versão antiga do PWA pode continuar em abas/janelas já abertas. Feche todas as abas e janelas instaladas do aplicativo antes de reabrir; uma recarga forçada também pode ajudar. Dados que ainda não foram salvos precisam ser salvos antes de fechar/recarregar.
+
+A correção posterior ao Bloco 8 mostra **Nova versão disponível → Atualizar aplicativo** quando um service worker fica aguardando. A troca só ocorre ao clicar; formulários não são recarregados automaticamente. Para carregar essa correção pela primeira vez, use uma janela anônima ou feche todas as janelas antigas do aplicativo. Nenhuma migration adicional foi criada para essa correção.

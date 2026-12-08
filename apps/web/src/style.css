@@ -716,3 +716,12 @@ details[open] > summary {
 .certificate-wizard > .button {
   margin: 0.5rem 0.5rem 0.5rem 0;
 }
+.update-notice {
+  padding: 0.75rem;
+  background: var(--color-paper);
+  border-bottom: 2px solid var(--primary);
+}
+.update-notice .alert {
+  max-width: 70rem;
+  margin: 0 auto;
+}

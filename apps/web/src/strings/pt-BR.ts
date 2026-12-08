@@ -1,5 +1,10 @@
 export const ptBR = {
   appName: "CoordenaFácil",
+  updateTitle: "Nova versão disponível",
+  updateHelp: "Salve o que estiver preenchendo antes de atualizar.",
+  updateApp: "Atualizar aplicativo",
+  updating: "Atualizando…",
+  updateFailed: "Não conseguimos atualizar agora. Confira a conexão e tente de novo.",
   appShortName: "CoordenaFácil",
   appDescription: "Apoio à coordenação escolar",
   home: "Início",
