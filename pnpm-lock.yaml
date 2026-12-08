@@ -57,6 +57,9 @@ importers:
       argon2:
         specifier: 0.45.2
         version: 0.45.2
+      csv-parse:
+        specifier: 7.0.3
+        version: 7.0.3
       drizzle-orm:
         specifier: 0.45.4
         version: 0.45.4(postgres@4.2.0)
@@ -1731,6 +1734,9 @@ packages:
 
   csstype@3.2.4:
     resolution: {integrity: sha512-PoKaoPzQapnEoqUSnHx1u6W6ku8CVEgKsnpmmzU3m1nwkidpPBQ8V/Zq2+bWNrsOKoKLwTGdbx6xF7BXP1zLVQ==}
+
+  csv-parse@7.0.3:
+    resolution: {integrity: sha512-YFd3QM/yo17vH91L1IOZuvl09zM0zEEtdfTcOCKWcMdM++MNaQSyp09slXyFCLaPXvHstQFx/xC8myiFHSMUvw==}
 
   data-view-buffer@1.0.2:
     resolution: {integrity: sha512-EmKO5V3OLXh1rtK2wgXRansaK1/mtVdTUEiEI0W8RkvgT05kfxaH29PliLnpLP73yYO6142Q72QNa8Wx/A5CqQ==}
@@ -4485,6 +4491,8 @@ snapshots:
   crypto-random-string@2.0.0: {}
 
   csstype@3.2.4: {}
+
+  csv-parse@7.0.3: {}
 
   data-view-buffer@1.0.2:
     dependencies:

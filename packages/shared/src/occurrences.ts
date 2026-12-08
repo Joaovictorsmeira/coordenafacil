@@ -34,6 +34,9 @@ export const createOccurrenceSchema = z.strictObject({
   ...content,
   id: z.uuid().optional(),
   client_created_at: z.iso.datetime().optional(),
+  newStudent: z
+    .strictObject({ fullName: z.string().trim().min(1).max(200), classId: z.uuid() })
+    .optional(),
 });
 export const editOccurrenceSchema = z.strictObject(content);
 export const occurrenceIdSchema = z.strictObject({ id: z.uuid() });

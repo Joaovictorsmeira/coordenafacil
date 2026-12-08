@@ -2,11 +2,14 @@ import {
   createOccurrenceSchema,
   occurrenceOptionsSchema,
   occurrenceSummarySchema,
+  permissionMatrix,
+  type Role,
   type StudentSummary,
   studentLookupSchema,
 } from "@coordenafacil/shared";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { ManualStudent } from "../components/manual-student.tsx";
 import { LoadState, SelectField } from "../components/occurrence-fields.tsx";
 import { StudentSearch } from "../components/student-search.tsx";
 import { Alert, Button, ChoiceButtons, Stepper, TextArea, TextField } from "../components/ui.tsx";
@@ -14,14 +17,21 @@ import { codeOf, http } from "../lib/http.ts";
 import { occurrenceId } from "../lib/occurrence-id.ts";
 import { useRemote } from "../lib/remote.ts";
 import { dateInput, formatMoment, inputToIso } from "../lib/school-time.ts";
+import { useSession } from "../lib/session.tsx";
 import { errorMessage, ptBR } from "../strings/pt-BR.ts";
 
 const t = ptBR.occurrences;
 export function RegisterOccurrencePage() {
+  const { session } = useSession();
+  const canCreateStudent =
+    !!session &&
+    (permissionMatrix["student.manage"] as readonly Role[]).includes(session.user.role);
   const lookup = useRemote("/api/students/lookup", studentLookupSchema);
   const options = useRemote("/api/occurrences/options", occurrenceOptionsSchema);
   const [step, setStep] = useState(1),
     [student, setStudent] = useState<StudentSummary>(),
+    [manual, setManual] = useState(false),
+    [newStudent, setNewStudent] = useState(false),
     [byClass, setByClass] = useState(false),
     [focusSearch, setFocusSearch] = useState(false),
     [hasSearch, setHasSearch] = useState(false),
@@ -83,6 +93,9 @@ export function RegisterOccurrencePage() {
       studentId: student.id,
       typeId,
       description,
+      ...(newStudent
+        ? { newStudent: { fullName: student.fullName, classId: student.classId } }
+        : {}),
       ...(options.data.sigeEnabled
         ? { sigeRegisteredAt: sigeDone ? inputToIso(sigeAt, zone) : null }
         : {}),
@@ -104,6 +117,8 @@ export function RegisterOccurrencePage() {
   }
   function restart() {
     setStudent(undefined);
+    setManual(false);
+    setNewStudent(false);
     setByClass(false);
     setFocusSearch(false);
     setHasSearch(false);
@@ -163,10 +178,13 @@ export function RegisterOccurrencePage() {
                   {" · "}
                   {student.className ?? t.noClass}
                 </p>
+                {newStudent && <p className="field-hint">{ptBR.students.quickPending}</p>}
                 <Button
                   variant="quiet"
                   onClick={() => {
                     setStudent(undefined);
+                    setManual(false);
+                    setNewStudent(false);
                     setClassId("");
                     setByClass(false);
                     setFocusSearch(true);
@@ -176,6 +194,21 @@ export function RegisterOccurrencePage() {
                   {t.changeStudent}
                 </Button>
               </div>
+            ) : manual && canCreateStudent ? (
+              <ManualStudent
+                lookup={lookup.data}
+                onSelect={(item, isNew) => {
+                  setStudent(item);
+                  setNewStudent(isNew);
+                  setClassId(item.classId ?? "");
+                  setManual(false);
+                  setError("");
+                }}
+                onCancel={() => {
+                  setManual(false);
+                  setFocusSearch(true);
+                }}
+              />
             ) : (
               <>
                 <p>{byClass ? t.chooseClass : t.whoHelp}</p>
@@ -225,6 +258,18 @@ export function RegisterOccurrencePage() {
                 >
                   {byClass ? t.searchName : t.chooseByClass}
                 </Button>
+                {canCreateStudent && (
+                  <Button
+                    variant="quiet"
+                    onClick={() => {
+                      setManual(true);
+                      setHasSearch(false);
+                      setError("");
+                    }}
+                  >
+                    {ptBR.students.quick}
+                  </Button>
+                )}
                 {byClass && (
                   <>
                     <SelectField
@@ -331,6 +376,7 @@ export function RegisterOccurrencePage() {
           {step === 3 && (
             <>
               <p>{t.reviewHelp}</p>
+              {newStudent && <Alert>{ptBR.students.quickPending}</Alert>}
               <dl className="summary">
                 <dt>{t.student}</dt>
                 <dd>{student?.fullName}</dd>
@@ -351,23 +397,25 @@ export function RegisterOccurrencePage() {
               </dl>
             </>
           )}
-          <div className="actions">
-            <Button disabled={pending} onClick={step === 3 ? save : forward}>
-              {pending ? ptBR.saving : step === 3 ? t.save : t.next}
-            </Button>
-            {step > 1 && (
-              <Button
-                variant="secondary"
-                disabled={pending}
-                onClick={() => {
-                  setError("");
-                  setStep(step - 1);
-                }}
-              >
-                {t.back}
+          {!(step === 1 && manual && canCreateStudent && !student) && (
+            <div className="actions">
+              <Button disabled={pending} onClick={step === 3 ? save : forward}>
+                {pending ? ptBR.saving : step === 3 ? t.save : t.next}
               </Button>
-            )}
-          </div>
+              {step > 1 && (
+                <Button
+                  variant="secondary"
+                  disabled={pending}
+                  onClick={() => {
+                    setError("");
+                    setStep(step - 1);
+                  }}
+                >
+                  {t.back}
+                </Button>
+              )}
+            </div>
+          )}
         </div>
       )}
     </section>

@@ -9,6 +9,7 @@ import { buildApp } from "../app.ts";
 import { logAudit } from "../audit/index.ts";
 import { users } from "../db/schema.ts";
 import { occurrenceRoutes } from "../modules/occurrences/routes.ts";
+import { studentManagementRoutes } from "../modules/students/management-routes.ts";
 import { studentRoutes } from "../modules/students/routes.ts";
 import { userRoutes } from "../modules/users/routes.ts";
 import { hashPassword, validatePassword } from "./password.ts";
@@ -77,7 +78,9 @@ describe("authentication and route authorization", () => {
   ];
   it("includes every registered API route in the authorization matrix", () => {
     expect([...discovered].sort()).toEqual(
-      [...catalog, ...occurrenceRoutes, ...studentRoutes].map((r) => `${r.method} ${r.url}`).sort(),
+      [...catalog, ...occurrenceRoutes, ...studentRoutes, ...studentManagementRoutes]
+        .map((r) => `${r.method} ${r.url}`)
+        .sort(),
     );
   });
   it("protects unknown API paths and keeps CORS closed", async () => {

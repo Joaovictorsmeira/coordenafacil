@@ -15,6 +15,7 @@ const destinations: Partial<Record<keyof typeof ptBR.tiles, string>> = {
   mine: "/ocorrencias",
   followUp: "/ocorrencias",
   returns: "/meus-retornos",
+  students: "/alunos",
 };
 export function Home() {
   const { session } = useSession(),

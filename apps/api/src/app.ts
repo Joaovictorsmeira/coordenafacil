@@ -83,7 +83,7 @@ export function buildApp(
         immutable: true,
         maxAge: "1y",
       });
-      for (const asset of ["sw.js", "manifest.webmanifest", "app-icon.svg"]) {
+      for (const asset of ["sw.js", "manifest.webmanifest", "app-icon.svg", "modelo-alunos.csv"]) {
         secured.get(`/${asset}`, (_request, reply) =>
           reply
             .header("Cache-Control", "no-store")

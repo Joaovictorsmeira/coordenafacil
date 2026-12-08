@@ -378,4 +378,87 @@ describe("occurrences API and integrity", () => {
       await fixture.client`UPDATE occurrence_types SET active=true WHERE id=${typeId}`;
     }
   });
+  async function inlineInput() {
+    const [schoolClass] = await fixture.client`SELECT id FROM school_classes LIMIT 1`;
+    if (!schoolClass) throw new Error("Missing class fixture");
+    return {
+      ...content(),
+      id: randomUUID(),
+      studentId: randomUUID(),
+      newStudent: { fullName: faker.person.fullName(), classId: schoolClass.id as string },
+    };
+  }
+  it("authorizes automatic student creation only for coordination and direction", async () => {
+    const missing = await app.inject({
+      method: "POST",
+      url: "/api/occurrences",
+      headers: { "x-csrf-token": "login" },
+      payload: await inlineInput(),
+    });
+    expect(missing.statusCode).toBe(401);
+    for (const role of roleSchema.options) {
+      const input = await inlineInput();
+      const response = await app.inject({
+        method: "POST",
+        url: "/api/occurrences",
+        headers: actor(role).headers,
+        payload: input,
+      });
+      const allowed = role === "coordination" || role === "direction";
+      expect(response.statusCode).toBe(allowed ? 201 : 403);
+      const rows = await fixture.client`SELECT id FROM students WHERE id=${input.studentId}`;
+      expect(rows).toHaveLength(allowed ? 1 : 0);
+    }
+  });
+  it("creates one linked student and occurrence for concurrent automatic-registration retries", async () => {
+    const input = await inlineInput();
+    const results = await Promise.all([
+      service.create(actor("coordination"), input),
+      service.create(actor("coordination"), input),
+    ]);
+    expect(results[0]?.id).toBe(results[1]?.id);
+    expect(await fixture.client`SELECT id FROM students WHERE id=${input.studentId}`).toHaveLength(
+      1,
+    );
+    expect(
+      await fixture.client`SELECT id FROM enrollments WHERE student_id=${input.studentId}`,
+    ).toHaveLength(1);
+    expect(
+      await fixture.client`SELECT id FROM audit_log WHERE entity_id=${input.studentId} AND action='student.create'`,
+    ).toHaveLength(1);
+    expect(results[0]?.studentName).toBe(input.newStudent.fullName);
+    await expect(
+      service.create(actor("coordination"), {
+        ...input,
+        newStudent: { ...input.newStudent, fullName: faker.person.fullName() },
+      }),
+    ).rejects.toMatchObject({ code: "OCCURRENCE_ID_CONFLICT" });
+  });
+  it("rolls back the automatic student and audits when the occurrence cannot be saved", async () => {
+    const input = { ...(await inlineInput()), typeId: randomUUID() };
+    await expect(service.create(actor("direction"), input)).rejects.toMatchObject({
+      code: "INVALID_OCCURRENCE_REFERENCE",
+    });
+    expect(await fixture.client`SELECT id FROM students WHERE id=${input.studentId}`).toHaveLength(
+      0,
+    );
+    expect(
+      await fixture.client`SELECT id FROM enrollments WHERE student_id=${input.studentId}`,
+    ).toHaveLength(0);
+    expect(
+      await fixture.client`SELECT id FROM audit_log WHERE entity_id=${input.studentId}`,
+    ).toHaveLength(0);
+  });
+  it("keeps homonyms distinct and refuses replacing an existing student's identity", async () => {
+    const first = await inlineInput(),
+      second = { ...first, id: randomUUID(), studentId: randomUUID() };
+    await service.create(actor("coordination"), first);
+    await service.create(actor("coordination"), second);
+    expect(
+      await fixture.client`SELECT id FROM students WHERE id IN (${first.studentId},${second.studentId})`,
+    ).toHaveLength(2);
+    await expect(
+      service.create(actor("coordination"), { ...first, id: randomUUID() }),
+    ).rejects.toMatchObject({ code: "STUDENT_ID_CONFLICT" });
+  });
 });

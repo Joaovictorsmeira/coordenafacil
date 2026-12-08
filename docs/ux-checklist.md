@@ -45,3 +45,11 @@ A fonte Atkinson Hyperlegible Next acompanha o build. Os tokens de cor, espaçam
 Somente a preferência do tamanho de letra é persistida pela interface atual. Dados da sessão, token CSRF e campos preenchidos ficam em memória. Sair ou recarregar a página descarta esses campos. A preservação após expiração vale durante a nova entrada na mesma conta, sem recarregar a página. Uma entrada com outra conta remonta as páginas.
 
 A avaliação exploratória com usuários e o teste em celular físico seguem o roteiro de docs/AVALIACAO.md.
+
+## Alunos e turmas
+
+O início habilita Alunos e turmas para secretaria, coordenação e direção. A navegação deixa visíveis Alunos, Turmas e Importar planilha. Cadastro básico pede nome e turma; matrícula e contatos podem ser acrescentados, e os campos menos usados ficam em Outras informações. Os dados completos são protegidos no servidor e o professor recebe somente a busca mínima já existente.
+
+A importação usa três passos com revisão e erros por linha antes de confirmar. As linhas são apresentadas como cartões, sem tabela larga, para funcionar em celular e com letra a 200%. Os formulários mantêm rótulos explícitos e botões com texto. A confirmação de inativação explica que o histórico será preservado; a exclusão de uma turma usada é recusada. Os testes de navegador cobrem o fluxo e executam axe; o comportamento em celular físico continua pendente da avaliação humana.
+
+A entrada manual da ocorrência fica como alternativa para coordenação e direção dentro do primeiro passo. Nome e turma são os únicos campos. A revisão informa que o cadastro será criado ao salvar; o fluxo continua em três passos. Uma correspondência exata de nome/turma apresenta o cadastro existente e só libera uma nova identidade após marcar que é outra pessoa com o mesmo nome. O foco entra no campo de nome ao abrir a alternativa e volta para o aluno selecionado ao confirmar. Os testes verificam cadastro atômico, repetição após perda da resposta, uso de identidade existente e ausência da opção para o professor.

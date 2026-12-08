@@ -6,6 +6,7 @@ import { ZodError } from "zod";
 import { logAudit } from "../audit/index.ts";
 import { ApiError } from "../errors.ts";
 import { registerOccurrenceRoutes } from "../modules/occurrences/routes.ts";
+import { registerStudentManagement } from "../modules/students/management-routes.ts";
 import { registerStudentRoutes } from "../modules/students/routes.ts";
 import { registerUserRoutes } from "../modules/users/routes.ts";
 import { UserService } from "../modules/users/service.ts";
@@ -74,6 +75,7 @@ export async function registerAuthentication(
   registerUserRoutes(app, new UserService(auth.db));
   registerOccurrenceRoutes(app, auth.db, auth.now);
   registerStudentRoutes(app, auth.db);
+  registerStudentManagement(app, auth.db);
   app.get("/api/public/config", async () => ({ environment }));
   app.all("/api/*", (_request, reply) => reply.callNotFound());
   app.all("/api", (_request, reply) => reply.callNotFound());

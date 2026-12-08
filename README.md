@@ -112,3 +112,29 @@ A busca por nome mostra sugestões automaticamente após duas letras, com uma es
 `pnpm check:exposure` usa SUPABASE_URL e SUPABASE_ANON_KEY do ambiente para conferir as onze tabelas pela chave pública, sem imprimir dados ou credenciais. Chave inválida, serviço indisponível ou resposta inconclusiva fazem o comando falhar. Uma tabela acessível mesmo vazia também reprova.
 
 Com E2E_BASE_URL configurada para a URL HTTPS da demonstração, `pnpm exec playwright test` executa somente a fumaça publicada, reutilizando o caso completo e a busca do Bloco 4. Antes de criar registros, exige APP_ENV=demo. Sem essa variável, a suíte usa banco descartável local e inclui os mesmos dois cenários de fumaça. Não aponte testes de integração diretamente para o Supabase.
+## Alunos, turmas e planilhas
+
+Secretaria, coordenação e direção acessam **Alunos e turmas** no início. Podem cadastrar e editar alunos, inativar/reativar, criar e editar turmas e transferir um aluno para outra turma com data. A transferência fecha o período anterior e abre o novo, mantendo o histórico. Inativar um aluno preserva seus registros; uma turma que já teve alunos não pode ser excluída.
+
+Coordenação e direção podem escolher **Digitar nome e turma** no primeiro passo da ocorrência. O cadastro mínimo só é criado junto com a ocorrência no último passo; sair antes não cria um aluno. A interface oferece cadastros com mesmo nome/turma e permite indicar explicitamente que é outra pessoa com o mesmo nome. A API conserva as permissões de cadastro e o identificador estável do envio, para repetir uma resposta perdida sem duplicar aluno, matrícula ou ocorrência. No POST /api/occurrences, o campo opcional newStudent contém fullName e classId; studentId deve ser o identificador novo e estável do aluno. Os demais campos do registro permanecem iguais. Nomes ficam no corpo, e o cadastro mantém os contatos vazios até eventual edição pela gestão.
+
+Em **Importar planilha**, escolha um CSV, o ano, o turno e a data de entrada. O fluxo tem três passos: escolher, revisar e confirmar. O modelo para baixar contém apenas o cabeçalho. Colunas obrigatórias: `nome`, `matricula`, `turma`; opcionais: `responsavel`, `telefone`. Aceita separadores `;` ou `,`, campos entre aspas e UTF-8/Windows-1252, com até 1 MB e 1.000 alunos. A matrícula é texto e preserva zeros à esquerda.
+
+A revisão mostra novos cadastros, atualizações, transferências e erros por linha. Nada da planilha é aplicado antes de confirmar. A confirmação revalida os dados e recusa uma revisão vencida ou alterada; nesse caso, revise novamente. Uma revisão dura quinze minutos e também precisa ser refeita se o servidor reiniciar. Turmas inexistentes são criadas com o ano e turno escolhidos. Reimportar pela mesma matrícula atualiza o cadastro; trocar a turma preserva os períodos. Colunas opcionais ausentes preservam os contatos existentes; células vazias nessas colunas limpam o campo. Alunos inativos devem ser conferidos e reativados antes da importação.
+
+O professor continua vendo somente nome e turma nas buscas. Dados de responsável, telefone, nascimento e matrícula administrativa ficam nas rotas de gestão protegidas. Nomes pesquisados não são enviados na URL. O arquivo e a revisão ficam somente na memória da página; sair ou recarregar descarta a seleção.
+
+| Método | Rota | Uso |
+|---|---|---|
+| GET / POST | /api/school-classes | Listar / criar turmas |
+| POST | /api/school-classes/:id/edit | Editar turma |
+| POST | /api/school-classes/:id/delete | Excluir turma sem histórico |
+| GET / POST | /api/students | Listar cadastros (page de 100 itens) / cadastrar aluno |
+| GET | /api/students/:id/details | Dados completos e períodos de turma |
+| POST | /api/students/:id/edit | Editar cadastro |
+| POST | /api/students/:id/active | Inativar ou reativar com active |
+| POST | /api/students/:id/transfer | Trocar turma com classId e startDate |
+| POST | /api/students/import/preview | Simular CSV com contentBase64, year, shift e startDate |
+| POST | /api/students/import/confirm | Confirmar o mesmo conteúdo com reviewToken |
+
+Todos os POSTs exigem CSRF. A API usa transações e auditoria para os cadastros e importações. O Bloco 6 usa as tabelas existentes, sem migration adicional. A avaliação presencial com a escola continua em [docs/AVALIACAO.md](docs/AVALIACAO.md).
