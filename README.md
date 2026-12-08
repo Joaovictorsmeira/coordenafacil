@@ -154,7 +154,7 @@ Antes de publicar, execute a migration explícita descrita em docs/deploy.md. O 
 
 ### Atestados (Bloco 8)
 
-Abra Atestados para registrar aluno e período em três passos, com atalhos Hoje/1 dia/2 dias/3 dias e Outro período para datas livres. O último dia é inclusivo: um dia significa início e fim na mesma data. A lista tem dez por página e filtros por aluno, turma atual e período sobreposto. O detalhe mostra a observação e oferece exclusão lógica com confirmação. Não existem campos de CID/diagnóstico; a observação é limitada a 200 caracteres e orienta a não incluir esses dados.
+Abra Atestados para registrar aluno e período em três passos, com atalhos Hoje/+1 dia/+2 dias/+3 dias e Outro período para datas livres. Hoje preenche início e fim com a data de hoje. Os outros atalhos somam um, dois ou três dias à data inicial: começando em 08/12, +1 dia termina em 09/12. As duas datas fazem parte do período registrado. A lista tem dez por página e filtros por aluno, turma atual e período sobreposto. O detalhe mostra a observação e oferece exclusão lógica com confirmação. Não existem campos de CID/diagnóstico; a observação é limitada a 200 caracteres e orienta a não incluir esses dados.
 
 Anexos são opcionais e começam desligados. Direção controla Uso de anexos; upload desabilitado devolve FEATURE_DISABLED. Quando habilitados, há uma etapa extra de foto/PDF, prévia e giro. Fotos são comprimidas no navegador e novamente validadas/normalizadas no servidor, sem EXIF. Os arquivos ficam em disco privado somente no desenvolvimento, ou em bucket privado do Supabase no ambiente publicado. Acesso somente pelo servidor, com SHA-256, download autenticado/auditado e nome UUID. Nenhuma resposta da API ou anexo é guardado no cache PWA.
 

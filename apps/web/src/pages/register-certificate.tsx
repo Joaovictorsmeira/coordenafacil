@@ -158,6 +158,7 @@ export function RegisterCertificatePage() {
           <div className="actions">
             <Button
               variant="secondary"
+              aria-pressed={!customPeriod && start === remote.data?.today && end === start}
               onClick={() => {
                 setCustomPeriod(false);
                 setStart(remote.data?.today ?? "");
@@ -191,6 +192,7 @@ export function RegisterCertificatePage() {
               {t.otherPeriod}
             </Button>
           </div>
+          <p className="field-hint">{t.dayShortcutsHelp}</p>
           <div id="certificate-dates" ref={dateFields}>
             <TextField
               label={t.start}

@@ -392,9 +392,10 @@ export const ptBR = {
     start: "Primeiro dia",
     end: "Último dia",
     today: "Hoje",
-    oneDay: "1 dia",
-    twoDays: "2 dias",
-    threeDays: "3 dias",
+    oneDay: "+1 dia",
+    twoDays: "+2 dias",
+    threeDays: "+3 dias",
+    dayShortcutsHelp: "Os atalhos somam dias ao primeiro dia. Hoje usa somente a data de hoje.",
     otherPeriod: "Outro período",
     customPeriodHelp:
       "Escolha o primeiro e o último dia nos campos de data. Pode ser um período maior que 3 dias.",

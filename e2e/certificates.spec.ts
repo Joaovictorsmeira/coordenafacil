@@ -1,6 +1,5 @@
 import { expect, test } from "@playwright/test";
 import { sharp } from "../apps/api/test/image-tools.ts";
-import { certificateEndDate } from "../apps/web/src/lib/certificate-photo.ts";
 import { ptBR } from "../apps/web/src/strings/pt-BR.ts";
 import { audit, login, searchFixture } from "./flows/occurrence-case.ts";
 
@@ -20,12 +19,33 @@ test("secretary registers without a file in three screens, retries once and find
   await page.getByRole("button", { name: t.choose, exact: true }).click();
   await expect(page.getByText(ptBR.step(2, 3), { exact: true })).toBeVisible();
   await page.getByRole("button", { name: t.today, exact: true }).click();
-  const start = await page.getByLabel(t.start, { exact: true }).inputValue();
-  await page.getByRole("button", { name: t.threeDays, exact: true }).click();
-  await expect(page.getByLabel(t.end, { exact: true })).toHaveValue(certificateEndDate(start, 3));
+  const today = await page.getByLabel(t.start, { exact: true }).inputValue();
+  await expect(page.getByLabel(t.end, { exact: true })).toHaveValue(today);
+  await expect(page.getByRole("button", { name: t.today, exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await page.getByLabel(t.start, { exact: true }).fill("2026-12-31");
+  for (const [label, expected] of [
+    [t.oneDay, "2027-01-01"],
+    [t.twoDays, "2027-01-02"],
+    [t.threeDays, "2027-01-03"],
+  ] as const) {
+    await page.getByRole("button", { name: label, exact: true }).click();
+    await expect(page.getByLabel(t.start, { exact: true })).toHaveValue("2026-12-31");
+    await expect(page.getByLabel(t.end, { exact: true })).toHaveValue(expected);
+    await expect(page.getByRole("button", { name: label, exact: true })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+  }
+  await page.getByRole("button", { name: t.today, exact: true }).click();
+  await expect(page.getByLabel(t.start, { exact: true })).toHaveValue(today);
+  await expect(page.getByLabel(t.end, { exact: true })).toHaveValue(today);
   await page.getByRole("button", { name: "Outro período", exact: true }).click();
   await expect(page.getByLabel(t.start, { exact: true })).toBeFocused();
-  await page.getByLabel(t.end, { exact: true }).fill(certificateEndDate(start, 10));
+  await page.getByLabel(t.start, { exact: true }).fill("2026-12-31");
+  await page.getByLabel(t.end, { exact: true }).fill("2027-01-09");
   await expect(page.getByRole("button", { name: "Outro período", exact: true })).toHaveAttribute(
     "aria-pressed",
     "true",
@@ -44,7 +64,8 @@ test("secretary registers without a file in three screens, retries once and find
   await page.getByRole("button", { name: t.choose, exact: true }).click();
   await expect(page.getByText(ptBR.step(3, 3), { exact: true })).toBeVisible();
   await page.getByRole("button", { name: t.back, exact: true }).click();
-  await expect(page.getByLabel(t.end, { exact: true })).toHaveValue(certificateEndDate(start, 10));
+  await expect(page.getByLabel(t.start, { exact: true })).toHaveValue("2026-12-31");
+  await expect(page.getByLabel(t.end, { exact: true })).toHaveValue("2027-01-09");
   await expect(page.getByRole("button", { name: "Outro período", exact: true })).toHaveAttribute(
     "aria-pressed",
     "true",
@@ -74,8 +95,8 @@ test("secretary registers without a file in three screens, retries once and find
   await page.getByRole("link", { name: t.list, exact: true }).click();
   await page.getByText(t.filter, { exact: true }).click();
   await page.getByLabel(t.classFilter, { exact: true }).selectOption(student.classId ?? "");
-  await page.getByLabel(t.from, { exact: true }).fill(start);
-  await page.getByLabel(t.to, { exact: true }).fill(certificateEndDate(start, 10));
+  await page.getByLabel(t.from, { exact: true }).fill("2026-12-31");
+  await page.getByLabel(t.to, { exact: true }).fill("2027-01-09");
   await expect(page.getByRole("listitem").filter({ hasText: student.fullName })).toHaveCount(1);
   await audit(page);
 });

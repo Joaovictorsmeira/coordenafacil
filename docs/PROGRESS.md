@@ -20,6 +20,21 @@
 
 > Atualize em cada checkpoint. Se a cota acabar, a outra ferramenta continua daqui.
 
+Plano da correção dos atalhos de dias — Codex / GPT-6
+1. O humano relatou que 1 dia equivale a Hoje e os demais atalhos ficam um dia aquém do esperado.
+2. Reproduzir com regressão o resultado esperado: Hoje mantém a data e 1/2/3 dias somam dias à data inicial.
+3. Corrigir somente o cálculo do atalho, preservando datas armazenadas, períodos manuais e contratos da API.
+4. Conferir os quatro atalhos no navegador, inclusive após alterar a data inicial e nas viradas de calendário.
+5. Manter a habilitação de anexos pela direção; o humano informou ter configurado as variáveis no Render, sem expor chaves.
+6. Atualizar documentação, executar check/e2e/audit, integrar e enviar pela autorização persistente; publicação no painel permanece humana.
+
+Checkpoint dos atalhos — Codex / GPT-6
+- Oito casos falharam antes, todos com um dia a menos, e passaram após remover o desconto do primeiro dia. Incluem Hoje (zero), 1/2/3 dias, ano novo e fevereiro bissexto.
+- Botões mostram +1 dia/+2 dias/+3 dias e explicam que somam dias à data inicial. Hoje ganhou estado selecionado; períodos manuais e API não mudaram.
+- Regressão de navegador passou a usar datas esperadas fixas, independentes da função de produção, e cobre os quatro atalhos, retorno a Hoje e período manual de dez dias.
+- Consulta autenticada somente de leitura confirmou HTTP 200 e attachmentEnabled=false na demonstração, seguida de logout 204. O humano informou as variáveis no Render; ainda precisa habilitar pela direção no aplicativo. Nenhum segredo ou conteúdo foi impresso, nem configuração remota alterada.
+- Teste unitário de regressão (oito casos) e Biome dos arquivos alterados aprovados. Falta verificação completa e e2e local.
+
 Fechamento do Bloco 8: base bdf0a11 e correção 2747dbb, com check (296 testes/build), e2e (31 cenários) e audit sem vulnerabilidades. Migration 0004 aplicada somente no desenvolvimento local, sem reset; schema comparado sem diferenças. Merge sem fast-forward, tag block-08-done e envio autorizado ao GitHub. Pendentes humanos: migration/deploy publicados, configuração opcional de bucket e teste em celular físico. Não avançar ao offline sem autorização e confirmação da necessidade.
 
 Fechamento do Bloco 7: implementação d903c74, check com 271 testes/build, 28 e2e e audit sem vulnerabilidades. Todos os critérios locais passaram, incluindo PDF real, acentos, tamanho, snapshots, modelos por papel, ausência de identidade na consulta pública e reenvio idempotente. Encerramento com merge sem fast-forward, tag block-07-done e envio autorizado ao GitHub. Restam somente a migration e publicação humanas, configuração opcional de logo e validação da versão publicada; Bloco 8 não iniciado.
