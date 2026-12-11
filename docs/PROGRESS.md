@@ -9,7 +9,7 @@
 ## 1. Estado atual (sobrescreva a cada sessão)
 
 - **Último bloco concluído:** 8 — Atestados com período, filtros e anexos privados opcionais.
-- **Bloco atual:** 8 concluído; correção dos atalhos de dias concluída, aguardando deploy.
+- **Bloco atual:** 9 — modo offline e sincronização, autorizado; o humano confirmou internet instável em 11/12.
 - **Última tag:** `block-08-days-done` (block-08-ux-done, block-08-pwa-done, block-08-done e anteriores preservadas).
 - **Último checkpoint de implementação:** `d2618f2` (atalhos de dias; revisão anterior 7f31484; núcleo do Bloco 8 em 2747dbb).
 - **Saúde:** `pnpm check` passou com 301 testes e build; três e2e de atestados passaram nesta revisão (suíte completa do núcleo anteriormente aprovada com 31 cenários e nove cenários de login/PWA aprovados na revisão de atualização); `pnpm audit` sem vulnerabilidades. Assistente a 390 px/200% revisado sem rolagem horizontal. Contrato local do FileStorage passou; contrato remoto não configurado, conforme condição explícita do bloco. Bancos são exclusivamente locais e o Storage de e2e é simulado. A correção ainda não foi validada na URL publicada.
@@ -19,6 +19,24 @@
 ### Em andamento (checkpoints da sessão atual)
 
 > Atualize em cada checkpoint. Se a cota acabar, a outra ferramenta continua daqui.
+
+Plano do Bloco 9 — Codex / GPT-6
+1. O humano autorizou o próximo bloco e confirmou internet instável; explicar a PWA e manter primeiro acesso/consultas/PDFs online.
+2. Criar contratos e POST /api/sync/push em lote com resposta por item, reutilizando validações, permissões, auditoria e idempotência dos serviços existentes.
+3. Preparar dados mínimos de alunos/turmas e opções de registro para uso offline, sem guardar respostas da API no service worker.
+4. Implementar Dexie com fila por usuário, transações, limite de espaço, estados, leases e espera crescente; não guardar senha nem token de sessão.
+5. Integrar os assistentes de ocorrência/atestado, fotos comprimidas e indicação de pendências/erros/Enviar agora, inclusive após reabrir a PWA.
+6. Adicionar computador compartilhado no login, limpeza ao sair/trocar de conta e aviso antes de descartar pendências.
+7. Cobrir regras da fila, isolamento/idempotência/autorização na API e e2e offline/online, foto, logout, modo compartilhado e limites.
+8. Rodar check/e2e/audit, atualizar documentos e fechar com merge/tag/push pela autorização persistente, sem iniciar outro bloco.
+Dependências: Dexie, já previsto no BLUEPRINT, simplifica transações no IndexedDB; fake-indexeddb somente nos testes verifica persistência/concorrência sem mockar a fila. Alternativa descartada: wrapper próprio de IndexedDB e simulação apenas em memória, mais propensos a erros. Rede e compressão ficam fora das transações conforme a documentação do Dexie.
+
+Checkpoint da fila e fronteira de envio — Codex / GPT-6
+- GET /api/sync/bootstrap projeta alunos/turmas mínimos e opções por papel, sem contatos/e-mails/lista de autores. POST /api/sync/push responde item a item e reutiliza os serviços existentes, com autoria validada contra a sessão e origin=offline_sync nas ocorrências novas; não há migration.
+- Nove testes da API passaram com matriz dos quatro papéis, ausência de sessão/CSRF, autoria, lote parcial, concorrência/idempotência, flag de anexo revalidada, arquivo inválido e falha temporária de Storage. A primeira tentativa ocorreu durante a inicialização do Docker e falhou por ambiente; com banco saudável passou, sem skips ou redução de asserções. Ajustado apenas o teste de instante para normalizar milissegundos ISO.
+- Oito testes da fila passaram com transações reais em fake-indexeddb: estados/backoff, bytes UTF-8/contagem de itens, concorrência, leases, repetição imutável, separação por conta, limpeza e cota incluindo base64. Limites: 50 pendências/25 MiB e referências até 5 MiB; recibos de envio sem conteúdo, limitados a vinte.
+- Tipos do workspace e Biome aprovados. Assistentes integram fallback/guardar no aparelho e login oferece computador compartilhado. Logout avisa antes de descartar, apaga IndexedDB e, se estiver offline, agenda a revogação da sessão para a volta da conexão por marcador sem credencial. Senha, cookie e CSRF não são persistidos.
+- Testes antigos de retentativa manual e falha de busca exercitam explicitamente computador compartilhado, preservando suas asserções; a nova suíte cobre envio automático e fallback local. Build e cinco novos e2e estão em execução. Falta validar navegador, revisar casos de erro, rodar check/e2e/audit completos e documentar o fechamento.
 
 Plano da correção dos atalhos de dias — Codex / GPT-6
 1. O humano relatou que 1 dia equivale a Hoje e os demais atalhos ficam um dia aquém do esperado.

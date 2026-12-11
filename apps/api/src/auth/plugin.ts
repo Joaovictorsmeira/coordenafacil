@@ -13,6 +13,7 @@ import { DocumentService } from "../modules/documents/service.ts";
 import { registerOccurrenceRoutes } from "../modules/occurrences/routes.ts";
 import { registerStudentManagement } from "../modules/students/management-routes.ts";
 import { registerStudentRoutes } from "../modules/students/routes.ts";
+import { registerSyncRoutes } from "../modules/sync/routes.ts";
 import { registerUserRoutes } from "../modules/users/routes.ts";
 import { UserService } from "../modules/users/service.ts";
 import type { FileStorage } from "../storage/file-storage.ts";
@@ -89,8 +90,11 @@ export async function registerAuthentication(
   registerOccurrenceRoutes(app, auth.db, auth.now);
   registerStudentRoutes(app, auth.db);
   registerStudentManagement(app, auth.db);
-  if (fileStorage)
-    registerCertificateRoutes(app, new CertificateService(auth.db, fileStorage, auth.now));
+  if (fileStorage) {
+    const certificates = new CertificateService(auth.db, fileStorage, auth.now);
+    registerCertificateRoutes(app, certificates);
+    registerSyncRoutes(app, auth.db, certificates, auth.now);
+  }
   registerDocumentRoutes(
     app,
     new DocumentService(auth.db, environment, publicOrigin, auth.now, logoStore),

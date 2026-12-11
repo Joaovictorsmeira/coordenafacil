@@ -9,7 +9,7 @@ test("coordination registers name and class in three steps and retries atomicall
   page,
 }) => {
   test.setTimeout(90000);
-  await login(page, "coordination@demo.example");
+  await login(page, "coordination@demo.example", { shared: true });
   const lookup = await (await page.request.get("/api/students/lookup")).json();
   const fullName = `${lookup.students[0].fullName} Manual ${randomUUID().slice(0, 8)}`;
   const schoolClass = lookup.classes[0];

@@ -6,6 +6,7 @@ import {
   type Role,
   type StudentSummary,
   studentLookupSchema,
+  syncItemSchema,
 } from "@coordenafacil/shared";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
@@ -18,6 +19,7 @@ import { occurrenceId } from "../lib/occurrence-id.ts";
 import { useRemote } from "../lib/remote.ts";
 import { dateInput, formatMoment, inputToIso } from "../lib/school-time.ts";
 import { useSession } from "../lib/session.tsx";
+import { offline } from "../offline/runtime.ts";
 import { errorMessage, ptBR } from "../strings/pt-BR.ts";
 
 const t = ptBR.occurrences;
@@ -45,6 +47,7 @@ export function RegisterOccurrencePage() {
     [error, setError] = useState(""),
     [pending, setPending] = useState(false),
     [savedId, setSavedId] = useState("");
+  const [queued, setQueued] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const selectedCard = useRef<HTMLDivElement>(null);
   const studentId = student?.id;
@@ -110,7 +113,17 @@ export function RegisterOccurrencePage() {
       const item = await http("/api/occurrences", occurrenceSummarySchema, input.data);
       setSavedId(item.id);
     } catch (reason) {
-      setError(errorMessage(codeOf(reason)));
+      if (codeOf(reason) === "NETWORK" && session && offline.snapshot().enabled) {
+        try {
+          await offline.enqueue(
+            syncItemSchema.parse({ kind: "occurrence", userId: session.user.id, data: input.data }),
+          );
+          setQueued(true);
+          setSavedId(attempt.current.id);
+        } catch (error) {
+          setError(errorMessage(codeOf(error)));
+        }
+      } else setError(errorMessage(codeOf(reason)));
     } finally {
       setPending(false);
     }
@@ -130,6 +143,7 @@ export function RegisterOccurrencePage() {
     setSigeDone(false);
     setSigeAt("");
     setSavedId("");
+    setQueued(false);
     setStep(1);
     attempt.current = null;
     lookup.refresh();
@@ -138,17 +152,19 @@ export function RegisterOccurrencePage() {
     return (
       <section className="task-page">
         <h1 ref={heading} tabIndex={-1}>
-          {t.saved}
+          {queued ? ptBR.offline.saved : t.saved}
         </h1>
-        <Alert tone="success">{t.savedHelp}</Alert>
+        <Alert tone="success">{queued ? ptBR.offline.savedHelp : t.savedHelp}</Alert>
         <div className="actions">
           <Button onClick={restart}>{t.another}</Button>
           <Link className="button secondary" to="/">
             {ptBR.returnHome}
           </Link>
-          <Link className="text-link" to={`/ocorrencias/${savedId}`}>
-            {t.view}
-          </Link>
+          {!queued && (
+            <Link className="text-link" to={`/ocorrencias/${savedId}`}>
+              {t.view}
+            </Link>
+          )}
         </div>
       </section>
     );

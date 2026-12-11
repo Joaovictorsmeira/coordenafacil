@@ -7,7 +7,7 @@ const t = ptBR.certificates;
 test("secretary registers without a file in three screens, retries once and finds the period/class filters", async ({
   page,
 }) => {
-  await login(page, "secretary@demo.example");
+  await login(page, "secretary@demo.example", { shared: true });
   const student = await searchFixture(page);
   await page.getByRole("link", { name: ptBR.tiles.certificates, exact: true }).click();
   await page.getByRole("link", { name: t.new, exact: true }).click();

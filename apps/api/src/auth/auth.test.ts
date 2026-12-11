@@ -13,6 +13,7 @@ import { documentRoutes } from "../modules/documents/routes.ts";
 import { occurrenceRoutes } from "../modules/occurrences/routes.ts";
 import { studentManagementRoutes } from "../modules/students/management-routes.ts";
 import { studentRoutes } from "../modules/students/routes.ts";
+import { syncRoutes } from "../modules/sync/routes.ts";
 import { userRoutes } from "../modules/users/routes.ts";
 import { hashPassword, validatePassword } from "./password.ts";
 import { authRoutes } from "./routes.ts";
@@ -87,6 +88,7 @@ describe("authentication and route authorization", () => {
         ...studentManagementRoutes,
         ...documentRoutes,
         ...certificateRoutes,
+        ...syncRoutes,
       ]
         .map((r) => `${r.method} ${r.url}`)
         .sort(),

@@ -3,6 +3,7 @@ import {
   certificateOptionsSchema,
   certificateRecordSchema,
   type StudentSummary,
+  syncItemSchema,
 } from "@coordenafacil/shared";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -18,10 +19,14 @@ import { codeOf, http } from "../lib/http.ts";
 import { occurrenceId } from "../lib/occurrence-id.ts";
 import { useRemote } from "../lib/remote.ts";
 import { formatDay } from "../lib/school-time.ts";
+import { useSession } from "../lib/session.tsx";
+import { offline } from "../offline/runtime.ts";
 import { errorMessage, ptBR } from "../strings/pt-BR.ts";
 
 const t = ptBR.certificates;
 export function RegisterCertificatePage() {
+  const { session } = useSession();
+  const [queued, setQueued] = useState(false);
   const remote = useRemote("/api/certificates/options", certificateOptionsSchema),
     navigate = useNavigate();
   const [id] = useState(occurrenceId),
@@ -120,12 +125,44 @@ export function RegisterCertificatePage() {
       navigate(`/atestados/${record.id}`, { replace: true, state: { certificateSaved: true } });
     } catch (reason) {
       const code = codeOf(reason);
-      setError(errorMessage(code));
+      if (code === "NETWORK" && session && offline.snapshot().enabled) {
+        try {
+          await offline.enqueue(
+            syncItemSchema.parse({
+              kind: "certificate",
+              userId: session.user.id,
+              data: {
+                id,
+                studentId: student?.id,
+                startDate: start,
+                endDate: end,
+                notes,
+                ...(file && enabled ? { attachment: { contentBase64: file.contentBase64 } } : {}),
+              },
+            }),
+          );
+          setQueued(true);
+        } catch (error) {
+          setError(errorMessage(codeOf(error)));
+        }
+      } else setError(errorMessage(code));
       if (code === "FEATURE_DISABLED") remote.refresh();
     } finally {
       setBusy(false);
     }
   }
+  if (queued)
+    return (
+      <section className="task-page">
+        <h1 ref={heading} tabIndex={-1}>
+          {ptBR.offline.saved}
+        </h1>
+        <Alert tone="success">{ptBR.offline.savedHelp}</Alert>
+        <Link className="button" to="/">
+          {ptBR.returnHome}
+        </Link>
+      </section>
+    );
   if (!remote.data) return <LoadState error={remote.error} retry={remote.refresh} />;
   return (
     <section className="form-page certificate-wizard">

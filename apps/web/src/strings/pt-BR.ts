@@ -18,6 +18,40 @@ export const ptBR = {
   showPassword: "Mostrar senha",
   hidePassword: "Ocultar senha",
   logout: "Sair",
+  offline: {
+    sharedComputer: "Este é um computador compartilhado",
+    sharedHelp:
+      "Marque se outras pessoas usam este aparelho. Os registros só poderão ser salvos com internet.",
+    ready: "Pronto para registrar sem internet neste aparelho.",
+    disconnected: "Sem internet. Seus registros serão enviados quando a conexão voltar.",
+    unavailable:
+      "Sem internet. Para registrar neste aparelho, entre antes com conexão e aguarde a preparação do modo offline. Computadores compartilhados precisam de internet.",
+    saved: "Registro guardado neste aparelho",
+    savedHelp:
+      "Ainda não chegou à escola. Será enviado quando a conexão voltar. Não saia da conta nem limpe os dados do navegador antes do envio.",
+    pending: (count: number) => `Pendentes de envio (${count})`,
+    pendingHelp:
+      "Estes registros pertencem à sua conta e ainda não foram enviados. Você pode continuar usando o sistema.",
+    sent: "Seus registros foram enviados à escola.",
+    sendNow: "Enviar agora",
+    states: {
+      pending: "Aguardando conexão para enviar.",
+      syncing: "Enviando…",
+      synced: "Enviado.",
+      failed: "Não foi enviado. Tentaremos novamente com conexão.",
+      needs_review: "Não foi enviado. Precisa de conferência.",
+    },
+    reviewHelp:
+      "Confira a mensagem acima. Se o cadastro ou a configuração já foram corrigidos, tente de novo. Para mudar o conteúdo, remova esta pendência e registre novamente.",
+    remove: "Remover do aparelho",
+    removeHelp:
+      "Este registro deixará de ser enviado. Se uma tentativa anterior já chegou à escola, ela continuará no histórico. Confira os registros enviados antes de refazer.",
+    confirmRemove: "Remover esta pendência",
+    leaveTitle: "Você tem registros pendentes",
+    leaveHelp:
+      "Sair apaga os registros ainda guardados neste aparelho. Volte e envie antes de sair para não perdê-los.",
+    confirmLeave: "Sair e apagar pendências",
+  },
   changePassword: "Trocar senha",
   changeRequired: "Escolha sua nova senha",
   changeIntro: "Para continuar, troque a senha provisória que você recebeu.",
@@ -450,6 +484,16 @@ export const ptBR = {
     periodLabel: (start: string, end: string) => `${start} a ${end}`,
   },
   errors: {
+    OFFLINE_NOT_READY:
+      "O modo offline ainda não está preparado ou está desligado neste aparelho. Conecte à internet, entre na conta e aguarde a preparação antes de registrar sem conexão.",
+    OFFLINE_FULL:
+      "O espaço de registros pendentes está cheio. Envie as pendências antes de guardar mais registros. O preenchimento desta tela foi mantido.",
+    OFFLINE_STORAGE:
+      "Não conseguimos guardar neste aparelho. Confira o espaço e as permissões do navegador ou salve com internet. O preenchimento foi mantido.",
+    OFFLINE_ACCOUNT_CHANGED:
+      "Outra conta foi aberta neste aparelho. Entre novamente com sua conta para continuar.",
+    OFFLINE_ITEM_CONFLICT:
+      "Esta pendência já existe com outro conteúdo. Confira os pendentes de envio antes de registrar novamente.",
     FEATURE_DISABLED:
       "Os anexos estão desativados. Continue com aluno e período, sem anexar arquivo.",
     INVALID_FILE:
