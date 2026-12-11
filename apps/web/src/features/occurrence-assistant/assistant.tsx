@@ -84,7 +84,7 @@ export function OccurrenceAssistant({
   if (!options.data?.available) return null;
   const unsupported = !microphoneSupported();
   return (
-    <section className="task-card" aria-label={t.title}>
+    <section className="assistant-panel" aria-label={t.title}>
       <h2>{t.title}</h2>
       <p className="field-hint">{t.externalNotice}</p>
       {!offline.online && <Alert>{t.offline}</Alert>}

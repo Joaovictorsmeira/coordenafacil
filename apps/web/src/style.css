@@ -491,6 +491,12 @@ dialog::backdrop {
 .task-card .choices {
   margin-bottom: 1.7rem;
 }
+.assistant-panel {
+  border-block: 0.08rem solid var(--line);
+  padding-block: 1rem;
+  margin-block: 1.5rem;
+  min-width: 0;
+}
 .student-search {
   margin-bottom: 1.7rem;
 }

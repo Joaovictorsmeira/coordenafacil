@@ -8,12 +8,12 @@
 
 ## 1. Estado atual (sobrescreva a cada sessão)
 
-- **Último bloco concluído:** 10 — Aviso de possível duplicidade.
-- **Bloco atual:** 11 — gravação direta na ocorrência e revisão opcional da escrita via API gratuita, autorizado pelo humano; avaliação por arquivos dispensada explicitamente.
-- **Última tag:** `block-10-done` (todas as tags anteriores preservadas).
-- **Último checkpoint de implementação:** `f9b3c69` (bancada de desenvolvimento, medições, protocolo e testes, sem ativação no formulário).
-- **Saúde:** `pnpm check` passou com 376 testes (API 315, web 57, shared 4), tipos, lint/formatação e build; `pnpm e2e:dictation` passou nos cinco cenários da bancada. Smoke com tiny real e silêncio sintético concluiu sem erros ou upload; não avalia precisão. `pnpm audit` sem vulnerabilidades. Captura a 390 px/200% revisada e axe aprovado; regressões de cache/CSP corrigidas sem reduzir verificações. Scan do dist confirmou ausência da bancada, Worker/inferência e binários de modelo/runtime. Os 45 e2e do aplicativo passaram no fechamento do Bloco 10; não foram repetidos nesta etapa isolada. Somente bancos locais; nenhuma validação automática remota nesta sessão.
-- **Próximo passo:** humano executa docs/spike-dictation.md com vinte gravações naturais fictícias em PC e pelo menos um celular simples, confere fatos e traz JSONs/observações. Depois decidir em docs/adr/0001-transcricao.md (motor ou só teclado) e somente então iniciar 11b. O pedido de melhorar a escrita com IA está registrado como avaliação separada, sugestão editável/recusável preservando fatos; nenhum serviço externo ativado. Preparação permanece na branch block-11a-dictation-spike, enviada ao GitHub, sem merge/tag de bloco concluído enquanto faltam medições/decisão. Logs TEMP/coordenafacil-block11a-*. O teste de PC do Bloco 10 foi confirmado pelo humano; teste físico offline no celular continua pendente.
+- **Último bloco concluído:** 11 — voz direta e sugestão de escrita na demonstração, revisão D-007.
+- **Bloco atual:** nenhum em execução; aguardando configuração da chave e teste natural no formulário pelo humano.
+- **Última tag:** `block-11-done` (todas as tags anteriores preservadas; nenhuma tag de avaliação empírica do 11a foi criada).
+- **Último checkpoint de implementação:** `d87777b` (gravação direta, Groq, revisão de escrita, permissões, testes e D-007).
+- **Saúde:** `pnpm check` passou com 409 testes (API 337, web 68, shared 4), tipos, lint/formatação e builds; `pnpm e2e` passou com todos os 49 cenários em 5,7 min. Os quatro novos usam captura real de navegador com microfone simulado e provedor HTTP falso. Audit sem vulnerabilidades; nenhum segredo/cota real usado. Captura a 390 px/200% revisada, sem rolagem horizontal, e axe aprovado. Scan do dist sem configuração/chave, endpoint Groq direto, chaves de teste ou binários áudio/modelo/WASM. Bancada 11a opcional fora do build; nenhuma validação da conta Groq real ou do site publicado nesta sessão.
+- **Próximo passo:** humano cria chave Groq Free, configura GROQ_API_KEY no Render, publica a main, atualiza a PWA e habilita Voz e escrita com IA pela direção, conforme docs/deploy.md. Testar diretamente no passo 2 com relato fictício, sem importar arquivos. Sem migration/bucket; conta/cota e qualidade real ainda precisam dessa validação. A parada da bancada foi dispensada em D-007, sem inventar medição ausente. Próximo bloco 12 (painel da coordenação), somente após autorização; não iniciado. Logs TEMP/coordenafacil-block11-check.log e TEMP/coordenafacil-block11-e2e-full.log.
 - **Ambiente local:** Docker Desktop 4.101.0 com Docker Engine 29.10.1. O PostgreSQL 17 aceita conexões independentes nos bancos de desenvolvimento e de teste.
 
 ### Em andamento (checkpoints da sessão atual)
@@ -30,8 +30,6 @@ Plano da revisão do Bloco 11 — Codex / GPT-6
 7. Cobrir matriz, privacidade, limites/falhas, descarte de microfone e fluxos de navegador com provedor falso, sem acessar a API real nos testes.
 8. Atualizar ADR/BLUEPRINT/BLOCKS/env/deploy, executar check/e2e/audit e integrar/enviar. Conta/chave gratuita será o passo humano final; não pedir segredo na conversa.
 
-Plano do Bloco 11a — Codex / GPT-6
- 
 Checkpoint da implementação direta — Codex / GPT-6
 - API Groq com fetch nativo, WAV limitado/validado, saída de texto validada e exceções sanitizadas. Nova permissão occurrence.assist; quatro rotas com sessão/CSRF e catálogo global atualizado. Habilitação pela direção na chave existente dictation_enabled, com configuração de chave e bloqueio em production. Sem migration ou SDK novo.
 - Cem tentativas/dia UTC reservadas sob advisory lock no audit_log, sem conteúdo; dez chamadas/min por conta/endpoint, sem retry/fallback pago. Falha da auditoria não encaminha dados e buffers PCM são limpos também em erro. Conta/chave real não foi criada nem usada.
@@ -40,7 +38,12 @@ Checkpoint da implementação direta — Codex / GPT-6
 - A preparação de navegador foi corrigida para aguardar a tela de logout e, no checkbox assíncrono, clicar e esperar o estado confirmado/GET do servidor, mantendo asserções de habilitação. O status de gravação é consultado dentro da região da assistência, distinguindo o status global offline. Nenhuma verificação de produto foi removida.
 - ADR 0001, BLUEPRINT, BLOCKS, README, env.example e deploy.md refletem D-007. Próximo: terminar quatro e2e direcionados, rodar check/e2e completos e fechar com merge/tag/push; só a chave gratuita e ativação real ficam para o humano. Não exigir o benchmark por arquivos que ele dispensou.
 
-Histórico do plano do Bloco 11a — Codex / GPT-6
+Fechamento do Bloco 11 revisado — Codex / GPT-6
+- Check aprovado com 409 testes e builds; todos os 49 e2e aprovados, incluindo preservação dos 45 anteriores e os quatro novos com voz/revisão/cancelamento/falhas. Audit sem vulnerabilidades. Captura final revisada a 390 px/200% após remover padding lateral repetido da assistência; botões maiores/legíveis, sem alterar permissões ou asserções. Scan do browser não encontrou configuração/chave, conexão direta Groq, modelos ou áudio.
+- D-007 documenta a mudança autorizada do blueprint: gravação direta e API gratuita para demonstração fictícia; não houve escolha por benchmark de voz natural. ADR, instruções e limiares históricos preservados sem bloquear o usuário novamente. Nenhum SDK, serviço pago, migration ou bucket novo; GROQ_API_KEY é opcional e só servidor, com flag da direção.
+- Integração sem fast-forward, tag block-11-done e push pela autorização persistente. Conta/chave/ativação e teste com a Groq real são a única passagem humana necessária. Não solicitar segredo no chat, não executar o painel do Render e não iniciar Bloco 12.
+
+Histórico original do plano do Bloco 11a — Codex / GPT-6
 1. Registrar validação humana do Bloco 10 no PC e pedido adicional de revisão opcional da escrita com IA, preservando fatos e texto original.
 2. Conferir documentação atual de Transformers.js e modelos multilíngues leves, com versões/revisões reproduzíveis.
 3. Criar bancada Vite separada, somente de desenvolvimento e fora do build/PWA, sem acesso ao banco ou API da escola.
@@ -257,8 +260,8 @@ Verificação do Bloco 4 original
 | 8 | Atestados | ✅ código concluído; publicação pendente | Codex / GPT-6 | 2026-12-08 | `block-08-done` |
 | 9 | Modo offline e sincronização (condição confirmada) | ✅ código concluído; publicação e aparelho físico pendentes | Codex / GPT-6 | 2026-12-11 | `block-09-done` |
 | 10 | Aviso de possível duplicidade | ✅ código concluído; publicação e aparelho físico pendentes | Codex / GPT-6 | 2026-12-11 | `block-10-done` |
-| 11a | Spike da transcrição por voz | ⏸️ bancada/testes preparados; aguardando gravações, PC/celular e decisão | Codex / GPT-6 | 2026-12-11 | |
-| 11b | Implementação da transcrição | ⬜ | | | |
+| 11a | Spike da transcrição por voz | ⏭️ bancada preservada; avaliação por arquivos dispensada pelo humano em D-007 | Codex / GPT-6 | 2026-12-11 | |
+| 11b | Transcrição direta e sugestão de escrita (D-007) | ✅ código/testes concluídos; chave e ativação real pendentes | Codex / GPT-6 | 2026-12-11 | `block-11-done` |
 | 12 | Painel da coordenação | ⬜ | | | |
 | 13 | LGPD, backups, métricas, ajuda e portão para dados reais | ⬜ | | | |
 
@@ -378,9 +381,17 @@ Os e2e locais usam uma fixture que atribui endereço fictício reservado por cas
 
 O Bloco 11a acrescenta uma bancada Vite separada em apps/web/spikes/dictation, iniciada por pnpm --filter @coordenafacil/web spike:dictation na porta 5175. Não há rota do aplicativo, API/banco/login ou importação no build/PWA. Transformers.js 4.3.2 fica em devDependencies; modelos tiny/base/small com revisões fixadas só são baixados após ação explícita. Arquivos locais são decodificados em memória para mono/16 kHz e transferidos ao Worker. O Worker só permite downloads GET sem corpo/query nos hosts de modelos/runtime, sem upload de áudio ou relato. Cancelar e timeouts encerram o Worker.
 
-A bancada mede WER ponderada, carga, tamanho reportado dos arquivos, fator de tempo real e heap JS observado quando disponível. Há distinção explícita entre tamanho dos arquivos e tráfego, cache parcial e completo, heap e memória total; ausência é null. Exportação contém IDs numéricos e métricas, sem nome de arquivo/referência/transcrição/áudio. Conferência humana de fatos é separada da avaliação numérica. Roteiro, vinte frases fictícias e limiares prévios estão em docs/spike-dictation.md. Smoke com tiny real/silêncio sintético verificou integração sem upload, mas não precisão. Não há motor escolhido, ADR decisório ou voz habilitada no formulário; aguardam gravações naturais e medições PC/celular. Melhoria da escrita com IA é pedido adicional registrado para avaliação própria, com fatos preservados e aceitação opcional, sem serviço externo ativado.
+A bancada mede WER ponderada, carga, tamanho reportado dos arquivos, fator de tempo real e heap JS observado quando disponível. Há distinção explícita entre tamanho dos arquivos e tráfego, cache parcial e completo, heap e memória total; ausência é null. Exportação contém IDs numéricos e métricas, sem nome de arquivo/referência/transcrição/áudio. Roteiro e limiares prévios estão em docs/spike-dictation.md. Smoke com tiny real/silêncio sintético verificou integração sem upload, mas não precisão. O humano dispensou a avaliação por arquivos em D-007 e pediu uso direto com API gratuita; a bancada passou a ser opcional, sem simular avaliação empírica ausente. A decisão revisada está no ADR 0001.
+
+O Bloco 11 revisado integra Groq Free somente por servidor em demo/development, com Whisper large v3 turbo para voz e gpt-oss-20b para escrita. Chave GROQ_API_KEY e flag dictation_enabled (direção, padrão desligado) são necessárias; production permanece indisponível até avaliação específica de tratamento/transferência. Não há SDK, migration, bucket ou modelo local novo no aplicativo. GET /api/occurrence-assistant/options e POST /settings, /transcribe e /improve usam sessão/CSRF e políticas centrais; professor/coordenação/direção usam a assistência, somente direção configura. As respostas nunca devolvem a chave ou erros brutos do provedor.
+
+No passo 2, Ditar relato usa MediaRecorder com permissão, limite de sessenta segundos, parar/cancelar e descarte de recursos ao terminar, ocultar a página, navegar ou perder sessão. O áudio é convertido em memória para WAV PCM mono/16 kHz de 1–60 s, validado na API, encaminhado à Groq e descartado; não vai a disco, banco, Storage, cache ou fila offline. O aviso informa processamento externo. O texto acrescenta ao relato atual, sem sobrescrevê-lo, e segue editável até a revisão/salvamento normal. Sem microfone/suporte/permissão/rede, a digitação permanece. A gravação precisa de HTTPS ou localhost e hardware de microfone; a melhoria da escrita funciona também em texto digitado.
+
+Melhorar escrita envia só o relato fornecido, sem dados adicionais do aluno/turma ou outro caso. Exibe sugestão editável e escolhas Usar este texto/Manter meu texto; se o original mudar durante a chamada, aplicar a resposta antiga fica bloqueado. O prompt exige preservar fatos, números, negações e incertezas, mas a pessoa sempre confere: não há garantia automática de fidelidade. Nada é salvo como ocorrência por uma ação da IA. Limites de dez chamadas/min por conta/endpoint e cem tentativas/dia UTC compartilhadas, com reserva transacional por advisory lock no audit_log antes do encaminhamento; falha de auditoria impede a chamada. Auditoria guarda só ator/ação/entidade, sem conteúdo. Cota/erro não causam fallback pago nem retry automático; timeouts/cancelamento preservam o texto.
 
 ### Variáveis de ambiente
+GROQ_API_KEY é opcional, só no servidor, para a assistência fictícia da demonstração. Configurar a chave não habilita sozinho: direção ativa dictation_enabled em Acompanhar ocorrências. Não usar prefixo VITE_/NEXT_PUBLIC_ nem chave no navegador. Conta/cota real permanecem responsabilidade da configuração humana; os testes usam chave e provedor falsos.
+
 `APP_ENV` seleciona development, demo ou production. STORAGE_DRIVER aceita local em desenvolvimento e exige supabase nos ambientes publicados. PORT e HOST controlam o servidor. DATABASE_URL aponta para o banco da aplicação. TEST_DATABASE_URL exige o banco local coordenafacil_test. AUTH_SECRET exige pelo menos 32 caracteres aleatórios nos ambientes publicados. Em desenvolvimento, a ausência desse segredo usa uma chave pública exclusiva dos dados fictícios. ADMIN_NAME e ADMIN_EMAIL são entradas apenas para admin:create. Somente o nome do ambiente é enviado à página.
 
 ---
@@ -397,7 +408,7 @@ A bancada mede WER ponderada, carga, tamanho reportado dos arquivos, fator de te
 | D-004 | 2026-12-07 | Token CSRF derivado do token de sessão e recebido no login ou auth/me | Vincular o cabeçalho à sessão e permitir recuperar o token após recarregar a página | Token compartilhado entre sessões | Implementada |
 | D-005 | 2026-12-07 | Busca de aluno por POST /api/students/search com q no corpo | Manter nomes fora de URLs e preparar o uso futuro pela escola | Manter GET como estava no plano | Aprovada pelo humano e implementada |
 | D-006 | 2026-12-08 | Cadastrar automaticamente nome e turma ao salvar a ocorrência, com escolha explícita de identidade | Preservar histórico sem exigir cadastro em outra tela; evitar cadastros abandonados e fusão de homônimos | Guardar texto solto somente na ocorrência ou exigir cadastro separado | Aprovada pelo humano, implementada e testada |
-| D-007 | 2026-12-11 | Dispensar benchmark por arquivos e implementar voz direta + sugestão de escrita via Groq Free somente na demonstração fictícia | Humano rejeitou importar/gravar arquivos e pediu explicitamente uma API gratuita; chave só no servidor, aviso externo, revisão manual e bloqueio em production | Benchmark local obrigatório, Web Speech ou API paga | Autorizada pelo humano; implementação em validação, sem afirmar avaliação empírica ausente. Ver ADR 0001 |
+| D-007 | 2026-12-11 | Dispensar benchmark por arquivos e implementar voz direta + sugestão de escrita via Groq Free somente na demonstração fictícia | Humano rejeitou importar/gravar arquivos e pediu explicitamente uma API gratuita; chave só no servidor, aviso externo, revisão manual e bloqueio em production | Benchmark local obrigatório, Web Speech ou API paga | Autorizada pelo humano e implementada/testada; chave e validação real pendentes. Sem afirmar avaliação empírica ausente. Ver ADR 0001 |
 
 Decisões grandes ganham arquivo próprio em `docs/adr/NNNN-titulo.md`.
 
@@ -474,10 +485,11 @@ Decisões grandes ganham arquivo próprio em `docs/adr/NNNN-titulo.md`.
 - [ ] Publicar a main no Render e atualizar o aplicativo sem descartar pendências.
 - [ ] Testar no celular/navegador físico: entrada online, registro/reabertura offline e entrega única ao reconectar. Usar somente dados fictícios.
 
-**Bloco 11a:**
-- [ ] Gravar as vinte frases **fictícias** em português do roteiro docs/spike-dictation.md; arquivos locais numerados, fora do repositório.
-- [ ] Rodar a bancada no computador comum e em pelo menos um celular simples, conferir os fatos e exportar os JSONs mínimos por modelo/aparelho, incluindo limitações/falhas. Não precisa enviar os áudios.
-- [ ] Trazer os resultados para decidir o motor (ou só teclado) em docs/adr/0001-transcricao.md antes de iniciar 11b. Não habilitar voz ou revisão externa de escrita nesta preparação.
+**Bloco 11:**
+- O humano dispensou a avaliação do 11a por arquivos; não pedir as vinte gravações novamente como condição. Bancada opcional preservada. Decisão D-007/ADR 0001 autoriza a implementação direta.
+- [ ] Criar conta Groq Free e chave; adicionar GROQ_API_KEY somente no Environment do Render (ou .env local), sem colar o segredo na conversa/Git. Manter plano gratuito e seus limites.
+- [ ] Publicar a main e atualizar a PWA; habilitar Voz e escrita com IA pela direção em Acompanhar ocorrências. Sem migration ou bucket.
+- [ ] Testar relato fictício diretamente no formulário: Ditar relato → Parar e escrever; ou digitar → Melhorar escrita → usar/manter original. Microfone físico é necessário só para voz. Validar qualidade factual e compatibilidade no aparelho real, sem importar arquivos. A Groq real não foi acessada nos testes.
 
 **Bloco 10:**
 - [x] O humano informou em 11/12 que o teste pelo PC funcionou e autorizou avançar à voz. O relato não substitui o teste em celular físico.
@@ -495,6 +507,20 @@ Decisões grandes ganham arquivo próprio em `docs/adr/NNNN-titulo.md`.
 ---
 
 ## 8. Diário (entrada mais recente no topo)
+
+### 2026-12-11 — Bloco 11 revisado concluído — Codex / GPT-6
+
+O humano rejeitou o fluxo de importar gravações e mandou implementar diretamente, depois pediu uma API gratuita. A autorização substituiu o bloqueio manual do 11a. D-007 e ADR 0001 registram a escolha Groq Free para demonstração fictícia, com Whisper large v3 turbo em português e gpt-oss-20b para escrita. BLUEPRINT/BLOCKS foram atualizados antes da implementação; não se declarou medição natural ou compatibilidade real não testada. A bancada anterior permanece opcional, fora do build, e não é requisito para ativar a demonstração.
+
+d87777b implementou provedor fetch nativo no servidor, captura MediaRecorder no passo 2 e quatro rotas protegidas. O ditado pede microfone, mostra estado/tempo, para/cancela, limita a sessenta segundos, converte WAV mono/16 kHz em memória e envia somente pelo servidor à Groq. O áudio não vai a banco/Storage/fila/cache/disco/logs; tracks são liberados e gerações/cancelamento impedem retorno obsoleto. Voz acrescenta ao relato atual. Melhorar escrita funciona também digitando, com sugestão editável e aceitar/manter; resposta antiga não substitui um original que mudou durante a chamada. Nenhuma ação da IA salva ocorrência automaticamente. Aviso informa processamento externo, e preservação de fatos depende da conferência humana.
+
+Chave GROQ_API_KEY só servidor, flag existente dictation_enabled pela direção, padrão desligado, e disponibilidade somente demo/development. Production bloqueia o provedor até avaliação específica de tratamento/transferência; portão de dados reais preservado. Política occurrence.assist permite professor/coordenação/direção e recusa secretaria. Validações de áudio/texto/saída, respostas sanitizadas, CSRF e timeouts; dez chamadas/min por conta/endpoint e cem tentativas/dia UTC compartilhadas. Reserva transacional por advisory lock no audit_log precede o encaminhamento; falha da auditoria não envia dados. Log contém só ator/ação/entidade. Não há retry automático, fallback pago, SDK, migration ou bucket novo.
+
+Verificação: pnpm check passou com 409 testes (337 API, 68 web, 4 shared), tipos, lint/formatação e builds; pnpm e2e passou com 49/49 em 5,7 min. Novos testes: dezoito API, onze captura/áudio e quatro políticas, além dos quatro e2e. A suíte de voz usa microfone simulado do Chromium, captura/decodificação reais e adapter HTTP com resposta falsa da Groq; não acessa provedor real, chave ou cota. Casos cobrem matriz/CSRF, JSON/WAV, produção/configuração/flag, saída inválida/cota/falha, auditoria sem conteúdo/falha antes de enviar, orçamento persistente, captura/cancelamento e preservação de edição nova. Primeiras falhas foram da preparação de teste: logout precisava completar antes de trocar conta, checkbox assíncrono precisava esperar confirmação e status precisava escopo da região; asserções foram mantidas. O teste de auditoria tratou bigint e comparou meta vazio sem enfraquecer privacidade.
+
+Audit sem vulnerabilidades. Captura a 390 px/200% revisada e axe aprovado; padding lateral repetido removido para legibilidade, e a suíte completa passou depois. Scan do dist sem configuração/chave, endpoint direto Groq, chaves fictícias de e2e, pesos/WASM/áudio. Todos os bancos foram locais e a versão publicada não foi acessada nesta etapa. README, env.example, deploy e ADR têm ativação em três passos: conta/chave Free, GROQ_API_KEY no Render/deploy, habilitação pela direção e teste fictício no próprio formulário. Microfone físico é necessário só para ditado; digitação e melhoria de escrita não dependem dele.
+
+Fechamento com merge sem fast-forward, tag block-11-done e envio autorizado; preservar tags/branches anteriores. Não criar conta nem solicitar chave na conversa. A conta/cota Groq real, deploy e qualidade com voz do humano ficam pendentes dessa configuração; nenhuma solicitação de vinte arquivos deve bloquear novamente. Próximo bloco: 12, não iniciado.
 
 ### 2026-12-11 — Bloco 11a preparado; aguardando medições humanas — Codex / GPT-6
 
