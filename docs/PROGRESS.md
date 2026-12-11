@@ -8,12 +8,12 @@
 
 ## 1. Estado atual (sobrescreva a cada sessão)
 
-- **Último bloco concluído:** 8 — Atestados com período, filtros e anexos privados opcionais.
-- **Bloco atual:** 9 — modo offline e sincronização, autorizado; o humano confirmou internet instável em 11/12.
-- **Última tag:** `block-08-days-done` (block-08-ux-done, block-08-pwa-done, block-08-done e anteriores preservadas).
-- **Último checkpoint de implementação:** `60ee032` (fila offline e fronteira de envio; aguardando fechamento do Bloco 9).
-- **Saúde:** `pnpm check` passou com 319 testes e build; dez e2e offline passaram. A primeira suíte completa teve 38/39 aprovados e detectou quebra do rótulo a 200%, já corrigida e aprovada. A rodada de login+offline teve 17/18 aprovados; a fixture antiga de expiração foi tornada consistente também no GET /me, preservando todas as asserções. Novo teste unitário confirmou retenção de pendências da mesma conta em troca obrigatória de senha. Audit sem vulnerabilidades. Falta executar o fechamento final sobre esse estado. Bancos são exclusivamente locais e o Storage de e2e é simulado. Nenhuma validação remota foi feita nesta sessão.
-- **Próximo passo:** rodar pnpm check (agora com 320 testes) e pnpm e2e (42 cenários) sobre o estado definitivo, revisar capturas e fechar o Bloco 9 com documentação, merge/tag/push autorizados. Confirmada internet instável pelo humano em 11/12; não há migration ou env novo. Depois publicar no Render e testar no aparelho físico; não iniciar outro bloco. Logs ficam no TEMP/coordenafacil-offline-* porque o Playwright limpa test-results a cada execução. A última consulta remota de anexos é histórica (08/12); não inferir a configuração atual.
+- **Último bloco concluído:** 9 — Modo offline e sincronização.
+- **Bloco atual:** 9 concluído; aguardando deploy no Render e teste do humano em aparelho físico.
+- **Última tag:** `block-09-done` (todas as tags anteriores preservadas).
+- **Último checkpoint de implementação:** `0701ac3` (recuperação de sessão e retenção de pendências; base do bloco em 60ee032).
+- **Saúde:** `pnpm check` passou com 320 testes (API 289, web 27, shared 4), tipos e build; `pnpm e2e` passou com os 42 cenários completos, incluindo os dez novos de offline; `pnpm audit` sem vulnerabilidades. Regressões reproduzidas antes e aprovadas depois; nenhuma asserção enfraquecida. Capturas a 390 px/200% revisadas e login aprovado a 360 px/200%, sem rolagem horizontal; axe sem violações sérias nos fluxos. Bancos exclusivamente locais, Storage de e2e simulado e contrato remoto não configurado. A versão publicada não foi validada nesta sessão.
+- **Próximo passo:** no Render, Manual Deploy → Deploy latest commit; no site, salvar o preenchimento e usar Atualizar aplicativo. Não há migration ou env novo. Em aparelho próprio, entrar online e aguardar Pronto para registrar sem internet, registrar um caso fictício offline, reabrir e reconectar com o aplicativo aberto para conferir um único registro na coordenação. Roteiro em docs/deploy.md. Depois do aceite, próximo bloco é 10 (possível duplicidade), somente com autorização. Logs de validação estão em TEMP/coordenafacil-offline-release-check.log e TEMP/coordenafacil-offline-release-e2e.log. A configuração remota atual de anexos não foi consultada; não inferir estado a partir da leitura histórica de 08/12.
 - **Ambiente local:** Docker Desktop 4.101.0 com Docker Engine 29.10.1. O PostgreSQL 17 aceita conexões independentes nos bancos de desenvolvimento e de teste.
 
 ### Em andamento (checkpoints da sessão atual)
@@ -35,15 +35,15 @@ Checkpoint da fila e fronteira de envio — Codex / GPT-6
 - GET /api/sync/bootstrap projeta alunos/turmas mínimos e opções por papel, sem contatos/e-mails/lista de autores. POST /api/sync/push responde item a item e reutiliza os serviços existentes, com autoria validada contra a sessão e origin=offline_sync nas ocorrências novas; não há migration.
 - Nove testes da API passaram com matriz dos quatro papéis, ausência de sessão/CSRF, autoria, lote parcial, concorrência/idempotência, flag de anexo revalidada, arquivo inválido e falha temporária de Storage. A primeira tentativa ocorreu durante a inicialização do Docker e falhou por ambiente; com banco saudável passou, sem skips ou redução de asserções. Ajustado apenas o teste de instante para normalizar milissegundos ISO.
 - Oito testes da fila passaram com transações reais em fake-indexeddb: estados/backoff, bytes UTF-8/contagem de itens, concorrência, leases, repetição imutável, separação por conta, limpeza e cota incluindo base64. Limites: 50 pendências/25 MiB e referências até 5 MiB; recibos de envio sem conteúdo, limitados a vinte.
-- Tipos do workspace e Biome aprovados. Assistentes integram fallback/guardar no aparelho e login oferece computador compartilhado. Logout avisa antes de descartar, apaga IndexedDB e, se estiver offline, agenda a revogação da sessão para a volta da conexão por marcador sem credencial. Senha, cookie e CSRF não são persistidos.
-- Testes antigos de retentativa manual e falha de busca exercitam explicitamente computador compartilhado, preservando suas asserções; a nova suíte cobre envio automático e fallback local. Build e cinco novos e2e estão em execução. Falta validar navegador, revisar casos de erro, rodar check/e2e/audit completos e documentar o fechamento.
+- Tipos do workspace e Biome aprovados. Assistentes integram fallback/guardar no aparelho e login oferece computador compartilhado. Logout avisa antes de descartar, apaga IndexedDB e, se estiver offline, agenda a revogação da sessão para a volta da conexão por marcador sem credencial. Senha, cookie e CSRF não são persistidos no IndexedDB.
+- Testes antigos de retentativa manual e falha de busca exercitam explicitamente computador compartilhado, preservando suas asserções; a nova suíte cobre envio automático e fallback local. Etapa inicial validada e integrada ao fechamento abaixo.
 
 Checkpoint da recuperação e sessão — Codex / GPT-6
 - Dez e2e offline aprovados: queda/reabertura, envio repetido com resposta perdida, foto JPEG comprimida/sem EXIF, saída e revogação online posterior, computador compartilhado, troca de cookie, cota local negada, outra conta provisória, retomada sem pendências e navegador dizendo online com servidor inacessível.
 - Regressões falharam antes e passaram depois: confirmação local desatualizada após entrega, dados da outra conta provisória não apagados, retomada sem CSRF atualizado e abertura presa na espera do servidor apesar do perfil offline preparado. Fallback de abertura usa apenas identidade mínima já existente; primeiro acesso permanece online. Referências e identidade têm timeouts de 15 segundos; envio tem 60 segundos, menor que o lease de três minutos.
 - Correção da limpeza preserva pendências da mesma conta em troca obrigatória de senha, bloqueia novos registros até a troca e mantém pendingCount para avisar antes do logout. Novo teste unitário falhou com perda da pendência antes e passou após a distinção; outra conta provisória continua limpando os dados, coberta no navegador.
 - A confirmação enviada atualiza o formulário e o link do registro; atestado abre o detalhe depois da entrega. O rótulo compartilhado agora quebra sem exceder 360 px/200%. Captura da fila a 390 px/200% revisada sem rolagem horizontal. Primeiro ciclo completo 38/39; dez cenários offline e sete de login aprovados na rodada posterior. A fixture de expiração passou a usar o mesmo prazo falso no login e em /me, pois a preparação também verifica a sessão; nenhuma asserção foi removida.
-- pnpm check passou com 319 testes antes do último caso unitário (agora 320 previstos). Tipos/build e audit aprovados; repetir check e os 42 e2e completos para fechar. README e deploy.md documentam publicação e testes sem migration/env novos. Documentação do Dexie e MDN consultada para transações e limites/remoção do armazenamento local.
+- Fechamento aprovado: pnpm check com 320 testes, tipos e build; pnpm e2e com 42 cenários; audit sem vulnerabilidades. README e deploy.md documentam publicação e testes sem migration/env novos. Documentação do Dexie e MDN consultada para transações e limites/remoção do armazenamento local. Integração sem fast-forward, tag block-09-done e push pela autorização persistente; nenhum trabalho do Bloco 10 iniciado.
 
 Plano da correção dos atalhos de dias — Codex / GPT-6
 1. O humano relatou que 1 dia equivale a Hoje e os demais atalhos ficam um dia aquém do esperado.
@@ -175,7 +175,7 @@ Verificação do Bloco 4 original
 | 6 | Alunos, turmas, transferência e importação CSV | ✅ concluído, incluindo entrada manual aprovada | Codex / GPT-6 | 2026-12-08 | `block-06-done` |
 | 7 | Documentos em PDF com verificação (inclui Relatório/Ata) | ✅ código concluído; publicação pendente | Codex / GPT-6 | 2026-12-08 | `block-07-done` |
 | 8 | Atestados | ✅ código concluído; publicação pendente | Codex / GPT-6 | 2026-12-08 | `block-08-done` |
-| 9 | Modo offline e sincronização (condicional) | ⬜ | | | |
+| 9 | Modo offline e sincronização (condição confirmada) | ✅ código concluído; publicação e aparelho físico pendentes | Codex / GPT-6 | 2026-12-11 | `block-09-done` |
 | 10 | Aviso de possível duplicidade | ⬜ | | | |
 | 11a | Spike da transcrição por voz | ⬜ | | | |
 | 11b | Implementação da transcrição | ⬜ | | | |
@@ -286,7 +286,7 @@ VitePWA gera o manifesto e o service worker com runtime Workbox embutido. O prec
 
 GET /api/sync/bootstrap oferece somente alunos/turmas mínimos e opções de criação por papel; não guarda autores, contatos ou e-mail. POST /api/sync/push aceita até dez envelopes/8 MB e responde por item, rejeitando autoria diferente da sessão e payload inválido sem impedir os demais. Os serviços existentes preservam política, validação, auditoria e idempotência; ocorrências novas recebem origin=offline_sync. Não há migration ou variável nova. auth.test mantém o catálogo de todas as rotas e a suíte sync.test cobre os quatro papéis.
 
-offline/runtime.ts prepara as referências ao abrir com internet, tenta enviar ao abrir/retomar a rede/Enviar agora e só acessa a rede por timer quando existem itens elegíveis. Sessão e CSRF são verificados novamente antes de enviar, sem persistir token, senha ou cookie. Reabrir offline usa identidade mínima da última conta dentro das datas de expiração, mantendo o bloqueio de sessão existente. Só três recursos de opções/lookup e a busca mínima têm fallback local; listas, detalhes, PDFs e downloads continuam online. O envio exige o app aberto, sem Background Sync nem pings para manter o Render ativo.
+offline/runtime.ts prepara as referências ao abrir com internet, tenta enviar ao abrir/retomar a rede/Enviar agora e só acessa a rede por timer quando existem itens elegíveis. Sessão e CSRF são verificados novamente na volta da rede mesmo sem pendências e antes de enviar, sem persistir token, senha ou cookie no IndexedDB. Reabrir offline usa identidade mínima da última conta dentro das datas de expiração, mantendo o bloqueio de sessão existente. O perfil já preparado também permite abrir quando navigator.onLine é verdadeiro mas o servidor está inacessível; sem perfil prévio permanece a tela de despertar/login online. Só três recursos de opções/lookup e a busca mínima têm fallback local; listas, detalhes, PDFs e downloads continuam online. O envio exige o app aberto, sem Background Sync nem pings para manter o Render ativo. Na troca obrigatória de senha, pendências da mesma conta ficam preservadas e continuam sendo contadas para o aviso de logout; outra conta e computador compartilhado apagam os dados anteriores, com exclusão serializada antes de preparar um contexto novo.
 
 Login oferece computador compartilhado, que desliga o armazenamento offline; saída e troca de conta limpam fila/referências, e pendências exigem confirmação antes de sair. Logout offline limpa o aparelho e deixa somente um marcador sem credencial para revogar a sessão no servidor ao reconectar. O cookie HttpOnly só pode ser revogado online, e o marcador impede reabertura automática da conta antes disso. O navegador pode remover armazenamento local, uma limitação documentada pela [MDN — cotas e remoção](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria); a aplicação só confirma chegada à escola depois da resposta do servidor. Duplicidade entre autores e voz continuam nos blocos futuros.
 
@@ -357,7 +357,7 @@ Decisões grandes ganham arquivo próprio em `docs/adr/NNNN-titulo.md`.
 
 **Revisão do Bloco 4:** nenhuma pendência humana. A entrada manual foi adiada. A busca automática e a remoção de repetições estão implementadas e testadas.
 
-**Bloco 5:** publicação e validação concluídas. Aplicar a primeira avaliação com participantes e confirmar a necessidade de offline pelo roteiro de docs/AVALIACAO.md. O humano autorizou seguir no código do Bloco 6 enquanto essas tarefas externas ficam pendentes. Não enviar segredos pela conversa.
+**Bloco 5:** publicação e validação concluídas. Aplicar a primeira avaliação com participantes pelo roteiro de docs/AVALIACAO.md. O humano confirmou internet instável em 11/12 e autorizou o Bloco 9. Não enviar segredos pela conversa.
 
 **Bloco 6:** concluído, incluindo revisão da lista com tag block-06-ux-done. No Render, manter Branch em main e executar Manual Deploy → Deploy latest commit para carregar a nova lista. Não são necessárias migrations novas. O deploy dessa revisão ainda não foi confirmado.
 
@@ -375,8 +375,10 @@ Decisões grandes ganham arquivo próprio em `docs/adr/NNNN-titulo.md`.
 - [ ] Criar conta e projeto no **Supabase** (região mais próxima do Brasil) e no **Render**; executar `docs/deploy.md`.
 - [ ] Antes de cada demonstração: **retomar o projeto do Supabase** se estiver pausado (pausa após 1 semana sem atividade) e abrir o app uns minutos antes (o Render gratuito demora cerca de 1 min para acordar).
 
-**Quando chegar o Bloco 9:**
-- [ ] Confirmar se a internet instável é dor real na escola (decide se o offline entra).
+**Bloco 9:**
+- [x] Internet instável confirmada pelo humano em 11/12; execução autorizada.
+- [ ] Publicar a main no Render e atualizar o aplicativo sem descartar pendências.
+- [ ] Testar no celular/navegador físico: entrada online, registro/reabertura offline e entrega única ao reconectar. Usar somente dados fictícios.
 
 **Quando chegar o Bloco 11a:**
 - [ ] Gravar ~20 frases **fictícias** em português e testar em celular simples.
@@ -392,6 +394,20 @@ Decisões grandes ganham arquivo próprio em `docs/adr/NNNN-titulo.md`.
 ---
 
 ## 8. Diário (entrada mais recente no topo)
+
+### 2026-12-11 — Bloco 9 concluído — Codex / GPT-6
+
+O humano pediu o próximo bloco, confirmou internet instável e perguntou como um site poderia funcionar offline. Foi explicado o casco e o armazenamento local da PWA, sem exigir aplicativo de loja. A condição do BLUEPRINT §10.1 foi atendida. O primeiro acesso, entrada/renovação de sessão e consultas continuam online; a criação de ocorrências e atestados usa as mesmas telas, com confirmação local e fila até a resposta do servidor. O app preparado reabre inclusive quando o navegador diz online mas o servidor não responde. Background Sync é opcional e não foi necessário.
+
+Implementados GET /api/sync/bootstrap mínimo por papel e POST /api/sync/push com até dez itens/8 MB e resposta individual. Autoria é validada contra a sessão, políticas/validações/auditoria vêm dos serviços existentes e IDs são reaproveitados em retentativas. Ocorrências novas da fila recebem origin=offline_sync. Dexie 4.4.7 gerencia contexto mínimo e fila por usuário: cinquenta pendências/25 MiB incluindo base64, referências até 5 MiB, estados, backoff até cinco minutos e leases de três minutos. Compressão, digest e rede ficam fora de transações. Recibos retiram o conteúdo e são limitados a vinte. Não há senha, cookie ou CSRF no IndexedDB nem respostas de API no cache do worker.
+
+Login oferece computador compartilhado, com armazenamento offline desativado. Sair avisa sobre pendências e limpa o aparelho; offline, um marcador sem credencial permite tentar a revogação remota quando a conexão voltar. Outra conta apaga o contexto anterior; uma troca obrigatória de senha da mesma conta preserva suas pendências e mantém o aviso antes de sair. Sessão e CSRF são renovados ao reconectar mesmo sem fila. Após entrega, a ocorrência muda sua confirmação e o atestado abre o detalhe. Falhas temporárias têm retentativa, falhas permanentes orientam a conferência e espaço insuficiente preserva o formulário sem declarar salvamento.
+
+Checkpoint 60ee032 implementou a base; 0701ac3 concluiu a recuperação e os casos de sessão. Regressões falharam antes e passaram depois para aviso desatualizado, outra conta provisória, CSRF ao retomar, abertura com conexão aparente e retenção da mesma conta em troca de senha. O teste antigo de letra a 200% detectou rolagem pelo novo rótulo e passou após permitir quebra. A fixture de expiração foi ajustada também em /me, mantendo prazo, aviso, modal e preservação dos campos. Cenários antigos de falha manual usam computador compartilhado, e os novos cobrem a fila automática. Não houve skips, remoção de asserções ou testes remotos de banco.
+
+Verificação definitiva: pnpm check com 320 testes (289 API, 27 web, 4 shared), tipos e build; pnpm e2e com todos os 42 cenários; audit sem vulnerabilidades. Os dez cenários offline cobrem reabertura e entrega única, resposta perdida, foto comprimida/sem EXIF, logout e limpeza, modo compartilhado sem IndexedDB, conta diferente, cota negada, conta provisória, retomada sem pendências e servidor inacessível com navigator.onLine=true. Captura da fila a 390 px/200% revisada; login a 360 px/200% e verificações axe aprovados. Avisos conhecidos de use client e FORCE_COLOR não afetaram resultados. Storage remoto não executado porque SUPABASE_TEST_* não estão configuradas, conforme condição do Bloco 8; e2e usa host fictício.
+
+Escopo conforme o plano, sem migration ou variável nova; fake-indexeddb é dependência apenas de testes. README e docs/deploy.md incluem limites do navegador e os três passos de uso. Fechamento com merge sem fast-forward, tag block-09-done e push autorizado, preservando o histórico. Pendentes humanos: Manual Deploy e teste em aparelho físico com dados fictícios. Próximo bloco: 10, aviso de possível duplicidade; não iniciado.
 
 ### 2026-12-08 — Correção dos atalhos de dias — Codex / GPT-6
 
