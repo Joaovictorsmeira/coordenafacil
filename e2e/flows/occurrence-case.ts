@@ -19,12 +19,16 @@ export async function audit(page: Page) {
 export async function login(
   page: Page,
   email = process.env.E2E_TEACHER_EMAIL ?? "teacher1@demo.example",
+  options: { shared?: boolean } = {},
 ) {
   await page.goto("/");
   await page.getByLabel(ptBR.email, { exact: true }).fill(email);
   await page
     .getByLabel(ptBR.password, { exact: true })
     .fill(process.env.E2E_PASSWORD ?? "Demo-escola-2026!");
+  await page
+    .getByLabel(ptBR.offline.sharedComputer, { exact: true })
+    .setChecked(options.shared ?? false);
   await page.getByRole("button", { name: ptBR.enter, exact: true }).click();
   await expect(page.getByRole("link", { name: ptBR.changePassword, exact: true })).toBeVisible();
 }

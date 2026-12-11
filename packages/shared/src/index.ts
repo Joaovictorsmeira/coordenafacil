@@ -8,3 +8,4 @@ export * from "./students.ts";
 
 export const healthSchema = z.strictObject({ status: z.literal("ok") });
 export type Health = z.infer<typeof healthSchema>;
+export * from "./sync.ts";

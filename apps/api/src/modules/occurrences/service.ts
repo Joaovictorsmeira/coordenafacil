@@ -129,7 +129,11 @@ export class OccurrenceService {
     const school = await schoolOptions(tx);
     if (input.sigeRegisteredAt && !school.sigeEnabled) throw new ApiError(400, "SIGE_DISABLED");
   }
-  async create(actor: PolicyUser, input: CreateOccurrence) {
+  async create(
+    actor: PolicyUser,
+    input: CreateOccurrence,
+    origin: "online" | "offline_sync" = "online",
+  ) {
     assertRolePermission(actor, "occurrence.create");
     if (input.newStudent) assertRolePermission(actor, "student.manage");
     const id = input.id ?? randomUUID();
@@ -219,6 +223,7 @@ export class OccurrenceService {
         occurredAt: new Date(input.occurredAt),
         createdBy: actor.id,
         clientCreatedAt: input.client_created_at ? new Date(input.client_created_at) : null,
+        origin,
         sigeRegisteredAt: input.sigeRegisteredAt ? new Date(input.sigeRegisteredAt) : null,
         createdAt: this.now(),
         updatedAt: this.now(),

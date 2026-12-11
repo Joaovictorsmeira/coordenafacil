@@ -224,6 +224,18 @@ Confira as **catorze** tabelas com `node --env-file=.env.demo scripts/check-supa
 
 A validação do bucket publicado e o teste da câmera em celular físico dependem do humano. O E2E automatizado usa um simulador exclusivo do processo de teste para os endpoints Storage, exercitando o driver Supabase sem enviar arquivos para a nuvem. Referências: [upload privado do Storage](https://supabase.com/docs/reference/self-hosting-storage/retrieve-an-object), [chaves de servidor](https://supabase.com/docs/guides/api/api-keys), [normalização de imagens](https://sharp.pixelplumbing.com/api-output/).
 
+## Bloco 9 — modo offline no próprio site
+
+Esta versão usa a mesma configuração do Render e Supabase: não cria migration, bucket ou variável de ambiente. Use **Manual Deploy → Deploy latest commit** e, no navegador, salve o que estiver preenchendo antes de tocar em **Atualizar aplicativo**. Evite apagar os dados do navegador se houver pendências locais.
+
+1. Em um aparelho próprio, abra o site com internet e entre na conta. Deixe **Este é um computador compartilhado** desmarcado e aguarde **Pronto para registrar sem internet neste aparelho**. Instalar a PWA é opcional; primeiro acesso e entrada na conta precisam de conexão.
+2. Desligue a conexão, registre uma ocorrência fictícia e confira **Registro guardado neste aparelho** e **Pendentes de envio (1)**. É possível reabrir o site offline nesse mesmo navegador. Atestados também funcionam; foto/PDF dependem da opção de anexos já habilitada e do Storage privado já configurado.
+3. Volte à internet com o aplicativo aberto e aguarde a confirmação de envio; **Enviar agora** permite tentar manualmente. Confira o registro na coordenação uma única vez. O envio exige sessão válida e revalida cadastro/permissões/configuração. Após confirmação, o conteúdo local da pendência é removido.
+
+Consultas, listas de históricos, downloads e emissão de PDFs continuam online. O modo offline serve somente para criar os dois registros. Computador compartilhado não guarda fila, referências ou identidade offline no IndexedDB. Sair com pendências exige confirmação de descarte; sair sem internet limpa o aparelho e deixa apenas um marcador sem credencial para revogar a sessão no servidor quando a aplicação voltar à conexão. Até essa revogação, o cookie HttpOnly ainda pode existir; a aplicação não o usa para reabrir automaticamente a conta enquanto o marcador estiver presente.
+
+O envio é tentado ao abrir o app, recuperar a conexão e por **Enviar agora**, com espera crescente para falhas temporárias. Não exige Background Sync nem mantém tráfego para impedir o Render de dormir. O app fechado não envia. A fila tem cinquenta pendências/25 MiB, incluindo base64, e referências têm limite separado de 5 MiB. O navegador pode negar ou remover o armazenamento; por isso só a confirmação do servidor encerra uma pendência. Teste em celular físico e no navegador que será usado na escola, sempre com dados fictícios.
+
 ## Quando uma função não aparece depois do deploy
 
 Confirme no Render **Branch=main** e **Root Directory vazio**. Copie os comandos do render.yaml sem abreviar:

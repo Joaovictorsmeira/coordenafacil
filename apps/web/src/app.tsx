@@ -1,6 +1,6 @@
 import { type Action, healthSchema, permissionMatrix, type Role } from "@coordenafacil/shared";
 import { useQuery } from "@tanstack/react-query";
-import { type ReactNode, useEffect, useLayoutEffect, useRef } from "react";
+import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
 import { GuestHeader, PageShell } from "./components/page-shell.tsx";
 import { Alert, Button } from "./components/ui.tsx";
@@ -8,6 +8,8 @@ import { Home } from "./home.tsx";
 import { environmentSchema, http } from "./lib/http.ts";
 import { SessionProvider, useSession } from "./lib/session.tsx";
 import { StudentFiltersProvider } from "./lib/student-filters.tsx";
+import { offline } from "./offline/runtime.ts";
+import { useOffline } from "./offline/use-offline.ts";
 import { CertificateDetailPage, CertificatesPage } from "./pages/certificates.tsx";
 import { ChangePasswordPage } from "./pages/change-password.tsx";
 import { ClassesPage } from "./pages/classes.tsx";
@@ -259,7 +261,19 @@ function ReadyApp() {
   );
 }
 export function App() {
+  const connection = useOffline();
+  const [opened, setOpened] = useState(() => !navigator.onLine);
+  useEffect(() => {
+    let active = true;
+    void offline.restore().then((identity) => {
+      if (identity && active) setOpened(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
   const startup = useQuery({
+    enabled: !opened,
     queryKey: ["startup"],
     queryFn: async () => {
       await http("/health", healthSchema, undefined, AbortSignal.timeout(5000));
@@ -270,13 +284,16 @@ export function App() {
     staleTime: Infinity,
     refetchOnWindowFocus: false,
   });
+  useEffect(() => {
+    if (startup.isSuccess || !connection.online) setOpened(true);
+  }, [startup.isSuccess, connection.online]);
   const demo =
     startup.data?.environment === "demo" ||
     (!startup.data && document.documentElement.dataset.appEnv === "demo");
   return (
     <>
       {demo && <aside className="demo-notice">{ptBR.demoNotice}</aside>}
-      {startup.isSuccess ? (
+      {startup.isSuccess || opened ? (
         <SessionProvider>
           <ReadyApp />
         </SessionProvider>

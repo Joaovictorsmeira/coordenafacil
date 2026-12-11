@@ -19,7 +19,8 @@ test("three-screen teacher registration and complete coordination follow-up", as
 test("an uncertain response retries the same occurrence id without duplicate creation", async ({
   page,
 }) => {
-  await login(page);
+  // Shared computers retain manual retries; offline.spec covers automatic queue recovery.
+  await login(page, "teacher1@demo.example", { shared: true });
   await page.goto("/ocorrencias/nova");
   await page.getByRole("button", { name: t.chooseByClass, exact: true }).click();
   await page.getByLabel(t.class, { exact: true }).selectOption({ index: 1 });
@@ -145,7 +146,7 @@ test("student search recovers after failure and cancels results for an edited na
   page,
 }) => {
   test.setTimeout(60000);
-  await login(page);
+  await login(page, "teacher1@demo.example", { shared: true });
   const student = await searchFixture(page);
   await page.goto("/ocorrencias/nova");
   await page.route("**/api/students/search", (route) => route.abort());
