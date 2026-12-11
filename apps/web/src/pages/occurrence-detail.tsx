@@ -7,15 +7,17 @@ import {
   occurrenceOptionsSchema,
   statusChangeSchema,
 } from "@coordenafacil/shared";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { z } from "zod";
+import { DuplicateWarning } from "../components/duplicate-warning.tsx";
 import { LoadState, ReturnField, ReturnLabel, Summary } from "../components/occurrence-fields.tsx";
 import { Alert, Button, ConfirmDialog, TextArea } from "../components/ui.tsx";
 import { codeOf, http } from "../lib/http.ts";
 import { useRemote } from "../lib/remote.ts";
 import { formatMoment } from "../lib/school-time.ts";
 import { useSession } from "../lib/session.tsx";
+import { offline } from "../offline/runtime.ts";
 import { errorMessage, ptBR } from "../strings/pt-BR.ts";
 
 const t = ptBR.occurrences;
@@ -36,6 +38,10 @@ function Detail({
     manager ||
     (session?.user.id === item.createdBy &&
       Date.now() - Date.parse(item.createdAt) <= 24 * 60 * 60 * 1000);
+  useEffect(() => {
+    if (item.createdBy === session?.user.id && item.reviewFlag === "none")
+      void offline.completeReview(item.id);
+  }, [item.createdBy, item.reviewFlag, item.id, session?.user.id]);
   const [due, setDue] = useState(item.followUpDueDate ?? ""),
     [note, setNote] = useState(""),
     [error, setError] = useState(""),
@@ -99,6 +105,19 @@ function Detail({
   return (
     <section className="detail-page">
       <h1>{t.detail}</h1>
+      {manager && item.reviewFlag === "possible_duplicate" && (
+        <p className="badge">{ptBR.duplicates.badge}</p>
+      )}
+      {item.createdBy === session?.user.id && item.reviewFlag === "possible_duplicate" && (
+        <DuplicateWarning
+          id={item.id}
+          onDecision={(choice) => {
+            if (choice === "withdraw")
+              navigate("/ocorrencias", { replace: true, state: { duplicateWithdrawn: true } });
+            else refresh();
+          }}
+        />
+      )}
       <div className="actions page-actions">
         {manager && (
           <Link className="button secondary" to={`/documentos/ocorrencia/${item.id}`}>

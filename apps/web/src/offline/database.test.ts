@@ -85,6 +85,31 @@ it("permits only the queue state transitions and bounds increasing retry delays"
   expect(canTransition("needs_review", "syncing")).toBe(false);
   expect([1, 2, 3, 8, 99].map(retryDelay)).toEqual([1000, 2000, 4000, 128000, 300000]);
 });
+
+it("keeps only the neutral duplicate reason on a delivered receipt without retrying the saved record", async () => {
+  const db = database(),
+    owner = identity(),
+    context = await db.configure(owner);
+  await db.enqueue(context.epoch, item(owner.user.id));
+  const [row] = await db.claim(context.epoch);
+  if (!row) throw new Error("Missing fixture");
+  await db.finish(context.epoch, row, {
+    id: row.id,
+    kind: row.kind,
+    status: "synced",
+    reason: "possible_duplicate",
+  });
+  expect(await db.queue.get(row.id)).toMatchObject({
+    status: "synced",
+    data: null,
+    bytes: 0,
+    reviewReason: "possible_duplicate",
+  });
+  expect(await db.claim(context.epoch)).toHaveLength(0);
+  await db.completeReview(context.epoch, row.id);
+  expect((await db.queue.get(row.id))?.reviewReason).toBeUndefined();
+  expect((await db.queue.get(row.id))?.status).toBe("synced");
+});
 it("keeps one immutable UUID item for repeat clicks and refuses changed content", async () => {
   const db = database(),
     owner = identity(),

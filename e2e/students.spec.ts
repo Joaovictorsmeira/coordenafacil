@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 import { ptBR } from "../apps/web/src/strings/pt-BR.ts";
+import { test } from "./fixtures.ts";
 import { audit, login } from "./flows/occurrence-case.ts";
 
 const t = ptBR.students;

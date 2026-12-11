@@ -1,7 +1,8 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 import { sharp } from "../apps/api/test/image-tools.ts";
 import type { QueueRow } from "../apps/web/src/offline/database.ts";
 import { errorMessage, ptBR } from "../apps/web/src/strings/pt-BR.ts";
+import { test } from "./fixtures.ts";
 import { audit, login, searchFixture } from "./flows/occurrence-case.ts";
 
 const t = ptBR.offline,

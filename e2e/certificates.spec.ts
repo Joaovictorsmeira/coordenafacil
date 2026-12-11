@@ -1,6 +1,7 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 import { sharp } from "../apps/api/test/image-tools.ts";
 import { ptBR } from "../apps/web/src/strings/pt-BR.ts";
+import { test } from "./fixtures.ts";
 import { audit, login, searchFixture } from "./flows/occurrence-case.ts";
 
 const t = ptBR.certificates;

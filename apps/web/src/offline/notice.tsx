@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 import { Alert, Button, ConfirmDialog } from "../components/ui.tsx";
 import { formatMoment } from "../lib/school-time.ts";
 import { errorMessage, ptBR } from "../strings/pt-BR.ts";
@@ -8,7 +9,11 @@ import { useOffline } from "./use-offline.ts";
 const t = ptBR.offline;
 export function OfflineNotice() {
   const state = useOffline(),
+    location = useLocation(),
     [discard, setDiscard] = useState("");
+  const review = state.reviews.find(
+    (item) => item.id !== state.activeReviewId && location.pathname !== `/ocorrencias/${item.id}`,
+  );
   return (
     <>
       {!state.online && (
@@ -21,6 +26,14 @@ export function OfflineNotice() {
       )}
       {state.error && state.error !== "NETWORK" && (
         <Alert tone="error">{errorMessage(state.error)}</Alert>
+      )}
+      {review && (
+        <Alert>
+          <p>{ptBR.duplicates.pendingReview}</p>
+          <Link className="button secondary" to={`/ocorrencias/${review.id}`}>
+            {ptBR.duplicates.openReview}
+          </Link>
+        </Alert>
       )}
       {state.pending > 0 && (
         <details className="task-card">

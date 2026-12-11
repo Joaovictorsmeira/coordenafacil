@@ -6,7 +6,7 @@ import {
   studentLookupSchema,
 } from "@coordenafacil/shared";
 import { type FormEvent, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import { LoadState, OccurrenceCard, SelectField } from "../components/occurrence-fields.tsx";
 import { Alert, Button, TextField } from "../components/ui.tsx";
 import { codeOf, http } from "../lib/http.ts";
@@ -74,6 +74,7 @@ export function OccurrenceListPage({
   history?: boolean;
 }) {
   const { session } = useSession(),
+    location = useLocation(),
     { id } = useParams();
   const manager = session?.user.role !== "teacher";
   const options = useRemote("/api/occurrences/options", occurrenceOptionsSchema);
@@ -118,6 +119,9 @@ export function OccurrenceListPage({
   return (
     <section className="list-page">
       <h1>{title}</h1>
+      {location.state?.duplicateWithdrawn && (
+        <Alert tone="success">{ptBR.duplicates.withdrawnHelp}</Alert>
+      )}
       <p className="intro">
         {returns ? t.returnsHelp : history ? t.historyHelp : manager ? t.listHelp : t.mineHelp}
       </p>

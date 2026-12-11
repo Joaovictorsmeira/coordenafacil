@@ -198,6 +198,9 @@ export function OccurrenceCard({ item, timezone }: { item: OccurrenceSummary; ti
   return (
     <li className="occurrence-card">
       <span className="badge">{t.state[item.status]}</span>
+      {item.reviewFlag === "possible_duplicate" && (
+        <span className="badge">{ptBR.duplicates.badge}</span>
+      )}
       <h2>
         <Link to={`/ocorrencias/${item.id}`}>
           {item.studentName}

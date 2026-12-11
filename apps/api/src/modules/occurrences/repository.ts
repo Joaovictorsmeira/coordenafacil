@@ -22,6 +22,7 @@ const projection = {
   occurredAt: occurrences.occurredAt,
   description: occurrences.description,
   status: occurrences.status,
+  reviewFlag: occurrences.reviewFlag,
   createdBy: occurrences.createdBy,
   authorName: author.name,
   assignedTo: occurrences.assignedTo,

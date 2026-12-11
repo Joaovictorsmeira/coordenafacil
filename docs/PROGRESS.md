@@ -8,17 +8,55 @@
 
 ## 1. Estado atual (sobrescreva a cada sessão)
 
-- **Último bloco concluído:** 9 — Modo offline e sincronização.
-- **Bloco atual:** 9 concluído; aguardando deploy no Render e teste do humano em aparelho físico.
-- **Última tag:** `block-09-done` (todas as tags anteriores preservadas).
-- **Último checkpoint de implementação:** `0701ac3` (recuperação de sessão e retenção de pendências; base do bloco em 60ee032).
-- **Saúde:** `pnpm check` passou com 320 testes (API 289, web 27, shared 4), tipos e build; `pnpm e2e` passou com os 42 cenários completos, incluindo os dez novos de offline; `pnpm audit` sem vulnerabilidades. Regressões reproduzidas antes e aprovadas depois; nenhuma asserção enfraquecida. Capturas a 390 px/200% revisadas e login aprovado a 360 px/200%, sem rolagem horizontal; axe sem violações sérias nos fluxos. Bancos exclusivamente locais, Storage de e2e simulado e contrato remoto não configurado. A versão publicada não foi validada nesta sessão.
-- **Próximo passo:** no Render, Manual Deploy → Deploy latest commit; no site, salvar o preenchimento e usar Atualizar aplicativo. Não há migration ou env novo. Em aparelho próprio, entrar online e aguardar Pronto para registrar sem internet, registrar um caso fictício offline, reabrir e reconectar com o aplicativo aberto para conferir um único registro na coordenação. Roteiro em docs/deploy.md. Depois do aceite, próximo bloco é 10 (possível duplicidade), somente com autorização. Logs de validação estão em TEMP/coordenafacil-offline-release-check.log e TEMP/coordenafacil-offline-release-e2e.log. A configuração remota atual de anexos não foi consultada; não inferir estado a partir da leitura histórica de 08/12.
+- **Último bloco concluído:** 10 — Aviso de possível duplicidade.
+- **Bloco atual:** nenhum em execução; aguardando revisão humana do Bloco 10.
+- **Última tag:** `block-10-done` (todas as tags anteriores preservadas).
+- **Último checkpoint de implementação:** `d988a32` (detecção/decisões, privacidade, concorrência independente e isolamento dos clientes e2e).
+- **Saúde:** `pnpm check` passou com 347 testes (API 315, web 28, shared 4), tipos, lint/formatação e build; `pnpm e2e` passou com os 45 cenários completos, incluindo os três novos de duplicidade; `pnpm audit` sem vulnerabilidades. Regressões reproduzidas antes e aprovadas depois; nenhuma asserção enfraquecida. Aviso a 390 px/200% revisado, sem rolagem horizontal; axe aprovado, incluindo os fluxos anteriores. Bancos exclusivamente locais, Storage de e2e simulado e contrato remoto não configurado. A versão publicada não foi validada nesta sessão.
+- **Próximo passo:** humano publica a main no Render, atualiza a PWA e valida os três passos em docs/deploy.md, inclusive sincronização em aparelho físico. Não há migration/env novo. Bloco seguinte: 11a, spike de transcrição por voz, somente após autorização e com frases fictícias gravadas pelo humano. Não iniciado. Logs finais em TEMP/coordenafacil-block10-check-release.log e TEMP/coordenafacil-block10-e2e-release.log.
 - **Ambiente local:** Docker Desktop 4.101.0 com Docker Engine 29.10.1. O PostgreSQL 17 aceita conexões independentes nos bancos de desenvolvimento e de teste.
 
 ### Em andamento (checkpoints da sessão atual)
 
 > Atualize em cada checkpoint. Se a cota acabar, a outra ferramenta continua daqui.
+
+Plano do Bloco 10 — Codex / GPT-6
+1. Detectar na criação online e sincronização: mesmo aluno, dia no fuso da escola, outro autor e registro ativo; salvar sempre.
+2. Serializar criações por aluno/dia para cobrir concorrência e reutilizar review_flag/deleted_reason existentes, sem nova coleta de dados.
+3. Expor somente um motivo neutro ao autor, sem dados do outro registro, incluindo proteção do histórico de auditoria.
+4. Implementar manter/decidir depois e retirada lógica do próprio registro sinalizado, com autorização central por papel, autoria e flag e auditoria transacional.
+5. Mostrar aviso com três ações na confirmação/detalhe e após sincronizar; selo para coordenação/direção nos dois registros.
+6. Preservar entrega já confirmada na fila offline: motivo neutro nos recibos, sem reenviar o registro ou manter seu conteúdo após o envio.
+7. Cobrir regra/fuso, exclusão, autoria, concorrência, privacidade, decisões, matriz e cenários de navegador online/offline.
+8. Executar check/e2e/audit, atualizar documentação e integrar com merge/tag/push pela autorização persistente; parar ao concluir o bloco.
+
+Checkpoint de detecção, privacidade e interface — Codex / GPT-6
+- Detecção transacional serializada por aluno/dia local, com flags nos registros ativos de outros autores e no novo registro. Retentativas do mesmo id não reabrem uma decisão já concluída. Campos existentes atendem ao bloco, sem migration ou dependência nova.
+- Manter/adiar e retirada própria implementados em rotas autenticadas e auditadas. A permissão antiga de withdrawal foi corrigida para exigir autor e flag também de coordenação/direção: duas regressões falharam antes e passaram depois. Políticas passaram com 92 testes.
+- Suítes de ocorrências e duplicidade passaram com 47 testes, incluindo matriz das duas rotas, fuso, autoria, exclusão, concorrência, compatibilidade de clientes antigos, privacidade da resposta e histórico, resposta mínima de sync e rollback quando auditoria falha. Eventos automáticos de flag não são projetados no histórico de professores, pois ator/horário poderiam revelar informação do outro caso.
+- Novo cliente usa x-occurrence-review=1; respostas sem esse cabeçalho preservam o contrato antigo para PWAs instaladas com schemas estritos. O novo motivo de sync é opcional e contém só possible_duplicate, sem dados do outro registro.
+- Aviso de três ações na confirmação/detalhe, selo em cards/detalhes e recibo offline mínimo implementados. Entrega com aviso continua synced, com conteúdo retirado, sem reenvio da ocorrência. Há link global para conferir após reabrir, evitando duplicar o aviso do registro atual.
+- Tipos passaram e os 28 testes web passaram, incluindo recibo com motivo neutro e limpeza após decisão. Falta criar/validar e2e online/offline, verificar acessibilidade/layout e rodar check/e2e/audit completos antes do fechamento.
+
+Checkpoint dos fluxos no navegador — Codex / GPT-6
+- Três novos e2e passaram: professor adia e depois mantém; coordenação vê selo nos dois; retirada afeta somente o próprio registro; fila offline reabre, perde a primeira resposta e entrega uma única vez com aviso privado. O recibo confirmado não guarda conteúdo nem causa reenvio, e o motivo local é retirado após a decisão.
+- Aviso com as três escolhas revisado visualmente a 390 px/200%, sem rolagem horizontal; axe aprovado. Retentativa e reabertura não expuseram o relato do outro caso. E2E usa alunos fictícios novos para não depender dos registros de outros cenários.
+- README e deploy.md documentam uso, limites e publicação. Tipos, build e audit aprovados; pnpm check completo está em execução. Próximo comando após ele passar: pnpm e2e completo (45 cenários previstos). Não houve migration, env novo ou nova dependência.
+
+Checkpoint de concorrência real — Codex / GPT-6
+- A verificação geral inicial passou com 346 testes. A revisão do teste concorrente identificou que o helper usual tem uma só conexão e, portanto, serializava as chamadas de teste antes do serviço. A suíte de duplicidade agora usa quatro conexões independentes no mesmo banco fictício local e uma barreira transacional de teste antes do INSERT, sem alterar o pool da aplicação.
+- A barreira demonstrou que variar maiúsculas no UUID do mesmo aluno podia usar locks diferentes e deixar ambos os registros sem sinalização. O caso falhou antes; a chave foi normalizada para minúsculas, como a igualdade UUID do PostgreSQL. Os dezessete testes da suíte passaram depois, incluindo as duas variantes simultâneas, privacidade, decisões e rollback. Barreiras/triggers são exclusivos do teste e removidos no finally.
+- Tipos aprovados. pnpm check definitivo está em execução (347 testes previstos); após passar, rodar os 45 e2e completos e fechar sem iniciar outro bloco. Logs em TEMP/coordenafacil-block10-check-final.log e TEMP/coordenafacil-block10-api-final.log.
+
+Checkpoint de isolamento dos clientes e2e — Codex / GPT-6
+- pnpm check definitivo passou com 347 testes (API 315, web 28, shared 4), tipos e build. A primeira suíte e2e completa passou 44/45: os novos fluxos passaram, mas um cenário antigo recebeu RATE_LIMITED no login porque os clientes locais compartilhavam o mesmo IP e ultrapassaram vinte acessos por minuto.
+- A fixture comum agora identifica cada caso local como cliente fictício separado pelo cabeçalho do proxy confiável. Verificações publicadas não recebem o cabeçalho artificial. O limite de produção e os testes específicos de rate limit permanecem intactos, sem remover asserções. Reexecutar check e os 45 e2e antes do fechamento.
+- A repetição do check passou com os mesmos 347 testes, tipos, lint/formatação e build; audit sem vulnerabilidades. Na suíte completa em execução, os três fluxos novos já passaram novamente. Aguardar os demais cenários antes de integrar e marcar o bloco concluído.
+
+Fechamento do Bloco 10 — Codex / GPT-6
+- pnpm check definitivo aprovado com 347 testes e pnpm e2e com todos os 45 cenários em 4,4 minutos; audit sem vulnerabilidades. Os três cenários novos e o antigo afetado pelo limite de login passaram. Captura a 390 px/200% novamente revisada; nenhuma asserção ou proteção de produção foi reduzida.
+- Todos os critérios do bloco atendidos localmente: salvar com aviso neutro, mesmo aluno/dia/outro autor/registro ativo, fuso, concorrência, privacidade, decisões próprias auditadas, retirada lógica condicionada à flag, selo para gestores e sincronização sem reenvio. Compatibilidade com PWAs antigas preservada.
+- Sem desvios do BLUEPRINT, migration, env, dependência nova ou alteração remota do banco. Merge sem fast-forward, tag block-10-done e envio pela autorização persistente; publicação e teste físico permanecem humanos. Parar neste bloco.
 
 Plano do Bloco 9 — Codex / GPT-6
 1. O humano autorizou o próximo bloco e confirmou internet instável; explicar a PWA e manter primeiro acesso/consultas/PDFs online.
@@ -176,7 +214,7 @@ Verificação do Bloco 4 original
 | 7 | Documentos em PDF com verificação (inclui Relatório/Ata) | ✅ código concluído; publicação pendente | Codex / GPT-6 | 2026-12-08 | `block-07-done` |
 | 8 | Atestados | ✅ código concluído; publicação pendente | Codex / GPT-6 | 2026-12-08 | `block-08-done` |
 | 9 | Modo offline e sincronização (condição confirmada) | ✅ código concluído; publicação e aparelho físico pendentes | Codex / GPT-6 | 2026-12-11 | `block-09-done` |
-| 10 | Aviso de possível duplicidade | ⬜ | | | |
+| 10 | Aviso de possível duplicidade | ✅ código concluído; publicação e aparelho físico pendentes | Codex / GPT-6 | 2026-12-11 | `block-10-done` |
 | 11a | Spike da transcrição por voz | ⬜ | | | |
 | 11b | Implementação da transcrição | ⬜ | | | |
 | 12 | Painel da coordenação | ⬜ | | | |
@@ -288,7 +326,13 @@ GET /api/sync/bootstrap oferece somente alunos/turmas mínimos e opções de cri
 
 offline/runtime.ts prepara as referências ao abrir com internet, tenta enviar ao abrir/retomar a rede/Enviar agora e só acessa a rede por timer quando existem itens elegíveis. Sessão e CSRF são verificados novamente na volta da rede mesmo sem pendências e antes de enviar, sem persistir token, senha ou cookie no IndexedDB. Reabrir offline usa identidade mínima da última conta dentro das datas de expiração, mantendo o bloqueio de sessão existente. O perfil já preparado também permite abrir quando navigator.onLine é verdadeiro mas o servidor está inacessível; sem perfil prévio permanece a tela de despertar/login online. Só três recursos de opções/lookup e a busca mínima têm fallback local; listas, detalhes, PDFs e downloads continuam online. O envio exige o app aberto, sem Background Sync nem pings para manter o Render ativo. Na troca obrigatória de senha, pendências da mesma conta ficam preservadas e continuam sendo contadas para o aviso de logout; outra conta e computador compartilhado apagam os dados anteriores, com exclusão serializada antes de preparar um contexto novo.
 
-Login oferece computador compartilhado, que desliga o armazenamento offline; saída e troca de conta limpam fila/referências, e pendências exigem confirmação antes de sair. Logout offline limpa o aparelho e deixa somente um marcador sem credencial para revogar a sessão no servidor ao reconectar. O cookie HttpOnly só pode ser revogado online, e o marcador impede reabertura automática da conta antes disso. O navegador pode remover armazenamento local, uma limitação documentada pela [MDN — cotas e remoção](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria); a aplicação só confirma chegada à escola depois da resposta do servidor. Duplicidade entre autores e voz continuam nos blocos futuros.
+Login oferece computador compartilhado, que desliga o armazenamento offline; saída e troca de conta limpam fila/referências, e pendências exigem confirmação antes de sair. Logout offline limpa o aparelho e deixa somente um marcador sem credencial para revogar a sessão no servidor ao reconectar. O cookie HttpOnly só pode ser revogado online, e o marcador impede reabertura automática da conta antes disso. O navegador pode remover armazenamento local, uma limitação documentada pela [MDN — cotas e remoção](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria); a aplicação só confirma chegada à escola depois da resposta do servidor.
+
+O Bloco 10 detecta possível duplicidade na criação online e no mesmo serviço usado pela sincronização: aluno, dia no fuso da escola, outro autor e registro ativo. Advisory lock transacional por UUID normalizado/dia serializa conexões independentes; ambos os registros recebem possible_duplicate. Não compara nem expõe relato ou tipo. O autor recebe só motivo neutro e suas próprias informações; eventos automáticos de sinalização são omitidos da linha do tempo de professores para não revelar outro ator. Coordenação/direção veem selo nos dois registros. Retentativa do mesmo id retorna o registro existente sem reabrir a decisão.
+
+POST /api/occurrences/:id/duplicate-review aceita keep/later e POST /api/occurrences/:id/withdraw retira logicamente com withdrawn_duplicate. Ambas exigem sessão, CSRF, papel permitido, autoria e flag, inclusive para gestores, com auditoria na transação. Manter limpa somente a própria flag; adiar mantém; retirar altera somente o próprio registro. A interface oferece as três escolhas na confirmação/detalhe. Após sincronizar, o recibo segue synced e sem conteúdo, guardando somente motivo neutro até a decisão, com link para conferir após reabrir. O cabeçalho x-occurrence-review=1 habilita os campos novos; clientes antigos preservam o contrato anterior. Nenhuma migration, variável ou dependência nova. Voz permanece em bloco futuro.
+
+Os e2e locais usam uma fixture que atribui endereço fictício reservado por caso no cabeçalho do proxy, separando clientes sintéticos para o limite de login sem alterar a proteção de produção. Verificações publicadas mantêm os cabeçalhos reais.
 
 ### Variáveis de ambiente
 `APP_ENV` seleciona development, demo ou production. STORAGE_DRIVER aceita local em desenvolvimento e exige supabase nos ambientes publicados. PORT e HOST controlam o servidor. DATABASE_URL aponta para o banco da aplicação. TEST_DATABASE_URL exige o banco local coordenafacil_test. AUTH_SECRET exige pelo menos 32 caracteres aleatórios nos ambientes publicados. Em desenvolvimento, a ausência desse segredo usa uma chave pública exclusiva dos dados fictícios. ADMIN_NAME e ADMIN_EMAIL são entradas apenas para admin:create. Somente o nome do ambiente é enviado à página.
@@ -383,6 +427,10 @@ Decisões grandes ganham arquivo próprio em `docs/adr/NNNN-titulo.md`.
 **Quando chegar o Bloco 11a:**
 - [ ] Gravar ~20 frases **fictícias** em português e testar em celular simples.
 
+**Bloco 10:**
+- [ ] Publicar a main no Render com Manual Deploy → Deploy latest commit; atualizar a PWA depois de salvar formulários. Nenhuma migration/env nova.
+- [ ] Validar o roteiro de três passos de docs/deploy.md: coordenação registra, professor registra para o mesmo aluno/dia e confere as escolhas/selos. Repetir offline em aparelho físico com dados fictícios, reconectando com o app aberto, sem apagar pendências.
+
 **Antes de qualquer dado real (portão):**
 - [ ] Autorização formal da direção (e da Secretaria, se escola estadual) e parecer do orientador/jurídico.
 - [ ] Decidir planos pagos (Supabase e Render) e **região/transferência internacional** com o jurídico (o Render não tem região no Brasil).
@@ -394,6 +442,18 @@ Decisões grandes ganham arquivo próprio em `docs/adr/NNNN-titulo.md`.
 ---
 
 ## 8. Diário (entrada mais recente no topo)
+
+### 2026-12-11 — Bloco 10 concluído — Codex / GPT-6
+
+O humano autorizou o próximo bloco. A criação online e a sincronização agora detectam outro registro ativo do mesmo aluno/dia no fuso da escola e de outro autor, salvando normalmente e sinalizando ambos. O autor recebe somente motivo neutro, sem conteúdo, tipo, identidade ou papel do outro autor. Eventos automáticos de flag também ficam fora do histórico de professores. Coordenação/direção veem selo nos dois registros; não há mescla automática.
+
+As três escolhas aparecem na confirmação/detalhe: manter limpa a própria flag, adiar a preserva e retirar faz exclusão lógica própria com withdrawn_duplicate. As rotas exigem sessão, CSRF, papel, autoria e flag, inclusive para gestores, e auditam na transação. Duas regressões da política anterior falharam antes e passaram após a correção. A sincronização mantém o recibo synced e sem conteúdo, com motivo neutro e link para conferir após reabrir; a sinalização não causa reenvio. O cabeçalho x-occurrence-review=1 preserva os contratos estritos das PWAs antigas durante deploy.
+
+Checkpoints 138ff3d e bb1307d implementaram API, interface e fluxos de navegador; 83ad5df normalizou a chave de lock após regressão com conexões independentes e UUID em maiúsculas. O helper usual tinha uma só conexão e não provava concorrência real. A suíte dedicada agora usa quatro conexões no mesmo banco fictício local, com barreira de teste antes do INSERT e cleanup no finally. O cenário de UUID variável falhou antes e passou depois, sem alterar o pool da aplicação.
+
+A primeira rodada completa de navegador passou 44/45; um teste antigo atingiu o limite legítimo de vinte logins por minuto no IP compartilhado. d988a32 isolou clientes locais por caso usando endereços fictícios reservados no cabeçalho do proxy; verificações publicadas não recebem cabeçalho artificial. Não houve alteração do limite de produção, skip ou enfraquecimento das asserções. A rodada definitiva passou com 45/45, incluindo o teste afetado e os três novos: adiar/manter e selo, retirada própria e sync após reabertura/resposta perdida sem duplicar envio.
+
+Verificação final: pnpm check com 347 testes (315 API, 28 web, 4 shared), tipos, lint/formatação e build; pnpm e2e com 45 cenários; audit sem vulnerabilidades. Aviso revisado a 390 px/200%, sem rolagem horizontal, e axe aprovado. Somente PostgreSQL local e dados fictícios, Storage e2e simulado; publicação remota não validada nesta sessão. Sem desvios do plano, migration/env ou dependência nova. README e deploy.md explicam o uso e os testes manuais. Fechamento com merge sem fast-forward, tag block-10-done e push autorizado; preservar tags anteriores. Próximo: Bloco 11a, não iniciado. Pendentes humanos: deploy, atualização da PWA e validação em aparelho físico.
 
 ### 2026-12-11 — Bloco 9 concluído — Codex / GPT-6
 

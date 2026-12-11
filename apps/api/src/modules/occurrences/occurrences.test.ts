@@ -91,6 +91,11 @@ describe("occurrences API and integrity", () => {
       for (const role of roleSchema.options) {
         const user = actor(role);
         const record = await create(role === "secretary" ? "teacher" : role);
+        if (route.url.endsWith("/withdraw") || route.url.endsWith("/duplicate-review"))
+          await fixture.db
+            .update(occurrences)
+            .set({ reviewFlag: "possible_duplicate" })
+            .where(eq(occurrences.id, record.id));
         let payload: Record<string, unknown> = {};
         if (route.url === "/api/occurrences") payload = { ...content(), id: randomUUID() };
         if (route.url.endsWith("/edit")) payload = content();
@@ -98,6 +103,7 @@ describe("occurrences API and integrity", () => {
         if (route.url.endsWith("/settings")) payload = { sigeEnabled: false };
         if (route.url.endsWith("/follow-up")) payload = { followUpDueDate: "2026-12-08" };
         if (route.url.endsWith("/notes")) payload = { text: "Acompanhamento fictício." };
+        if (route.url.endsWith("/duplicate-review")) payload = { decision: "later" };
         if (route.url === "/api/students/search") payload = { q: "joao" };
         const response = await app.inject({
           method: route.method,
