@@ -8,12 +8,12 @@
 
 ## 1. Estado atual (sobrescreva a cada sessão)
 
-- **Último bloco concluído:** 9 — Modo offline e sincronização.
-- **Bloco atual:** 10 — aviso de possível duplicidade, autorizado pelo humano.
-- **Última tag:** `block-09-done` (todas as tags anteriores preservadas).
-- **Último checkpoint de implementação:** `83ad5df` (inclui regressão concorrente com conexões independentes e UUID normalizado).
-- **Saúde:** `pnpm check` passou com 320 testes (API 289, web 27, shared 4), tipos e build; `pnpm e2e` passou com os 42 cenários completos, incluindo os dez novos de offline; `pnpm audit` sem vulnerabilidades. Regressões reproduzidas antes e aprovadas depois; nenhuma asserção enfraquecida. Capturas a 390 px/200% revisadas e login aprovado a 360 px/200%, sem rolagem horizontal; axe sem violações sérias nos fluxos. Bancos exclusivamente locais, Storage de e2e simulado e contrato remoto não configurado. A versão publicada não foi validada nesta sessão.
-- **Próximo passo:** pnpm check definitivo aprovado com 347 testes. A repetição dos 45 e2e está em execução, após isolar os IPs fictícios por caso; os três novos cenários já passaram nesta rodada. Log TEMP/coordenafacil-block10-e2e-release.log, check TEMP/coordenafacil-block10-check-release.log. Depois atualizar fechamento, integrar e enviar com tag block-10-done pela autorização persistente. Não há migration/env novo; deploy e teste físico posteriores são humanos. Não iniciar o bloco seguinte.
+- **Último bloco concluído:** 10 — Aviso de possível duplicidade.
+- **Bloco atual:** nenhum em execução; aguardando revisão humana do Bloco 10.
+- **Última tag:** `block-10-done` (todas as tags anteriores preservadas).
+- **Último checkpoint de implementação:** `d988a32` (detecção/decisões, privacidade, concorrência independente e isolamento dos clientes e2e).
+- **Saúde:** `pnpm check` passou com 347 testes (API 315, web 28, shared 4), tipos, lint/formatação e build; `pnpm e2e` passou com os 45 cenários completos, incluindo os três novos de duplicidade; `pnpm audit` sem vulnerabilidades. Regressões reproduzidas antes e aprovadas depois; nenhuma asserção enfraquecida. Aviso a 390 px/200% revisado, sem rolagem horizontal; axe aprovado, incluindo os fluxos anteriores. Bancos exclusivamente locais, Storage de e2e simulado e contrato remoto não configurado. A versão publicada não foi validada nesta sessão.
+- **Próximo passo:** humano publica a main no Render, atualiza a PWA e valida os três passos em docs/deploy.md, inclusive sincronização em aparelho físico. Não há migration/env novo. Bloco seguinte: 11a, spike de transcrição por voz, somente após autorização e com frases fictícias gravadas pelo humano. Não iniciado. Logs finais em TEMP/coordenafacil-block10-check-release.log e TEMP/coordenafacil-block10-e2e-release.log.
 - **Ambiente local:** Docker Desktop 4.101.0 com Docker Engine 29.10.1. O PostgreSQL 17 aceita conexões independentes nos bancos de desenvolvimento e de teste.
 
 ### Em andamento (checkpoints da sessão atual)
@@ -52,6 +52,11 @@ Checkpoint de isolamento dos clientes e2e — Codex / GPT-6
 - pnpm check definitivo passou com 347 testes (API 315, web 28, shared 4), tipos e build. A primeira suíte e2e completa passou 44/45: os novos fluxos passaram, mas um cenário antigo recebeu RATE_LIMITED no login porque os clientes locais compartilhavam o mesmo IP e ultrapassaram vinte acessos por minuto.
 - A fixture comum agora identifica cada caso local como cliente fictício separado pelo cabeçalho do proxy confiável. Verificações publicadas não recebem o cabeçalho artificial. O limite de produção e os testes específicos de rate limit permanecem intactos, sem remover asserções. Reexecutar check e os 45 e2e antes do fechamento.
 - A repetição do check passou com os mesmos 347 testes, tipos, lint/formatação e build; audit sem vulnerabilidades. Na suíte completa em execução, os três fluxos novos já passaram novamente. Aguardar os demais cenários antes de integrar e marcar o bloco concluído.
+
+Fechamento do Bloco 10 — Codex / GPT-6
+- pnpm check definitivo aprovado com 347 testes e pnpm e2e com todos os 45 cenários em 4,4 minutos; audit sem vulnerabilidades. Os três cenários novos e o antigo afetado pelo limite de login passaram. Captura a 390 px/200% novamente revisada; nenhuma asserção ou proteção de produção foi reduzida.
+- Todos os critérios do bloco atendidos localmente: salvar com aviso neutro, mesmo aluno/dia/outro autor/registro ativo, fuso, concorrência, privacidade, decisões próprias auditadas, retirada lógica condicionada à flag, selo para gestores e sincronização sem reenvio. Compatibilidade com PWAs antigas preservada.
+- Sem desvios do BLUEPRINT, migration, env, dependência nova ou alteração remota do banco. Merge sem fast-forward, tag block-10-done e envio pela autorização persistente; publicação e teste físico permanecem humanos. Parar neste bloco.
 
 Plano do Bloco 9 — Codex / GPT-6
 1. O humano autorizou o próximo bloco e confirmou internet instável; explicar a PWA e manter primeiro acesso/consultas/PDFs online.
@@ -209,7 +214,7 @@ Verificação do Bloco 4 original
 | 7 | Documentos em PDF com verificação (inclui Relatório/Ata) | ✅ código concluído; publicação pendente | Codex / GPT-6 | 2026-12-08 | `block-07-done` |
 | 8 | Atestados | ✅ código concluído; publicação pendente | Codex / GPT-6 | 2026-12-08 | `block-08-done` |
 | 9 | Modo offline e sincronização (condição confirmada) | ✅ código concluído; publicação e aparelho físico pendentes | Codex / GPT-6 | 2026-12-11 | `block-09-done` |
-| 10 | Aviso de possível duplicidade | ⬜ | | | |
+| 10 | Aviso de possível duplicidade | ✅ código concluído; publicação e aparelho físico pendentes | Codex / GPT-6 | 2026-12-11 | `block-10-done` |
 | 11a | Spike da transcrição por voz | ⬜ | | | |
 | 11b | Implementação da transcrição | ⬜ | | | |
 | 12 | Painel da coordenação | ⬜ | | | |
@@ -422,6 +427,10 @@ Decisões grandes ganham arquivo próprio em `docs/adr/NNNN-titulo.md`.
 **Quando chegar o Bloco 11a:**
 - [ ] Gravar ~20 frases **fictícias** em português e testar em celular simples.
 
+**Bloco 10:**
+- [ ] Publicar a main no Render com Manual Deploy → Deploy latest commit; atualizar a PWA depois de salvar formulários. Nenhuma migration/env nova.
+- [ ] Validar o roteiro de três passos de docs/deploy.md: coordenação registra, professor registra para o mesmo aluno/dia e confere as escolhas/selos. Repetir offline em aparelho físico com dados fictícios, reconectando com o app aberto, sem apagar pendências.
+
 **Antes de qualquer dado real (portão):**
 - [ ] Autorização formal da direção (e da Secretaria, se escola estadual) e parecer do orientador/jurídico.
 - [ ] Decidir planos pagos (Supabase e Render) e **região/transferência internacional** com o jurídico (o Render não tem região no Brasil).
@@ -433,6 +442,18 @@ Decisões grandes ganham arquivo próprio em `docs/adr/NNNN-titulo.md`.
 ---
 
 ## 8. Diário (entrada mais recente no topo)
+
+### 2026-12-11 — Bloco 10 concluído — Codex / GPT-6
+
+O humano autorizou o próximo bloco. A criação online e a sincronização agora detectam outro registro ativo do mesmo aluno/dia no fuso da escola e de outro autor, salvando normalmente e sinalizando ambos. O autor recebe somente motivo neutro, sem conteúdo, tipo, identidade ou papel do outro autor. Eventos automáticos de flag também ficam fora do histórico de professores. Coordenação/direção veem selo nos dois registros; não há mescla automática.
+
+As três escolhas aparecem na confirmação/detalhe: manter limpa a própria flag, adiar a preserva e retirar faz exclusão lógica própria com withdrawn_duplicate. As rotas exigem sessão, CSRF, papel, autoria e flag, inclusive para gestores, e auditam na transação. Duas regressões da política anterior falharam antes e passaram após a correção. A sincronização mantém o recibo synced e sem conteúdo, com motivo neutro e link para conferir após reabrir; a sinalização não causa reenvio. O cabeçalho x-occurrence-review=1 preserva os contratos estritos das PWAs antigas durante deploy.
+
+Checkpoints 138ff3d e bb1307d implementaram API, interface e fluxos de navegador; 83ad5df normalizou a chave de lock após regressão com conexões independentes e UUID em maiúsculas. O helper usual tinha uma só conexão e não provava concorrência real. A suíte dedicada agora usa quatro conexões no mesmo banco fictício local, com barreira de teste antes do INSERT e cleanup no finally. O cenário de UUID variável falhou antes e passou depois, sem alterar o pool da aplicação.
+
+A primeira rodada completa de navegador passou 44/45; um teste antigo atingiu o limite legítimo de vinte logins por minuto no IP compartilhado. d988a32 isolou clientes locais por caso usando endereços fictícios reservados no cabeçalho do proxy; verificações publicadas não recebem cabeçalho artificial. Não houve alteração do limite de produção, skip ou enfraquecimento das asserções. A rodada definitiva passou com 45/45, incluindo o teste afetado e os três novos: adiar/manter e selo, retirada própria e sync após reabertura/resposta perdida sem duplicar envio.
+
+Verificação final: pnpm check com 347 testes (315 API, 28 web, 4 shared), tipos, lint/formatação e build; pnpm e2e com 45 cenários; audit sem vulnerabilidades. Aviso revisado a 390 px/200%, sem rolagem horizontal, e axe aprovado. Somente PostgreSQL local e dados fictícios, Storage e2e simulado; publicação remota não validada nesta sessão. Sem desvios do plano, migration/env ou dependência nova. README e deploy.md explicam o uso e os testes manuais. Fechamento com merge sem fast-forward, tag block-10-done e push autorizado; preservar tags anteriores. Próximo: Bloco 11a, não iniciado. Pendentes humanos: deploy, atualização da PWA e validação em aparelho físico.
 
 ### 2026-12-11 — Bloco 9 concluído — Codex / GPT-6
 
