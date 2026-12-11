@@ -9,11 +9,11 @@
 ## 1. Estado atual (sobrescreva a cada sessão)
 
 - **Último bloco concluído:** 10 — Aviso de possível duplicidade.
-- **Bloco atual:** 11a — bancada de avaliação da transcrição local, autorizado pelo humano após teste bem-sucedido do Bloco 10 no PC.
+- **Bloco atual:** 11a — bancada preparada e verificada; aguardando gravações e medições humanas em PC/celular antes da decisão do motor.
 - **Última tag:** `block-10-done` (todas as tags anteriores preservadas).
-- **Último checkpoint de implementação:** `d988a32` (detecção/decisões, privacidade, concorrência independente e isolamento dos clientes e2e).
-- **Saúde:** `pnpm check` passou com 347 testes (API 315, web 28, shared 4), tipos, lint/formatação e build; `pnpm e2e` passou com os 45 cenários completos, incluindo os três novos de duplicidade; `pnpm audit` sem vulnerabilidades. Regressões reproduzidas antes e aprovadas depois; nenhuma asserção enfraquecida. Aviso a 390 px/200% revisado, sem rolagem horizontal; axe aprovado, incluindo os fluxos anteriores. Bancos exclusivamente locais, Storage de e2e simulado e contrato remoto não configurado. A versão publicada não foi validada nesta sessão.
-- **Próximo passo:** preparar página de desenvolvimento isolada em apps/web/spikes/dictation e roteiro/limiares antes de medir. Comparar modelos locais em português, sem enviar áudio, e aguardar gravações/aparelhos humanos antes de escolher o motor ou iniciar 11b. O humano também pediu melhoria da escrita com IA; registrar como sugestão opcional editável, preservando fatos, sem escolher serviço externo nesta etapa. Logs anteriores em TEMP/coordenafacil-block10-*. O teste de PC do Bloco 10 foi confirmado pelo humano; teste físico offline no celular continua pendente.
+- **Último checkpoint de implementação:** `f9b3c69` (bancada de desenvolvimento, medições, protocolo e testes, sem ativação no formulário).
+- **Saúde:** `pnpm check` passou com 376 testes (API 315, web 57, shared 4), tipos, lint/formatação e build; `pnpm e2e:dictation` passou nos cinco cenários da bancada. Smoke com tiny real e silêncio sintético concluiu sem erros ou upload; não avalia precisão. `pnpm audit` sem vulnerabilidades. Captura a 390 px/200% revisada e axe aprovado; regressões de cache/CSP corrigidas sem reduzir verificações. Scan do dist confirmou ausência da bancada, Worker/inferência e binários de modelo/runtime. Os 45 e2e do aplicativo passaram no fechamento do Bloco 10; não foram repetidos nesta etapa isolada. Somente bancos locais; nenhuma validação automática remota nesta sessão.
+- **Próximo passo:** humano executa docs/spike-dictation.md com vinte gravações naturais fictícias em PC e pelo menos um celular simples, confere fatos e traz JSONs/observações. Depois decidir em docs/adr/0001-transcricao.md (motor ou só teclado) e somente então iniciar 11b. O pedido de melhorar a escrita com IA está registrado como avaliação separada, sugestão editável/recusável preservando fatos; nenhum serviço externo ativado. Preparação permanece na branch block-11a-dictation-spike, enviada ao GitHub, sem merge/tag de bloco concluído enquanto faltam medições/decisão. Logs TEMP/coordenafacil-block11a-*. O teste de PC do Bloco 10 foi confirmado pelo humano; teste físico offline no celular continua pendente.
 - **Ambiente local:** Docker Desktop 4.101.0 com Docker Engine 29.10.1. O PostgreSQL 17 aceita conexões independentes nos bancos de desenvolvimento e de teste.
 
 ### Em andamento (checkpoints da sessão atual)
@@ -37,6 +37,10 @@ Checkpoint da bancada de voz — Codex / GPT-6
 - 29 testes da bancada e cinco e2e passaram, incluindo Worker real com motor falso, decodificação, relatório mínimo, tentativa de upload bloqueada antes da rede e cache ausente. As falhas de cache e CSS sob CSP foram reproduzidas e corrigidas sem reduzir asserções; captura a 390 px/200% revisada e axe aprovado. O teste inicialmente usava label exato que incluía as opções do select; foi corrigido para combobox pelo nome acessível, preservando todas as verificações.
 - Smoke adicional com Whisper tiny real e um segundo de silêncio sintético concluiu sem erro ou upload. Não mede WER real e não escolhe motor. CSP específica da bancada permite módulos blob necessários ao runtime WASM; política de rede do Worker permanece GET/hosts permitidos sem corpo/query. A biblioteca é pré-otimizada para evitar recarga no primeiro carregamento do motor.
 - Tipos de todo o workspace aprovados, audit sem vulnerabilidades. pnpm check completo em execução (376 testes previstos); depois verificar dist sem página/Worker/modelos e fechar preparação aguardando resultados humanos. Os 45 e2e do aplicativo passaram no Bloco 10; a bancada tem suíte própria sem PostgreSQL/modelos remotos. Logs em TEMP/coordenafacil-block11a-*.
+
+Preparação do 11a verificada — Codex / GPT-6
+- pnpm check terminou com sucesso: 376 testes, tipos, lint/formatação e builds; cinco e2e próprios aprovados; audit sem vulnerabilidades. Arquivos finais de dist não contêm referência à inferência/Worker da bancada, pesos ONNX, WASM ou página de teste. Nenhuma nova rota, migration/env ou dependência de produção. Servidores temporários de smoke foram encerrados.
+- Parada exigida por docs/BLOCKS.md, 11a: “PARE aqui e peça ao humano para gravar os áudios e rodar nos aparelhos.” Roteiro e critérios já preparados, mas gravações naturais e aparelho simples não podem ser substituídos por silêncio sintético/PC da ferramenta. Sem ADR decisório ou tag block-11a-done; 11b não iniciado. Manter checkpoint/branch enviados para retomar com os resultados, sem publicar bancada no Render.
 
 Plano do Bloco 10 — Codex / GPT-6
 1. Detectar na criação online e sincronização: mesmo aluno, dia no fuso da escola, outro autor e registro ativo; salvar sempre.
@@ -233,7 +237,7 @@ Verificação do Bloco 4 original
 | 8 | Atestados | ✅ código concluído; publicação pendente | Codex / GPT-6 | 2026-12-08 | `block-08-done` |
 | 9 | Modo offline e sincronização (condição confirmada) | ✅ código concluído; publicação e aparelho físico pendentes | Codex / GPT-6 | 2026-12-11 | `block-09-done` |
 | 10 | Aviso de possível duplicidade | ✅ código concluído; publicação e aparelho físico pendentes | Codex / GPT-6 | 2026-12-11 | `block-10-done` |
-| 11a | Spike da transcrição por voz | 🟡 bancada implementada; verificação geral e medições humanas pendentes | Codex / GPT-6 | 2026-12-11 | |
+| 11a | Spike da transcrição por voz | ⏸️ bancada/testes preparados; aguardando gravações, PC/celular e decisão | Codex / GPT-6 | 2026-12-11 | |
 | 11b | Implementação da transcrição | ⬜ | | | |
 | 12 | Painel da coordenação | ⬜ | | | |
 | 13 | LGPD, backups, métricas, ajuda e portão para dados reais | ⬜ | | | |
@@ -352,6 +356,10 @@ POST /api/occurrences/:id/duplicate-review aceita keep/later e POST /api/occurre
 
 Os e2e locais usam uma fixture que atribui endereço fictício reservado por caso no cabeçalho do proxy, separando clientes sintéticos para o limite de login sem alterar a proteção de produção. Verificações publicadas mantêm os cabeçalhos reais.
 
+O Bloco 11a acrescenta uma bancada Vite separada em apps/web/spikes/dictation, iniciada por pnpm --filter @coordenafacil/web spike:dictation na porta 5175. Não há rota do aplicativo, API/banco/login ou importação no build/PWA. Transformers.js 4.3.2 fica em devDependencies; modelos tiny/base/small com revisões fixadas só são baixados após ação explícita. Arquivos locais são decodificados em memória para mono/16 kHz e transferidos ao Worker. O Worker só permite downloads GET sem corpo/query nos hosts de modelos/runtime, sem upload de áudio ou relato. Cancelar e timeouts encerram o Worker.
+
+A bancada mede WER ponderada, carga, tamanho reportado dos arquivos, fator de tempo real e heap JS observado quando disponível. Há distinção explícita entre tamanho dos arquivos e tráfego, cache parcial e completo, heap e memória total; ausência é null. Exportação contém IDs numéricos e métricas, sem nome de arquivo/referência/transcrição/áudio. Conferência humana de fatos é separada da avaliação numérica. Roteiro, vinte frases fictícias e limiares prévios estão em docs/spike-dictation.md. Smoke com tiny real/silêncio sintético verificou integração sem upload, mas não precisão. Não há motor escolhido, ADR decisório ou voz habilitada no formulário; aguardam gravações naturais e medições PC/celular. Melhoria da escrita com IA é pedido adicional registrado para avaliação própria, com fatos preservados e aceitação opcional, sem serviço externo ativado.
+
 ### Variáveis de ambiente
 `APP_ENV` seleciona development, demo ou production. STORAGE_DRIVER aceita local em desenvolvimento e exige supabase nos ambientes publicados. PORT e HOST controlam o servidor. DATABASE_URL aponta para o banco da aplicação. TEST_DATABASE_URL exige o banco local coordenafacil_test. AUTH_SECRET exige pelo menos 32 caracteres aleatórios nos ambientes publicados. Em desenvolvimento, a ausência desse segredo usa uma chave pública exclusiva dos dados fictícios. ADMIN_NAME e ADMIN_EMAIL são entradas apenas para admin:create. Somente o nome do ambiente é enviado à página.
 
@@ -445,10 +453,13 @@ Decisões grandes ganham arquivo próprio em `docs/adr/NNNN-titulo.md`.
 - [ ] Publicar a main no Render e atualizar o aplicativo sem descartar pendências.
 - [ ] Testar no celular/navegador físico: entrada online, registro/reabertura offline e entrega única ao reconectar. Usar somente dados fictícios.
 
-**Quando chegar o Bloco 11a:**
-- [ ] Gravar ~20 frases **fictícias** em português e testar em celular simples.
+**Bloco 11a:**
+- [ ] Gravar as vinte frases **fictícias** em português do roteiro docs/spike-dictation.md; arquivos locais numerados, fora do repositório.
+- [ ] Rodar a bancada no computador comum e em pelo menos um celular simples, conferir os fatos e exportar os JSONs mínimos por modelo/aparelho, incluindo limitações/falhas. Não precisa enviar os áudios.
+- [ ] Trazer os resultados para decidir o motor (ou só teclado) em docs/adr/0001-transcricao.md antes de iniciar 11b. Não habilitar voz ou revisão externa de escrita nesta preparação.
 
 **Bloco 10:**
+- [x] O humano informou em 11/12 que o teste pelo PC funcionou e autorizou avançar à voz. O relato não substitui o teste em celular físico.
 - [ ] Publicar a main no Render com Manual Deploy → Deploy latest commit; atualizar a PWA depois de salvar formulários. Nenhuma migration/env nova.
 - [ ] Validar o roteiro de três passos de docs/deploy.md: coordenação registra, professor registra para o mesmo aluno/dia e confere as escolhas/selos. Repetir offline em aparelho físico com dados fictícios, reconectando com o app aberto, sem apagar pendências.
 
@@ -463,6 +474,20 @@ Decisões grandes ganham arquivo próprio em `docs/adr/NNNN-titulo.md`.
 ---
 
 ## 8. Diário (entrada mais recente no topo)
+
+### 2026-12-11 — Bloco 11a preparado; aguardando medições humanas — Codex / GPT-6
+
+O humano confirmou funcionamento do Bloco 10 no PC, autorizou avançar e perguntou sobre ditar ocorrências e melhorar escrita com IA. A transcrição atua na futura descrição da ocorrência; revisão de ortografia/pontuação/clareza foi registrada como pedido adicional, preservando fatos, original e opção de recusar. O BLUEPRINT prevê reconhecimento local, sem serviço externo por padrão; não houve escolha de provedor de reescrita nem ativação de recurso no formulário.
+
+f9b3c69 implementou bancada Vite independente, sem banco/login/PWA e excluída do build normal, com Transformers.js 4.3.2 em desenvolvimento. Compara tiny/base/small multilíngues em WASM/q8, um thread, português e revisões do Hub fixadas. Entrada é JSON validado de até vinte referências e arquivos locais numerados, decodificados em memória em mono/16 kHz e transferidos ao Worker. Áudio/transcrições/referências não são enviados nem persistidos pela bancada; exporta somente IDs e métricas. O gravador externo do humano conserva os arquivos originais até sua exclusão. Cancelar/timeouts encerram o Worker e sinalizam resultado parcial.
+
+Métricas: WER do corpus ponderada por palavras, tempos de carga/inferência, fator de tempo real, bytes de arquivos reportados e heap JS observado quando disponível. Limitações de tráfego, cache e memória são explícitas, com ausência null. O protocolo 1 foi definido antes de medir e inclui vinte frases naturais, WER ≤20%, fator ≤1, espera ≤20 s, carga fria ≤120 s, arquivos ≤100 MiB, ausência de travamento e conferência de fatos nos dois aparelhos. Os critérios são de engenharia iniciais, não validação com a escola. Pesquisa de candidato português menor sem ONNX pronto foi documentada, sem incluir conversão própria.
+
+Vinte frases fictícias e instruções para gravar fora do repositório, rodar PC/celular por Wi-Fi ou localhost/USB e comparar frio/cache constam em docs/spike-dictation.md. Web Speech opcional não foi incluído. Uma falha em cache ausente foi reproduzida antes e passou após tratamento explícito; CSS importado via JS era bloqueado pela CSP e passou com stylesheet direto no HTML, mantendo o teste a 390 px/200%. O runtime real precisava módulos blob, permitidos apenas na CSP da bancada; a política de rede segue bloqueando upload. Pré-otimização evita recarga no primeiro import do motor. Um locator foi corrigido para o nome acessível do combobox, sem remover asserções.
+
+Verificação: pnpm check aprovado com 376 testes (315 API, 57 web, 4 shared), tipos, lint/formatação e builds. Os 29 testes novos validam WER/corpus/rede, cancelamento/timeout e isolamento; cinco e2e usam Worker real com inferência falsa e áudio sintético, cobrindo decodificação, exportação mínima, cancelamento, upload bloqueado e cache ausente. Axe e layout aprovados; smoke extra com Whisper tiny real e um segundo de silêncio concluiu sem erro/upload. Esse smoke não mede precisão real nem escolhe modelo. Audit sem vulnerabilidades e dist sem bancada/pesos/runtime. Os 45 cenários do aplicativo permaneceram na validação anterior do Bloco 10; esta rodada usou suíte separada da bancada. Nenhum teste no Supabase, banco remoto alterado ou serviço pago adicionado.
+
+Parada humana conforme o 11a: gravar e medir nos dois aparelhos antes de decidir em docs/adr/0001-transcricao.md. A preparação fica commitada/enviada na branch block-11a-dictation-spike, sem integrar à main ou criar tag de bloco concluído. O 11b e a revisão de escrita aguardam suas avaliações; não há motor escolhido ou dado fictício apresentado como medição real. Primeiro passo ao retomar: ler os JSONs mínimos e observações do humano, conferir limites e registrar decisão; se não houver resultados, executar o roteiro de gravação/medição, sem pedir nova autorização para a bancada pronta.
 
 ### 2026-12-11 — Bloco 10 concluído — Codex / GPT-6
 
