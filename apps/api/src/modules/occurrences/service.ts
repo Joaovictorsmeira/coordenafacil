@@ -218,8 +218,9 @@ export class OccurrenceService {
       const { timezone } = await schoolOptions(tx);
       const day = dayInZone(new Date(input.occurredAt), timezone);
       // Serialize different UUIDs for the same student/day, including separate sync batches.
+      // PostgreSQL UUID equality ignores case, so the lock key must also ignore it.
       await tx.execute(
-        sql`SELECT pg_advisory_xact_lock(hashtextextended(${`${input.studentId}:${day}`}, 10))`,
+        sql`SELECT pg_advisory_xact_lock(hashtextextended(${`${input.studentId.toLowerCase()}:${day}`}, 10))`,
       );
       const matched = await tx
         .update(occurrences)

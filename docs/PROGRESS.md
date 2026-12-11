@@ -43,6 +43,11 @@ Checkpoint dos fluxos no navegador — Codex / GPT-6
 - Aviso com as três escolhas revisado visualmente a 390 px/200%, sem rolagem horizontal; axe aprovado. Retentativa e reabertura não expuseram o relato do outro caso. E2E usa alunos fictícios novos para não depender dos registros de outros cenários.
 - README e deploy.md documentam uso, limites e publicação. Tipos, build e audit aprovados; pnpm check completo está em execução. Próximo comando após ele passar: pnpm e2e completo (45 cenários previstos). Não houve migration, env novo ou nova dependência.
 
+Checkpoint de concorrência real — Codex / GPT-6
+- A verificação geral inicial passou com 346 testes. A revisão do teste concorrente identificou que o helper usual tem uma só conexão e, portanto, serializava as chamadas de teste antes do serviço. A suíte de duplicidade agora usa quatro conexões independentes no mesmo banco fictício local e uma barreira transacional de teste antes do INSERT, sem alterar o pool da aplicação.
+- A barreira demonstrou que variar maiúsculas no UUID do mesmo aluno podia usar locks diferentes e deixar ambos os registros sem sinalização. O caso falhou antes; a chave foi normalizada para minúsculas, como a igualdade UUID do PostgreSQL. Os dezessete testes da suíte passaram depois, incluindo as duas variantes simultâneas, privacidade, decisões e rollback. Barreiras/triggers são exclusivos do teste e removidos no finally.
+- Tipos aprovados. pnpm check definitivo está em execução (347 testes previstos); após passar, rodar os 45 e2e completos e fechar sem iniciar outro bloco. Logs em TEMP/coordenafacil-block10-check-final.log e TEMP/coordenafacil-block10-api-final.log.
+
 Plano do Bloco 9 — Codex / GPT-6
 1. O humano autorizou o próximo bloco e confirmou internet instável; explicar a PWA e manter primeiro acesso/consultas/PDFs online.
 2. Criar contratos e POST /api/sync/push em lote com resposta por item, reutilizando validações, permissões, auditoria e idempotência dos serviços existentes.

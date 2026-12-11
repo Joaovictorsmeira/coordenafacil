@@ -1,11 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { occurrenceSummarySchema, type Role, syncResponseSchema } from "@coordenafacil/shared";
 import { fakerPT_BR as faker } from "@faker-js/faker";
+import { drizzle } from "drizzle-orm/postgres-js";
+import postgres from "postgres";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createTestDatabase } from "../../../test/database.ts";
 import { buildApp } from "../../app.ts";
 import { AuthService, csrfToken } from "../../auth/service.ts";
-import { students } from "../../db/schema.ts";
+import * as schema from "../../db/schema.ts";
 import { demoPassword, seedDemo } from "../../db/seed.ts";
 import { OccurrenceService } from "./service.ts";
 
@@ -14,6 +16,7 @@ describe("possible duplicate detection, decisions and privacy", () => {
   let fixture: Awaited<ReturnType<typeof createTestDatabase>>,
     app: ReturnType<typeof buildApp>,
     service: OccurrenceService;
+  let concurrentClient: ReturnType<typeof postgres>;
   const actors = new Map<string, Actor>();
   let typeId: string, otherTypeId: string, otherTypeName: string;
   const now = new Date("2026-12-11T12:00:00Z");
@@ -24,7 +27,7 @@ describe("possible duplicate detection, decisions and privacy", () => {
   };
   const student = async () => {
     const id = randomUUID();
-    await fixture.db.insert(students).values({ id, fullName: faker.person.fullName() });
+    await fixture.db.insert(schema.students).values({ id, fullName: faker.person.fullName() });
     return id;
   };
   const input = (studentId: string, occurredAt = now.toISOString()) => ({
@@ -61,8 +64,10 @@ describe("possible duplicate detection, decisions and privacy", () => {
   beforeAll(async () => {
     fixture = await createTestDatabase();
     await seedDemo(fixture.db, "development");
-    const auth = new AuthService(fixture.db, "duplicate-test-only-auth-secret-2026!", () => now);
-    service = new OccurrenceService(fixture.db, () => now);
+    concurrentClient = postgres(fixture.url, { max: 4, onnotice: () => {} });
+    const concurrentDb = drizzle(concurrentClient, { schema });
+    const auth = new AuthService(concurrentDb, "duplicate-test-only-auth-secret-2026!", () => now);
+    service = new OccurrenceService(concurrentDb, () => now);
     app = buildApp("development", undefined, { auth });
     for (const [key, email] of Object.entries({
       teacher1: "teacher1@demo.example",
@@ -94,6 +99,7 @@ describe("possible duplicate detection, decisions and privacy", () => {
   }, 120000);
   afterAll(async () => {
     if (app) await app.close();
+    if (concurrentClient) await concurrentClient.end();
     if (fixture) await fixture.close();
   }, 30000);
 
@@ -191,23 +197,68 @@ describe("possible duplicate detection, decisions and privacy", () => {
         ),
     ).toBe(true);
   });
-  it("serializes concurrent authors and keeps retries from reopening a completed decision", async () => {
-    const studentId = await student(),
-      first = input(studentId),
-      second = input(studentId);
-    await Promise.all([create(first), create(second, "teacher2")]);
-    const rows =
-      await fixture.client`SELECT review_flag FROM occurrences WHERE student_id=${studentId}`;
-    expect(rows).toHaveLength(2);
-    expect(rows.every((row) => row.review_flag === "possible_duplicate")).toBe(true);
-    expect((await decide(first.id, "keep")).statusCode).toBe(200);
-    const retry = await create(first);
-    expect(retry.json().reviewFlag).toBe("none");
-    expect(retry.json().reason).toBeUndefined();
-    const events =
-      await fixture.client`SELECT id FROM audit_log WHERE entity_id=${first.id} AND action='occurrence.create'`;
-    expect(events).toHaveLength(1);
-  });
+  it.each([false, true])(
+    "serializes concurrent authors and keeps completed decisions (uppercase student UUID: %s)",
+    async (uppercase) => {
+      const studentId = await student(),
+        first = input(studentId),
+        second = input(studentId);
+      if (uppercase) second.studentId = studentId.toUpperCase();
+      // Hold both requests before INSERT, after detection, to reproduce a missed concurrent match.
+      await fixture.client.unsafe(
+        "CREATE FUNCTION duplicate_insert_barrier() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN PERFORM pg_advisory_xact_lock(4813261011); RETURN NEW; END $$; CREATE TRIGGER duplicate_insert_barrier BEFORE INSERT ON occurrences FOR EACH ROW EXECUTE FUNCTION duplicate_insert_barrier();",
+      );
+      let release: () => void = () => {},
+        acquired: () => void = () => {};
+      const waiting = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      const ready = new Promise<void>((resolve) => {
+        acquired = resolve;
+      });
+      const barrier = fixture.client.begin(async (tx) => {
+        await tx`SELECT pg_advisory_xact_lock(4813261011)`;
+        acquired();
+        await waiting;
+      });
+      await ready;
+      const requests = Promise.all([create(first), create(second, "teacher2")]);
+      try {
+        await expect
+          .poll(
+            async () => {
+              const [row] =
+                await concurrentClient`SELECT count(*)::int AS n FROM pg_locks WHERE locktype='advisory' AND NOT granted AND database=(SELECT oid FROM pg_database WHERE datname=current_database())`;
+              return row?.n;
+            },
+            { timeout: 5000, interval: 20 },
+          )
+          .toBe(2);
+        release();
+        await barrier;
+        await requests;
+      } finally {
+        release();
+        await barrier;
+        await requests;
+        await fixture.client.unsafe(
+          "DROP TRIGGER duplicate_insert_barrier ON occurrences; DROP FUNCTION duplicate_insert_barrier();",
+        );
+      }
+      const rows =
+        await fixture.client`SELECT review_flag FROM occurrences WHERE student_id=${studentId}`;
+      expect(rows).toHaveLength(2);
+      expect(rows.every((row) => row.review_flag === "possible_duplicate")).toBe(true);
+      expect((await decide(first.id, "keep")).statusCode).toBe(200);
+      const retry = await create(first);
+      expect(retry.json().reviewFlag).toBe("none");
+      expect(retry.json().reason).toBeUndefined();
+      const events =
+        await fixture.client`SELECT id FROM audit_log WHERE entity_id=${first.id} AND action='occurrence.create'`;
+      expect(events).toHaveLength(1);
+    },
+    30000,
+  );
   for (const key of ["teacher1", "coordination", "direction"]) {
     it(`allows only the flagged author to decide (${key}) and audits each choice`, async () => {
       const data = await flagged(key);
