@@ -9,6 +9,7 @@ import { type FormEvent, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { LoadState, OccurrenceCard, SelectField } from "../components/occurrence-fields.tsx";
 import { Alert, Button, TextField } from "../components/ui.tsx";
+import { OccurrenceAssistantSettings } from "../features/occurrence-assistant/assistant.tsx";
 import { codeOf, http } from "../lib/http.ts";
 import { useRemote } from "../lib/remote.ts";
 import { useSession } from "../lib/session.tsx";
@@ -292,7 +293,10 @@ export function OccurrenceListPage({
         <Alert>{returns ? t.emptyReturns : t.empty}</Alert>
       )}
       {session?.user.role === "direction" && options.data && !returns && !history && (
-        <SigeSettings enabled={options.data.sigeEnabled} refresh={options.refresh} />
+        <>
+          <SigeSettings enabled={options.data.sigeEnabled} refresh={options.refresh} />
+          <OccurrenceAssistantSettings />
+        </>
       )}
     </section>
   );

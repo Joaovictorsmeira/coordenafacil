@@ -10,6 +10,7 @@ import { logAudit } from "../audit/index.ts";
 import { users } from "../db/schema.ts";
 import { certificateRoutes } from "../modules/certificates/routes.ts";
 import { documentRoutes } from "../modules/documents/routes.ts";
+import { occurrenceAssistantRoutes } from "../modules/occurrence-assistant/routes.ts";
 import { occurrenceRoutes } from "../modules/occurrences/routes.ts";
 import { studentManagementRoutes } from "../modules/students/management-routes.ts";
 import { studentRoutes } from "../modules/students/routes.ts";
@@ -84,6 +85,7 @@ describe("authentication and route authorization", () => {
       [
         ...catalog,
         ...occurrenceRoutes,
+        ...occurrenceAssistantRoutes,
         ...studentRoutes,
         ...studentManagementRoutes,
         ...documentRoutes,

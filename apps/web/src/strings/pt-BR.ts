@@ -1,4 +1,38 @@
 export const ptBR = {
+  occurrenceAssistant: {
+    title: "Voz e escrita com IA",
+    externalNotice:
+      "Ao usar a IA, o áudio ou texto deste relato será enviado à Groq. Use somente exemplos fictícios nesta demonstração. Confira o resultado antes de salvar.",
+    start: "Ditar relato",
+    asking: "Permita o microfone no navegador para começar.",
+    recording: (seconds: number) => `Ouvindo: ${seconds} segundos. Limite de 60 segundos.`,
+    transcribing: "Transformando sua fala em texto…",
+    stop: "Parar e escrever",
+    cancel: "Cancelar",
+    improve: "Melhorar escrita",
+    improving: "Preparando uma sugestão de escrita…",
+    reviewVoice:
+      "Sua fala foi acrescentada ao relato. Confira o que foi escrito antes de continuar.",
+    unsupported:
+      "Este navegador não oferece gravação compatível. Digite o relato; você ainda pode usar Melhorar escrita. Se usar o microfone do teclado, ele pode processar sua voz por outro serviço.",
+    offline:
+      "A IA precisa de internet. Você pode continuar digitando e guardar o registro normalmente.",
+    tooLong:
+      "O texto ultrapassou o limite de 5.000 caracteres. Revise a sugestão sem perder o relato já digitado.",
+    suggestion: "Sugestão da IA — revise e edite",
+    checkFacts:
+      "Confira especialmente nomes, ações, horários e palavras como não. A IA pode mudar o sentido por engano.",
+    sourceChanged:
+      "Você alterou o relato enquanto a IA respondia. Suas alterações foram mantidas. Gere outra sugestão para usar a versão atual.",
+    apply: "Usar este texto",
+    keepOriginal: "Manter meu texto",
+    applied: "Sugestão aplicada ao relato. Você ainda pode editar antes de salvar.",
+    settingsHelp:
+      "Permite ditar relatos e pedir sugestões de escrita. Requer internet e envia áudio ou texto à Groq. Disponível nesta demonstração somente com dados fictícios.",
+    notConfigured:
+      "A IA ainda não está configurada no servidor ou não está disponível neste ambiente. Consulte o roteiro de publicação.",
+    enable: "Habilitar voz e escrita com IA",
+  },
   dictationSpike: {
     title: "Teste de voz — somente desenvolvimento",
     intro:
@@ -554,6 +588,24 @@ export const ptBR = {
     periodLabel: (start: string, end: string) => `${start} a ${end}`,
   },
   errors: {
+    MICROPHONE_DENIED:
+      "O microfone não foi autorizado. Libere a permissão no navegador ou continue digitando.",
+    MICROPHONE_MISSING:
+      "Não encontramos um microfone disponível. Confira a conexão do microfone ou continue digitando.",
+    MICROPHONE_FAILED:
+      "Não foi possível usar o microfone. Tente novamente ou continue digitando; seu texto foi mantido.",
+    AI_INVALID_AUDIO:
+      "Não conseguimos ouvir essa gravação. Fale por pelo menos um segundo e tente novamente, até sessenta segundos.",
+    AI_NOT_CONFIGURED:
+      "A IA ainda não está configurada. Você pode continuar digitando normalmente.",
+    AI_DISABLED:
+      "A direção desativou a assistência com IA. Seu texto foi mantido; continue digitando.",
+    AI_UNAVAILABLE:
+      "A IA não respondeu agora. Tente novamente mais tarde ou continue digitando. Seu texto foi mantido.",
+    AI_LIMIT_REACHED:
+      "O limite de uso da IA foi atingido. Tente mais tarde ou continue digitando; seu registro pode ser salvo normalmente.",
+    AI_INVALID_RESPONSE:
+      "A resposta da IA não pôde ser usada. Seu texto foi mantido; tente novamente ou continue digitando.",
     OFFLINE_NOT_READY:
       "O modo offline ainda não está preparado ou está desligado neste aparelho. Conecte à internet, entre na conta e aguarde a preparação antes de registrar sem conexão.",
     OFFLINE_FULL:

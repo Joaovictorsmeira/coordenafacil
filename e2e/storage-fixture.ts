@@ -1,5 +1,7 @@
 // Test process preload only. Production starts server.js without this module.
 // Exercise the real Supabase driver without sending health files to a remote service.
+import "./assistant-fixture.ts";
+
 const originalFetch = globalThis.fetch;
 const objects = new Map<string, Uint8Array>();
 globalThis.fetch = async (input, options) => {
@@ -24,5 +26,3 @@ globalThis.fetch = async (input, options) => {
   const object = objects.get(key);
   return object ? new Response(new Uint8Array(object)) : new Response(null, { status: 404 });
 };
-
-export {};

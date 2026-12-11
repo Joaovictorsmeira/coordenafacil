@@ -1,6 +1,6 @@
 # Avaliação da transcrição de ocorrências — Bloco 11a
 
-Estado: bancada preparada; faltam gravações e medições humanas em um computador comum e pelo menos um celular simples. **Nenhum motor foi escolhido para o aplicativo.** A bancada não registra ocorrências nem se conecta ao banco. O microfone do formulário será trabalho do 11b, após a decisão.
+Estado histórico: bancada preparada e preservada como ferramenta **opcional**. O humano dispensou o teste por arquivos e pediu gravação direta com API gratuita; a decisão revisada está em [ADR 0001](adr/0001-transcricao.md). O aplicativo segue esse fluxo no formulário, e não depende das vinte gravações abaixo. Nenhuma medição natural ausente foi declarada cumprida. A bancada não registra ocorrências nem se conecta ao banco.
 
 O humano confirmou o Bloco 10 no PC e pediu também melhoria da escrita com IA. O teste abaixo mede reconhecimento de voz. Reescrever com ortografia, pontuação e clareza, preservando os fatos e permitindo recusar a sugestão, precisa de avaliação separada; não é uma capacidade de revisão de redação do Whisper. Nenhum serviço externo para revisão foi habilitado.
 

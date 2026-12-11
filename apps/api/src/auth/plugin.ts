@@ -10,6 +10,9 @@ import { CertificateService } from "../modules/certificates/service.ts";
 import type { LogoStore } from "../modules/documents/logo-store.ts";
 import { registerDocumentRoutes } from "../modules/documents/routes.ts";
 import { DocumentService } from "../modules/documents/service.ts";
+import type { OccurrenceAiProvider } from "../modules/occurrence-assistant/provider.ts";
+import { registerOccurrenceAssistantRoutes } from "../modules/occurrence-assistant/routes.ts";
+import { OccurrenceAiService } from "../modules/occurrence-assistant/service.ts";
 import { registerOccurrenceRoutes } from "../modules/occurrences/routes.ts";
 import { registerStudentManagement } from "../modules/students/management-routes.ts";
 import { registerStudentRoutes } from "../modules/students/routes.ts";
@@ -29,6 +32,7 @@ export async function registerAuthentication(
   publicOrigin?: string,
   logoStore?: LogoStore,
   fileStorage?: FileStorage,
+  occurrenceAi?: OccurrenceAiProvider,
 ) {
   await app.register(cookie);
   await app.register(rateLimit, {
@@ -88,6 +92,10 @@ export async function registerAuthentication(
   registerAuthRoutes(app, auth, secure);
   registerUserRoutes(app, new UserService(auth.db));
   registerOccurrenceRoutes(app, auth.db, auth.now);
+  registerOccurrenceAssistantRoutes(
+    app,
+    new OccurrenceAiService(auth.db, occurrenceAi, environment),
+  );
   registerStudentRoutes(app, auth.db);
   registerStudentManagement(app, auth.db);
   if (fileStorage) {

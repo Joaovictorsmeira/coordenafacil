@@ -246,6 +246,18 @@ Não há migration, variável de ambiente ou bucket novo. Faça **Manual Deploy 
 
 O aviso não revela conteúdo, tipo ou identidade/papel do outro autor. Não há mescla automática. A retirada específica por esse aviso exige autoria e sinalização também para gestores; não se confunde com a exclusão administrativa. Testes automáticos usam somente PostgreSQL local e dados fictícios; a publicação e o teste em aparelho físico continuam tarefas humanas.
 
+## Bloco 11 — voz e escrita com IA pela Groq
+
+A gravação é feita diretamente no passo 2 da ocorrência. Não precisa preparar arquivos de áudio nem baixar modelo. A IA também pode sugerir melhoria de texto digitado. Requer internet e processa áudio/texto na Groq; esta integração está disponível somente em demo/development com exemplos fictícios, conforme ADR 0001. Não há migration, bucket, SDK ou mudança nos comandos de build/início.
+
+1. Entre no [console da Groq](https://console.groq.com/keys), crie uma conta no plano **Free** e gere uma API key para a demonstração. Mantenha o plano gratuito; não habilite cobrança para contornar limites. Guarde a chave fora da conversa e do Git. Os [limites da faixa gratuita](https://console.groq.com/docs/rate-limits) são do provedor e podem mudar.
+2. No Render, serviço CoordenaFácil → **Environment → Add Environment Variable**: nome `GROQ_API_KEY`, valor a chave criada. Salve. Faça **Manual Deploy → Deploy latest commit** da main e atualize a PWA após salvar os formulários abertos. Para desenvolvimento local, use a mesma variável no `.env`, sem commitá-la. Não use NEXT_PUBLIC_/VITE_ nem coloque a chave no código.
+3. Entre como **direção**, abra **Acompanhar ocorrências** e, em **Voz e escrita com IA**, marque **Habilitar voz e escrita com IA**. Depois abra Registrar ocorrência → escolha o aluno → **O que aconteceu?**. Use **Ditar relato**, autorize o microfone, fale e toque **Parar e escrever**. Ou digite e use **Melhorar escrita**. Confira a sugestão e escolha **Usar este texto** ou **Manter meu texto**; termine pela revisão/salvamento normal.
+
+No computador, é necessário um microfone físico disponível (por exemplo, headset); sem ele, digitação e melhoria da escrita continuam funcionando. Use HTTPS do Render ou localhost em desenvolvimento para liberar a captura. Gravações de 1–60 segundos são transitórias; a aplicação não salva o áudio no banco, Storage, fila ou logs. A chave fica no servidor e nenhum pedido sai do navegador diretamente para a Groq. A política de dados da Groq se aplica ao material encaminhado; não é uma promessa de retenção zero do provedor.
+
+As duas operações têm dez chamadas por minuto por conta e um teto compartilhado de cem tentativas por dia UTC, persistente entre reinícios. A cota da Groq também pode bloquear antes disso. Não há retentativa automática ou troca para API paga. Se faltar chave/habilitação, permissão, suporte, conexão ou cota, o relato manual continua disponível. Erros externos não substituem nem apagam o texto. Sem chave real, os testes usam provedor falso e não validam a conta/quota real; depois de configurar, teste com relato fictício na própria tela.
+
 ## Quando uma função não aparece depois do deploy
 
 Confirme no Render **Branch=main** e **Root Directory vazio**. Copie os comandos do render.yaml sem abreviar:
