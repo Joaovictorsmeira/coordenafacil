@@ -1,0 +1,84 @@
+:root {
+  font-family: system-ui, sans-serif;
+  font-size: 18px;
+  color: #163d32;
+  background: #f7f8f3;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+main {
+  max-width: 60rem;
+  margin: auto;
+  padding: 1rem;
+  overflow-wrap: anywhere;
+}
+section,
+details {
+  padding: 1rem;
+  border: 2px solid #b6c8be;
+  border-radius: 0.7rem;
+  margin-block: 1rem;
+  background: white;
+}
+h1 {
+  font-size: 1.8rem;
+}
+label {
+  display: block;
+  margin-block: 1rem;
+}
+input,
+select,
+button {
+  display: block;
+  font: inherit;
+  max-width: 100%;
+  min-height: 48px;
+  padding: 0.6rem;
+  margin-block: 0.4rem;
+}
+button {
+  background: #16493b;
+  color: white;
+  border: 2px solid #16493b;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  white-space: normal;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+summary:focus-visible {
+  outline: 3px solid #1558aa;
+  outline-offset: 3px;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 1rem;
+}
+dl {
+  margin: 0;
+}
+dt {
+  font-weight: bold;
+}
+dd {
+  margin: 0.5rem 0;
+}
+article {
+  border-top: 1px solid #b6c8be;
+  padding-block: 0.5rem;
+}
+pre {
+  white-space: pre-wrap;
+  font: inherit;
+}
