@@ -36,6 +36,7 @@ export default async function setup() {
           PORT: "4174",
           HOST: "127.0.0.1",
           AUTH_SECRET: "playwright-only-auth-secret-2026!",
+          GROQ_API_KEY: "gsk_e2e_fictitious_only",
           PUBLIC_BASE_URL: "https://escola.example",
           SUPABASE_URL: "https://e2e-storage-only.supabase.co",
           SUPABASE_SECRET_KEY: "sb_secret_fictitious_e2e_storage_key",

@@ -15,6 +15,7 @@ import { ManualStudent } from "../components/manual-student.tsx";
 import { LoadState, SelectField } from "../components/occurrence-fields.tsx";
 import { StudentSearch } from "../components/student-search.tsx";
 import { Alert, Button, ChoiceButtons, Stepper, TextArea, TextField } from "../components/ui.tsx";
+import { OccurrenceAssistant } from "../features/occurrence-assistant/assistant.tsx";
 import { codeOf, http } from "../lib/http.ts";
 import { occurrenceId } from "../lib/occurrence-id.ts";
 import { useRemote } from "../lib/remote.ts";
@@ -51,6 +52,7 @@ export function RegisterOccurrencePage() {
     [pending, setPending] = useState(false),
     [savedId, setSavedId] = useState("");
   const [queued, setQueued] = useState(false);
+  const [assistantBusy, setAssistantBusy] = useState(false);
   const [duplicate, setDuplicate] = useState(false),
     [withdrawn, setWithdrawn] = useState(false);
   useEffect(() => {
@@ -381,6 +383,12 @@ export function RegisterOccurrencePage() {
                 maxLength={5000}
               />
               <p className="field-hint">{t.descriptionHelp}</p>
+              <OccurrenceAssistant
+                key={session?.user.id ?? ""}
+                value={description}
+                onChange={setDescription}
+                onBusy={setAssistantBusy}
+              />
               <div className="time-choice">
                 <h2>{t.when}</h2>
                 <p>{changeTime ? "" : t.now}</p>
@@ -454,7 +462,7 @@ export function RegisterOccurrencePage() {
           )}
           {!(step === 1 && manual && canCreateStudent && !student) && (
             <div className="actions">
-              <Button disabled={pending} onClick={step === 3 ? save : forward}>
+              <Button disabled={pending || assistantBusy} onClick={step === 3 ? save : forward}>
                 {pending ? ptBR.saving : step === 3 ? t.save : t.next}
               </Button>
               {step > 1 && (

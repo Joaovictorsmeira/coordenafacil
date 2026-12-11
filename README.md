@@ -181,3 +181,19 @@ O aviso oferece **É outro caso — manter os dois** (limpa a sinalização do p
 O mesmo critério vale para a fila offline. Um envio com aviso já está confirmado: o conteúdo local é removido e só id/motivo ficam no recibo. O aplicativo mostra o aviso na confirmação atual ou um link **Conferir meu registro** ao reabrir. A ocorrência não é reenviada por estar sinalizada. O autor pode voltar ao detalhe para decidir depois.
 
 API: POST `/api/occurrences/:id/duplicate-review` com `{decision:"keep"|"later"}` e POST `/api/occurrences/:id/withdraw` com `{}`; ambas exigem sessão, CSRF, papel permitido, autoria e sinalização. Respostas novas trazem `reviewFlag` e motivo neutro `reason=possible_duplicate`; sync retorna apenas id, tipo do item, estado de entrega e motivo. O front envia automaticamente `x-occurrence-review: 1`. Sem esse cabeçalho, os endpoints existentes mantêm o contrato anterior para as PWAs instaladas continuarem operando durante o deploy. Os campos de banco já existiam; não há migration ou env novo.
+
+### Bancada de transcrição de voz (Bloco 11a)
+
+Execute `pnpm --filter @coordenafacil/web spike:dictation` e abra `http://127.0.0.1:5175`. É uma página separada, somente para desenvolvimento, excluída do build/PWA e sem banco ou login. Não publique no Render. Ela compara Whisper tiny/base/small locais em português, com carga, tamanho informado, tempo, memória disponível e WER. Áudios/referências ficam em memória; o relatório exportado contém somente IDs e medições. `pnpm e2e:dictation` verifica a bancada com motor falso e áudio sintético, sem baixar modelos.
+
+O [roteiro histórico de avaliação](docs/spike-dictation.md) contém vinte frases fictícias e critérios prévios. O humano dispensou o teste por arquivos e autorizou uso direto com API gratuita (D-007). A bancada é opcional; não bloqueia a implementação abaixo e não contém medição natural inventada.
+
+### Voz e escrita na ocorrência (Bloco 11, D-007)
+
+No passo **O que aconteceu?**, **Ditar relato** grava diretamente pelo microfone; **Parar e escrever** acrescenta o texto à descrição editável. **Melhorar escrita** também funciona em texto digitado, exibindo uma sugestão editável com **Usar este texto** / **Manter meu texto**. Não salva a ocorrência automaticamente. Alterações feitas enquanto a IA responde são preservadas; uma sugestão antiga não pode substituir a versão nova.
+
+Provedor: Groq Free, Whisper large v3 turbo em português e gpt-oss-20b. Requer internet, `GROQ_API_KEY` só no servidor e habilitação pela direção em **Acompanhar ocorrências → Voz e escrita com IA**. Use a conta Free sem habilitar cobrança; a faixa gratuita tem cotas, e a aplicação não usa fallback pago. Não há migration/bucket/modelo para baixar. [Ativação em três passos](docs/deploy.md#bloco-11--voz-e-escrita-com-ia-pela-groq).
+
+O aviso informa que áudio/texto serão processados pela Groq. Esta integração é restrita a dados fictícios em demo/development; em production, fica indisponível até avaliação de tratamento/transferência específica, conforme [ADR 0001](docs/adr/0001-transcricao.md). A aplicação não guarda áudio no banco, Storage, fila ou logs; requisições vão pela API autenticada, sem chave ou conexão direta à Groq no navegador. Limite de 1–60 s por gravação, dez chamadas/min por conta/endpoint e cem tentativas/dia UTC por instância, com reserva auditada persistente. Sem microfone, permissão, serviço ou cota, o relato manual continua disponível.
+
+API: GET `/api/occurrence-assistant/options`; POST `/api/occurrence-assistant/settings` com `{enabled:boolean}` (direção); POST `/api/occurrence-assistant/transcribe` com `{audioBase64,externalProcessing:true}` (WAV PCM mono/16 kHz validado); POST `/api/occurrence-assistant/improve` com `{text,externalProcessing:true}`. Operações de assistência exigem permissão `occurrence.assist`, sessão e CSRF. Resposta de texto: `{text}`. Testes usam provedor e microfone fictícios, sem consumir chave/cota real.

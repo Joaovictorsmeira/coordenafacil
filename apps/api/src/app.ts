@@ -13,6 +13,10 @@ import { connectDatabase } from "./db/connection.ts";
 import { ApiError } from "./errors.ts";
 import { loggerOptions } from "./logger.ts";
 import { createLogoStore } from "./modules/documents/logo-store.ts";
+import {
+  createGroqProvider,
+  type OccurrenceAiProvider,
+} from "./modules/occurrence-assistant/provider.ts";
 import { createFileStorage, type FileStorage } from "./storage/file-storage.ts";
 
 type AppEnvironment = ReturnType<typeof readConfig>["APP_ENV"];
@@ -24,6 +28,7 @@ export function buildApp(
     logStream?: Writable;
     input?: NodeJS.ProcessEnv;
     fileStorage?: FileStorage;
+    occurrenceAi?: OccurrenceAiProvider;
   } = {},
 ) {
   const app = Fastify({
@@ -87,6 +92,7 @@ export function buildApp(
       input.PUBLIC_BASE_URL ?? input.RENDER_EXTERNAL_URL,
       createLogoStore(environment, input),
       options.fileStorage ?? createFileStorage(environment, input),
+      options.occurrenceAi ?? createGroqProvider(input),
     );
     secured.get("/health", async (): Promise<Health> => ({ status: "ok" }));
     if (webRoot) {

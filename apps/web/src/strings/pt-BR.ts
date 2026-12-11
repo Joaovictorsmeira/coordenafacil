@@ -1,4 +1,90 @@
 export const ptBR = {
+  occurrenceAssistant: {
+    title: "Voz e escrita com IA",
+    externalNotice:
+      "Ao usar a IA, o áudio ou texto deste relato será enviado à Groq. Use somente exemplos fictícios nesta demonstração. Confira o resultado antes de salvar.",
+    start: "Ditar relato",
+    asking: "Permita o microfone no navegador para começar.",
+    recording: (seconds: number) => `Ouvindo: ${seconds} segundos. Limite de 60 segundos.`,
+    transcribing: "Transformando sua fala em texto…",
+    stop: "Parar e escrever",
+    cancel: "Cancelar",
+    improve: "Melhorar escrita",
+    improving: "Preparando uma sugestão de escrita…",
+    reviewVoice:
+      "Sua fala foi acrescentada ao relato. Confira o que foi escrito antes de continuar.",
+    unsupported:
+      "Este navegador não oferece gravação compatível. Digite o relato; você ainda pode usar Melhorar escrita. Se usar o microfone do teclado, ele pode processar sua voz por outro serviço.",
+    offline:
+      "A IA precisa de internet. Você pode continuar digitando e guardar o registro normalmente.",
+    tooLong:
+      "O texto ultrapassou o limite de 5.000 caracteres. Revise a sugestão sem perder o relato já digitado.",
+    suggestion: "Sugestão da IA — revise e edite",
+    checkFacts:
+      "Confira especialmente nomes, ações, horários e palavras como não. A IA pode mudar o sentido por engano.",
+    sourceChanged:
+      "Você alterou o relato enquanto a IA respondia. Suas alterações foram mantidas. Gere outra sugestão para usar a versão atual.",
+    apply: "Usar este texto",
+    keepOriginal: "Manter meu texto",
+    applied: "Sugestão aplicada ao relato. Você ainda pode editar antes de salvar.",
+    settingsHelp:
+      "Permite ditar relatos e pedir sugestões de escrita. Requer internet e envia áudio ou texto à Groq. Disponível nesta demonstração somente com dados fictícios.",
+    notConfigured:
+      "A IA ainda não está configurada no servidor ou não está disponível neste ambiente. Consulte o roteiro de publicação.",
+    enable: "Habilitar voz e escrita com IA",
+  },
+  dictationSpike: {
+    title: "Teste de voz — somente desenvolvimento",
+    intro:
+      "Use somente relatos fictícios. Esta página não registra ocorrências. Áudios e referências ficam apenas na memória desta aba; só os modelos são baixados.",
+    writing:
+      "Este teste transforma fala em texto. A melhoria da escrita com IA será avaliada separadamente. Revise sempre nomes, ações, horários e negações.",
+    corpus: "Referências das frases (JSON)",
+    audio: "Áudios fictícios numerados de 01 a 20",
+    model: "Modelo para comparar",
+    device: "Aparelho em teste",
+    computer: "Computador",
+    phone: "Celular simples",
+    run: "Carregar modelo e comparar",
+    cancel: "Cancelar e liberar o modelo",
+    clear: "Apagar modelos de teste deste navegador",
+    export: "Baixar resultados sem relatos nem áudios",
+    ready:
+      "Selecione as referências e seus áudios para começar. Use Wi-Fi; modelos grandes podem demorar.",
+    loading: "Carregando o modelo. A interface continua disponível para cancelar.",
+    running: "Comparando as frases…",
+    done: "Comparação concluída. Confira as transcrições abaixo e avalie os erros de fatos.",
+    canceled: "Teste cancelado. Resultados parciais não aprovam um modelo.",
+    failed:
+      "Não foi possível concluir o teste. Confira arquivos, conexão, espaço e suporte do navegador. Nenhum resultado incompleto aprova um modelo.",
+    invalidCorpus:
+      "Use um JSON válido com até vinte referências únicas e os áudios numerados correspondentes (01.wav, por exemplo).",
+    cacheCleared: "Modelos desta bancada removidos. Os dados do aplicativo não foram alterados.",
+    cacheUnavailable:
+      "O cache de modelos não está disponível nesta conexão; o navegador pode baixar novamente. No celular, consulte o roteiro de teste.",
+    bytes: "Bytes dos arquivos informados pelo carregador (inclui cache; não mede tráfego)",
+    load: "Carga do modelo (segundos)",
+    cached: "Arquivos em cache antes da carga (não garante cache completo)",
+    memory: "Heap JavaScript observado (bytes; não inclui toda a memória do modelo)",
+    unavailable: "Não disponível",
+    sample: "Frase",
+    duration: "Áudio (s)",
+    elapsed: "Transcrição (s)",
+    wer: "Taxa de erro de palavras",
+    factor: "Segundos de processamento por segundo de áudio",
+    partial: "Incompleto — sem avaliação de aprovação",
+    numericalPass: "Limites automáticos atendidos; falta conferência humana nos dois aparelhos",
+    numericalFail: "Limites automáticos não atendidos ou dados insuficientes",
+    review: "Alguma transcrição mudou negação, ação ou horário?",
+    notReviewed: "Ainda não conferi todas as frases",
+    clearFacts: "Não — conferi todas",
+    changedFacts: "Sim — houve mudança de fato",
+    previews: "Conferir referências e transcrições (somente nesta aba)",
+    reference: "Referência",
+    transcript: "Transcrição",
+    criteria:
+      "Protocolo 1, definido antes de medir: vinte frases; erro total até 20%; processamento até 1 s por segundo de áudio; espera até 20 s por frase; carga fria até 120 s; arquivos até 100 MiB; nenhum travamento nem mudança de negação, ação ou horário. Validar no PC e no celular simples.",
+  },
   appName: "CoordenaFácil",
   updateTitle: "Nova versão disponível",
   updateHelp: "Salve o que estiver preenchendo antes de atualizar.",
@@ -502,6 +588,24 @@ export const ptBR = {
     periodLabel: (start: string, end: string) => `${start} a ${end}`,
   },
   errors: {
+    MICROPHONE_DENIED:
+      "O microfone não foi autorizado. Libere a permissão no navegador ou continue digitando.",
+    MICROPHONE_MISSING:
+      "Não encontramos um microfone disponível. Confira a conexão do microfone ou continue digitando.",
+    MICROPHONE_FAILED:
+      "Não foi possível usar o microfone. Tente novamente ou continue digitando; seu texto foi mantido.",
+    AI_INVALID_AUDIO:
+      "Não conseguimos ouvir essa gravação. Fale por pelo menos um segundo e tente novamente, até sessenta segundos.",
+    AI_NOT_CONFIGURED:
+      "A IA ainda não está configurada. Você pode continuar digitando normalmente.",
+    AI_DISABLED:
+      "A direção desativou a assistência com IA. Seu texto foi mantido; continue digitando.",
+    AI_UNAVAILABLE:
+      "A IA não respondeu agora. Tente novamente mais tarde ou continue digitando. Seu texto foi mantido.",
+    AI_LIMIT_REACHED:
+      "O limite de uso da IA foi atingido. Tente mais tarde ou continue digitando; seu registro pode ser salvo normalmente.",
+    AI_INVALID_RESPONSE:
+      "A resposta da IA não pôde ser usada. Seu texto foi mantido; tente novamente ou continue digitando.",
     OFFLINE_NOT_READY:
       "O modo offline ainda não está preparado ou está desligado neste aparelho. Conecte à internet, entre na conta e aguarde a preparação antes de registrar sem conexão.",
     OFFLINE_FULL:
