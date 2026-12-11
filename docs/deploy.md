@@ -236,6 +236,16 @@ Consultas, listas de históricos, downloads e emissão de PDFs continuam online.
 
 O envio é tentado ao abrir o app, recuperar a conexão e por **Enviar agora**, com espera crescente para falhas temporárias. Não exige Background Sync nem mantém tráfego para impedir o Render de dormir. O app fechado não envia. A fila tem cinquenta pendências/25 MiB, incluindo base64, e referências têm limite separado de 5 MiB. O navegador pode negar ou remover o armazenamento; por isso só a confirmação do servidor encerra uma pendência. Teste em celular físico e no navegador que será usado na escola, sempre com dados fictícios.
 
+## Bloco 10 — aviso de possível repetição
+
+Não há migration, variável de ambiente ou bucket novo. Faça **Manual Deploy → Deploy latest commit** e use **Atualizar aplicativo** no site, após salvar o que estiver preenchendo. Não apague os dados do navegador se houver pendências offline. Os contratos anteriores continuam aceitos durante a atualização da PWA.
+
+1. Entre como coordenação e registre um exemplo fictício para um aluno. Saia e entre como professor; registre para o mesmo aluno e dia, no fuso da escola.
+2. Confira **Já existe um registro parecido sobre este aluno hoje** e as três escolhas. O registro já está salvo. **Decidir depois** mantém o aviso para uma visita posterior; **manter os dois** remove a sinalização do próprio registro; **retirar o meu** remove somente o registro do autor, preservando o histórico da ação.
+3. Entre como coordenação para conferir os selos nos dois registros enquanto sinalizados. Repita com o professor sem conexão e reconecte com o app aberto: o aviso surge depois da confirmação de envio, inclusive por **Conferir meu registro** após reabrir. A repetição do envio não cria outra ocorrência.
+
+O aviso não revela conteúdo, tipo ou identidade/papel do outro autor. Não há mescla automática. A retirada específica por esse aviso exige autoria e sinalização também para gestores; não se confunde com a exclusão administrativa. Testes automáticos usam somente PostgreSQL local e dados fictícios; a publicação e o teste em aparelho físico continuam tarefas humanas.
+
 ## Quando uma função não aparece depois do deploy
 
 Confirme no Render **Branch=main** e **Root Directory vazio**. Copie os comandos do render.yaml sem abreviar:

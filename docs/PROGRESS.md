@@ -11,9 +11,9 @@
 - **Último bloco concluído:** 9 — Modo offline e sincronização.
 - **Bloco atual:** 10 — aviso de possível duplicidade, autorizado pelo humano.
 - **Última tag:** `block-09-done` (todas as tags anteriores preservadas).
-- **Último checkpoint de implementação:** `0701ac3` (recuperação de sessão e retenção de pendências; base do bloco em 60ee032).
+- **Último checkpoint de implementação:** `138ff3d` (detecção, decisões, privacidade e integração offline do Bloco 10).
 - **Saúde:** `pnpm check` passou com 320 testes (API 289, web 27, shared 4), tipos e build; `pnpm e2e` passou com os 42 cenários completos, incluindo os dez novos de offline; `pnpm audit` sem vulnerabilidades. Regressões reproduzidas antes e aprovadas depois; nenhuma asserção enfraquecida. Capturas a 390 px/200% revisadas e login aprovado a 360 px/200%, sem rolagem horizontal; axe sem violações sérias nos fluxos. Bancos exclusivamente locais, Storage de e2e simulado e contrato remoto não configurado. A versão publicada não foi validada nesta sessão.
-- **Próximo passo:** no Render, Manual Deploy → Deploy latest commit; no site, salvar o preenchimento e usar Atualizar aplicativo. Não há migration ou env novo. Em aparelho próprio, entrar online e aguardar Pronto para registrar sem internet, registrar um caso fictício offline, reabrir e reconectar com o aplicativo aberto para conferir um único registro na coordenação. Roteiro em docs/deploy.md. Depois do aceite, próximo bloco é 10 (possível duplicidade), somente com autorização. Logs de validação estão em TEMP/coordenafacil-offline-release-check.log e TEMP/coordenafacil-offline-release-e2e.log. A configuração remota atual de anexos não foi consultada; não inferir estado a partir da leitura histórica de 08/12.
+- **Próximo passo:** concluir pnpm check em execução e pnpm e2e completo do Bloco 10. As suítes direcionadas da API (47 casos), políticas (92), web (28), tipos e os três novos e2e passaram; audit sem vulnerabilidades. Depois atualizar fechamento, integrar e enviar com tag block-10-done pela autorização persistente. Não há migration/env novo; deploy e teste físico posteriores são humanos. Logs atuais em TEMP/coordenafacil-block10-*. Não iniciar o bloco seguinte.
 - **Ambiente local:** Docker Desktop 4.101.0 com Docker Engine 29.10.1. O PostgreSQL 17 aceita conexões independentes nos bancos de desenvolvimento e de teste.
 
 ### Em andamento (checkpoints da sessão atual)
@@ -37,6 +37,11 @@ Checkpoint de detecção, privacidade e interface — Codex / GPT-6
 - Novo cliente usa x-occurrence-review=1; respostas sem esse cabeçalho preservam o contrato antigo para PWAs instaladas com schemas estritos. O novo motivo de sync é opcional e contém só possible_duplicate, sem dados do outro registro.
 - Aviso de três ações na confirmação/detalhe, selo em cards/detalhes e recibo offline mínimo implementados. Entrega com aviso continua synced, com conteúdo retirado, sem reenvio da ocorrência. Há link global para conferir após reabrir, evitando duplicar o aviso do registro atual.
 - Tipos passaram e os 28 testes web passaram, incluindo recibo com motivo neutro e limpeza após decisão. Falta criar/validar e2e online/offline, verificar acessibilidade/layout e rodar check/e2e/audit completos antes do fechamento.
+
+Checkpoint dos fluxos no navegador — Codex / GPT-6
+- Três novos e2e passaram: professor adia e depois mantém; coordenação vê selo nos dois; retirada afeta somente o próprio registro; fila offline reabre, perde a primeira resposta e entrega uma única vez com aviso privado. O recibo confirmado não guarda conteúdo nem causa reenvio, e o motivo local é retirado após a decisão.
+- Aviso com as três escolhas revisado visualmente a 390 px/200%, sem rolagem horizontal; axe aprovado. Retentativa e reabertura não expuseram o relato do outro caso. E2E usa alunos fictícios novos para não depender dos registros de outros cenários.
+- README e deploy.md documentam uso, limites e publicação. Tipos, build e audit aprovados; pnpm check completo está em execução. Próximo comando após ele passar: pnpm e2e completo (45 cenários previstos). Não houve migration, env novo ou nova dependência.
 
 Plano do Bloco 9 — Codex / GPT-6
 1. O humano autorizou o próximo bloco e confirmou internet instável; explicar a PWA e manter primeiro acesso/consultas/PDFs online.
