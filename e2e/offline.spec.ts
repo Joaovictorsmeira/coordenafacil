@@ -7,6 +7,45 @@ import { audit, login, searchFixture } from "./flows/occurrence-case.ts";
 const t = ptBR.offline,
   o = ptBR.occurrences,
   c = ptBR.certificates;
+
+test("a lost online response enters the queue and replaces the local notice when delivery is confirmed", async ({
+  page,
+}) => {
+  test.setTimeout(60000);
+  await prepared(page);
+  const student = await searchFixture(page);
+  let release: () => void = () => {},
+    savedId = "";
+  const waiting = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/api/occurrences", async (route) => {
+    if (route.request().method() !== "POST") return route.continue();
+    savedId = route.request().postDataJSON().id;
+    expect((await route.fetch()).status()).toBe(201);
+    await route.abort();
+  });
+  await page.route("**/api/sync/push", async (route) => {
+    const response = await route.fetch();
+    await waiting;
+    await route.fulfill({ response });
+  });
+  try {
+    await record(page, student, "Relato fictício com confirmação de envio atrasada.");
+    await expect(page.getByRole("heading", { name: t.saved, exact: true })).toBeVisible();
+    release();
+    await expect(page.getByText(t.sent, { exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: o.saved, exact: true })).toBeVisible();
+    await expect(page.getByText(t.savedHelp, { exact: true })).toHaveCount(0);
+    await page.getByRole("link", { name: o.view, exact: true }).click();
+    expect(new URL(page.url()).pathname).toBe(`/ocorrencias/${savedId}`);
+    await expect(
+      page.locator(".timeline h3").filter({ hasText: o.events["occurrence.create"] }),
+    ).toHaveCount(1);
+  } finally {
+    release();
+  }
+});
 async function rows(page: Page): Promise<QueueRow[]> {
   return page.evaluate(
     () =>
@@ -264,4 +303,114 @@ test("a changed account cookie cannot send the former account's queue", async ({
   await expect(page.getByText(t.ready, { exact: true })).toBeVisible();
   expect(await rows(page)).toHaveLength(0);
   expect((await page.request.get(`/api/occurrences/${stored.id}`)).status()).toBe(404);
+});
+
+test("a local storage failure preserves the draft and never reports it as saved", async ({
+  page,
+  context,
+}) => {
+  test.setTimeout(60000);
+  await prepared(page);
+  const student = await searchFixture(page);
+  await page.evaluate(() => {
+    const original = IDBObjectStore.prototype.add;
+    IDBObjectStore.prototype.add = function (
+      this: IDBObjectStore,
+      ...args: Parameters<IDBObjectStore["add"]>
+    ) {
+      if (this.name === "queue")
+        throw new DOMException("Fixture quota exceeded", "QuotaExceededError");
+      return original.apply(this, args);
+    };
+  });
+  await context.setOffline(true);
+  await record(page, student, "Texto fictício preservado após falha de armazenamento.");
+  await expect(page.getByText(errorMessage("OFFLINE_STORAGE"), { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: o.review, exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: t.saved, exact: true })).toHaveCount(0);
+  await expect(
+    page.getByText("Texto fictício preservado após falha de armazenamento.", { exact: true }),
+  ).toBeVisible();
+  expect(await rows(page)).toHaveLength(0);
+});
+
+test("a provisional account clears the former account's offline data before changing its password", async ({
+  page,
+  context,
+}) => {
+  test.setTimeout(60000);
+  await prepared(page);
+  const student = await searchFixture(page);
+  await context.setOffline(true);
+  await record(page, student, "Relato fictício anterior à troca de conta provisória.");
+  await expect(page.getByRole("heading", { name: t.saved, exact: true })).toBeVisible();
+  const direction = await page.request.post("/api/auth/login", {
+    headers: { "x-csrf-token": "login" },
+    data: { email: "direction@demo.example", password: "Demo-escola-2026!" },
+  });
+  expect(direction.status()).toBe(200);
+  const email = `offline-first-${crypto.randomUUID()}@demo.example`;
+  const created = await page.request.post("/api/users", {
+    headers: { "x-csrf-token": (await direction.json()).csrfToken },
+    data: { name: "Pessoa Fictícia", email, role: "teacher" },
+  });
+  expect(created.status()).toBe(201);
+  const temporaryPassword = (await created.json()).temporaryPassword;
+  const provisional = await page.request.post("/api/auth/login", {
+    headers: { "x-csrf-token": "login" },
+    data: { email, password: temporaryPassword },
+  });
+  expect(provisional.status()).toBe(200);
+  await context.setOffline(false);
+  await page.reload();
+  await expect(page.getByRole("heading", { name: ptBR.changeRequired, exact: true })).toBeVisible();
+  await expect
+    .poll(() =>
+      page.evaluate(async () =>
+        (await indexedDB.databases()).some((db) => db.name === "coordenafacil-offline"),
+      ),
+    )
+    .toBe(false);
+});
+
+test("reopening without pending items renews access before returning to online registration", async ({
+  page,
+  context,
+}) => {
+  test.setTimeout(60000);
+  await prepared(page);
+  const student = await searchFixture(page);
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.getByText(t.disconnected, { exact: true })).toBeVisible();
+  expect(await rows(page)).toHaveLength(0);
+  const references = page.waitForResponse(
+    (response) =>
+      new URL(response.url()).pathname === "/api/sync/bootstrap" && response.status() === 200,
+  );
+  await context.setOffline(false);
+  await references;
+  await record(page, student, "Relato fictício após reabrir sem pendências.");
+  await expect(page.getByRole("heading", { name: o.saved, exact: true })).toBeVisible();
+  await expect(page.getByText(errorMessage("CSRF_REQUIRED"), { exact: true })).toHaveCount(0);
+});
+
+test("a prepared site reopens when the browser still reports online but the server cannot be reached", async ({
+  page,
+}) => {
+  test.setTimeout(60000);
+  await prepared(page);
+  const student = await searchFixture(page);
+  await page.route("**/health", (route) => route.abort());
+  await page.route("**/api/**", (route) => route.abort());
+  await page.reload();
+  expect(await page.evaluate(() => navigator.onLine)).toBe(true);
+  await expect(page.getByText(t.disconnected, { exact: true })).toBeVisible();
+  await record(page, student, "Relato fictício com conexão aparente e servidor indisponível.");
+  await expect(page.getByRole("heading", { name: t.saved, exact: true })).toBeVisible();
+  await expect(page.getByText(t.pending(1), { exact: true })).toBeVisible();
+  await page.unroute("**/api/**");
+  await page.unroute("**/health");
+  await expect(page.getByText(t.sent, { exact: true })).toBeVisible({ timeout: 30000 });
+  await expect(page.getByRole("heading", { name: o.saved, exact: true })).toBeVisible();
 });

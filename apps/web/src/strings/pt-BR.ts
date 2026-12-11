@@ -28,7 +28,7 @@ export const ptBR = {
       "Sem internet. Para registrar neste aparelho, entre antes com conexão e aguarde a preparação do modo offline. Computadores compartilhados precisam de internet.",
     saved: "Registro guardado neste aparelho",
     savedHelp:
-      "Ainda não chegou à escola. Será enviado quando a conexão voltar. Não saia da conta nem limpe os dados do navegador antes do envio.",
+      "Ainda não chegou à escola. Mantenha ou reabra o aplicativo com internet para enviar. Não saia da conta nem limpe os dados do navegador antes do envio.",
     pending: (count: number) => `Pendentes de envio (${count})`,
     pendingHelp:
       "Estes registros pertencem à sua conta e ainda não foram enviados. Você pode continuar usando o sistema.",

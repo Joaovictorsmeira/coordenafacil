@@ -64,7 +64,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     };
     async function load() {
       try {
-        const value = await http("/api/auth/me", sessionSchema, undefined, controller.signal);
+        const value = await http(
+          "/api/auth/me",
+          sessionSchema,
+          undefined,
+          AbortSignal.any([controller.signal, AbortSignal.timeout(15000)]),
+        );
         if (controller.signal.aborted) return;
         if (preference(logoutPendingKey)) {
           setSessionToken(value.csrfToken);
@@ -74,8 +79,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         }
         accept(value);
       } catch (error) {
-        if (codeOf(error) === "UNAUTHENTICATED") savePreference(logoutPendingKey, false);
-        if (codeOf(error) !== "NETWORK" || controller.signal.aborted) return;
+        const code =
+          error instanceof DOMException && error.name === "TimeoutError"
+            ? "NETWORK"
+            : codeOf(error);
+        if (code === "UNAUTHENTICATED") savePreference(logoutPendingKey, false);
+        if (code !== "NETWORK" || controller.signal.aborted) return;
         const saved = await offline.restore();
         if (saved && !controller.signal.aborted) {
           setSession({ ...saved, csrfToken: "login" });

@@ -20,10 +20,12 @@ import { useRemote } from "../lib/remote.ts";
 import { dateInput, formatMoment, inputToIso } from "../lib/school-time.ts";
 import { useSession } from "../lib/session.tsx";
 import { offline } from "../offline/runtime.ts";
+import { useOffline } from "../offline/use-offline.ts";
 import { errorMessage, ptBR } from "../strings/pt-BR.ts";
 
 const t = ptBR.occurrences;
 export function RegisterOccurrencePage() {
+  const outbox = useOffline();
   const { session } = useSession();
   const canCreateStudent =
     !!session &&
@@ -109,17 +111,26 @@ export function RegisterOccurrencePage() {
     }
     setPending(true);
     setError("");
+    async function defer() {
+      if (!session) return;
+      const row = await offline.enqueue(
+        syncItemSchema.parse({ kind: "occurrence", userId: session.user.id, data: input.data }),
+      );
+      setQueued(true);
+      setSavedId(row.id);
+    }
     try {
+      const connection = offline.snapshot();
+      if (connection.enabled && connection.ready && !connection.online) {
+        await defer();
+        return;
+      }
       const item = await http("/api/occurrences", occurrenceSummarySchema, input.data);
       setSavedId(item.id);
     } catch (reason) {
       if (codeOf(reason) === "NETWORK" && session && offline.snapshot().enabled) {
         try {
-          await offline.enqueue(
-            syncItemSchema.parse({ kind: "occurrence", userId: session.user.id, data: input.data }),
-          );
-          setQueued(true);
-          setSavedId(attempt.current.id);
+          await defer();
         } catch (error) {
           setError(errorMessage(codeOf(error)));
         }
@@ -148,19 +159,20 @@ export function RegisterOccurrencePage() {
     attempt.current = null;
     lookup.refresh();
   }
+  const waiting = queued && !outbox.syncedIds.includes(savedId);
   if (savedId)
     return (
       <section className="task-page">
         <h1 ref={heading} tabIndex={-1}>
-          {queued ? ptBR.offline.saved : t.saved}
+          {waiting ? ptBR.offline.saved : t.saved}
         </h1>
-        <Alert tone="success">{queued ? ptBR.offline.savedHelp : t.savedHelp}</Alert>
+        <Alert tone="success">{waiting ? ptBR.offline.savedHelp : t.savedHelp}</Alert>
         <div className="actions">
           <Button onClick={restart}>{t.another}</Button>
           <Link className="button secondary" to="/">
             {ptBR.returnHome}
           </Link>
-          {!queued && (
+          {!waiting && (
             <Link className="text-link" to={`/ocorrencias/${savedId}`}>
               {t.view}
             </Link>

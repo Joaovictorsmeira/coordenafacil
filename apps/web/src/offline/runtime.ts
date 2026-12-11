@@ -34,6 +34,10 @@ export function savePreference(key: string, value: boolean) {
     else localStorage.removeItem(key);
   } catch {}
 }
+const networkCode = (error: unknown) =>
+  error instanceof DOMException && ["TimeoutError", "AbortError"].includes(error.name)
+    ? "NETWORK"
+    : codeOf(error);
 type View = {
   online: boolean;
   enabled: boolean;
@@ -42,10 +46,12 @@ type View = {
   rows: QueueRow[];
   error: string;
   sent: boolean;
+  syncedIds: string[];
 };
-class OfflineRuntime {
+export class OfflineRuntime {
   private db: OfflineDatabase | undefined;
   private context: OfflineContext | undefined;
+  private clearing: Promise<void> | undefined;
   private listeners = new Set<() => void>();
   private watch?: { unsubscribe: () => void };
   private controller?: AbortController;
@@ -59,6 +65,7 @@ class OfflineRuntime {
     rows: [],
     error: "",
     sent: false,
+    syncedIds: [],
   };
   verified: (session: Session) => void = () => {};
   invalidated: () => void = () => {};
@@ -77,7 +84,7 @@ class OfflineRuntime {
     if (typeof window === "undefined") return;
     window.addEventListener("offline", () => this.update({ online: false }));
     window.addEventListener("online", () => {
-      this.update({ online: true });
+      if (!this.context) this.update({ online: true });
       void this.refresh().then(() => this.flush());
     });
     window.addEventListener("storage", (event) => {
@@ -98,13 +105,25 @@ class OfflineRuntime {
     this.db ??= new OfflineDatabase();
     return this.db;
   }
+  private signal(milliseconds: number) {
+    const timeout = AbortSignal.timeout(milliseconds);
+    return this.controller ? AbortSignal.any([this.controller.signal, timeout]) : timeout;
+  }
   private stop() {
     this.generation++;
     this.controller?.abort();
     this.watch?.unsubscribe();
     this.context = undefined;
     this.busy = false;
-    this.update({ enabled: false, ready: false, pending: 0, rows: [], sent: false, error: "" });
+    this.update({
+      enabled: false,
+      ready: false,
+      pending: 0,
+      rows: [],
+      sent: false,
+      syncedIds: [],
+      error: "",
+    });
   }
   async setShared(shared: boolean) {
     savePreference(sharedComputerKey, shared);
@@ -112,13 +131,29 @@ class OfflineRuntime {
   }
   async clear() {
     this.stop();
-    if (this.db) {
-      await this.db.clear();
-      this.db.close();
-      this.db = undefined;
+    await this.erase();
+  }
+  private async erase() {
+    if (this.clearing) return this.clearing;
+    const db = this.db;
+    this.db = undefined;
+    const clearing = (async () => {
+      if (db) {
+        try {
+          await db.clear();
+        } finally {
+          db.close();
+        }
+      }
+      // Shared and provisional accounts must not retain the former account's stores.
+      await Dexie.delete(offlineDatabaseName);
+    })();
+    this.clearing = clearing;
+    try {
+      await clearing;
+    } finally {
+      if (this.clearing === clearing) this.clearing = undefined;
     }
-    // Remove the database as well: shared mode must not create persistent offline stores.
-    await Dexie.delete(offlineDatabaseName);
   }
   async restore(): Promise<OfflineIdentity | undefined> {
     if (preference(sharedComputerKey) || preference(logoutPendingKey)) return;
@@ -132,9 +167,23 @@ class OfflineRuntime {
   }
   async activate(identity: OfflineIdentity) {
     this.stop();
-    if (preference(sharedComputerKey) || identity.user.mustChangePassword) return;
     const generation = this.generation;
     try {
+      await this.clearing;
+      if (generation !== this.generation) return;
+      if (preference(sharedComputerKey)) {
+        await this.erase();
+        return;
+      }
+      if (identity.user.mustChangePassword) {
+        const db = this.database(),
+          stored = await db.context.get("current");
+        if (stored?.identity.user.id === identity.user.id) {
+          await db.renew(stored.epoch, identity);
+          if (generation === this.generation) this.context = { ...stored, identity };
+        } else await this.erase();
+        return;
+      }
       const db = this.database(),
         context = await db.configure(identity);
       if (generation !== this.generation) return;
@@ -152,6 +201,7 @@ class OfflineRuntime {
             rows,
             pending: rows.length,
             sent: all.some((row) => row.status === "synced"),
+            syncedIds: all.filter((row) => row.status === "synced").map((row) => row.id),
           });
         },
         error: () => {
@@ -172,11 +222,12 @@ class OfflineRuntime {
       generation = this.generation;
     if (!context || !navigator.onLine) return;
     try {
+      if (!(await this.verify(context, generation))) return;
       const bootstrap = await http(
         "/api/sync/bootstrap",
         syncBootstrapSchema,
         undefined,
-        this.controller?.signal,
+        this.signal(15000),
       );
       if (generation !== this.generation) return;
       await this.database().cache(context.epoch, bootstrap);
@@ -185,7 +236,7 @@ class OfflineRuntime {
       this.update({ ready: true, online: true, error: "" });
     } catch (error) {
       if (generation !== this.generation) return;
-      const code = codeOf(error);
+      const code = networkCode(error);
       if (code === "OFFLINE_ACCOUNT_CHANGED") {
         this.stop();
         this.invalidated();
@@ -239,11 +290,12 @@ class OfflineRuntime {
     signal?: AbortSignal,
   ): Promise<T> {
     try {
-      return await http(path, schema, body, signal);
+      const timeout = AbortSignal.timeout(15000);
+      return await http(path, schema, body, signal ? AbortSignal.any([signal, timeout]) : timeout);
     } catch (error) {
-      if (signal?.aborted || codeOf(error) !== "NETWORK") throw error;
+      if (signal?.aborted || networkCode(error) !== "NETWORK") throw error;
       this.update({ online: false });
-      if (!this.view.enabled || !this.view.ready) throw error;
+      if (!this.view.enabled || !this.view.ready) throw new HttpError("NETWORK");
       return schema.parse(this.fallback(path, body));
     }
   }
@@ -276,6 +328,21 @@ class OfflineRuntime {
   async discard(id: string) {
     if (this.context) await this.database().discard(this.context.epoch, id);
   }
+  private async verify(context: OfflineContext, generation: number) {
+    const session = await http("/api/auth/me", sessionSchema, undefined, this.signal(15000));
+    if (generation !== this.generation) return false;
+    if (session.user.id !== context.identity.user.id)
+      throw new HttpError("OFFLINE_ACCOUNT_CHANGED");
+    setSessionToken(session.csrfToken);
+    this.verified(session);
+    const { email: _email, ...user } = session.user;
+    await this.database().renew(context.epoch, {
+      user,
+      expiresAt: session.expiresAt,
+      idleExpiresAt: session.idleExpiresAt,
+    });
+    return generation === this.generation;
+  }
   async flush() {
     const context = this.context,
       generation = this.generation;
@@ -287,18 +354,7 @@ class OfflineRuntime {
       rows = await db.claim(context.epoch);
       if (!rows.length) return;
       // The cookie may have changed in another tab. Never send under a different account.
-      const session = await http("/api/auth/me", sessionSchema, undefined, this.controller?.signal);
-      if (generation !== this.generation) return;
-      if (session.user.id !== context.identity.user.id)
-        throw new HttpError("OFFLINE_ACCOUNT_CHANGED");
-      setSessionToken(session.csrfToken);
-      this.verified(session);
-      const { email: _email, ...user } = session.user;
-      await db.renew(context.epoch, {
-        user,
-        expiresAt: session.expiresAt,
-        idleExpiresAt: session.idleExpiresAt,
-      });
+      if (!(await this.verify(context, generation))) return;
       const signal = AbortSignal.any([
         this.controller?.signal ?? new AbortController().signal,
         AbortSignal.timeout(60_000),
@@ -328,7 +384,7 @@ class OfflineRuntime {
       this.update({ online: true, error: "" });
     } catch (error) {
       if (generation !== this.generation) return;
-      const code = codeOf(error);
+      const code = networkCode(error);
       if (code === "OFFLINE_ACCOUNT_CHANGED") {
         this.stop();
         this.invalidated();

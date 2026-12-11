@@ -8,6 +8,7 @@ import { Home } from "./home.tsx";
 import { environmentSchema, http } from "./lib/http.ts";
 import { SessionProvider, useSession } from "./lib/session.tsx";
 import { StudentFiltersProvider } from "./lib/student-filters.tsx";
+import { offline } from "./offline/runtime.ts";
 import { useOffline } from "./offline/use-offline.ts";
 import { CertificateDetailPage, CertificatesPage } from "./pages/certificates.tsx";
 import { ChangePasswordPage } from "./pages/change-password.tsx";
@@ -262,7 +263,17 @@ function ReadyApp() {
 export function App() {
   const connection = useOffline();
   const [opened, setOpened] = useState(() => !navigator.onLine);
+  useEffect(() => {
+    let active = true;
+    void offline.restore().then((identity) => {
+      if (identity && active) setOpened(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
   const startup = useQuery({
+    enabled: !opened,
     queryKey: ["startup"],
     queryFn: async () => {
       await http("/health", healthSchema, undefined, AbortSignal.timeout(5000));

@@ -40,7 +40,7 @@ export function useRemote<T>(path: string, schema: z.ZodType<T>) {
     window.addEventListener("online", refresh);
     return () => window.removeEventListener("online", refresh);
   }, [refresh]);
-  // Sensitive responses live only in the mounted, account-keyed page.
+  // Full records stay in the mounted page; only the explicit registration references use IndexedDB.
   return {
     data: result?.path === path ? result.data : undefined,
     error: result?.path === path ? result.error : undefined,

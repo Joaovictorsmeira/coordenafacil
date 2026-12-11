@@ -42,6 +42,40 @@ afterEach(async () => {
   for (const db of databases.splice(0)) await db.delete();
 });
 
+it("shares one account generation across tabs and validates the minimum reference cache and quota", async () => {
+  const db = database({ ...offlineLimits, referenceBytes: 300 }),
+    owner = identity();
+  const first = await db.configure(owner),
+    second = await db.configure(owner);
+  expect(first.epoch).toBe(second.epoch);
+  const bootstrap = {
+    userId: owner.user.id,
+    generatedAt: "2026-12-11T12:00:00Z",
+    students: [],
+    classes: [],
+  };
+  await db.cache(first.epoch, bootstrap);
+  await expect(
+    db.cache(first.epoch, { ...bootstrap, userId: crypto.randomUUID() }),
+  ).rejects.toMatchObject({ code: "OFFLINE_ACCOUNT_CHANGED" });
+  await expect(
+    db.cache(first.epoch, {
+      ...bootstrap,
+      students: [
+        { id: crypto.randomUUID(), fullName: "F".repeat(300), classId: null, className: null },
+      ],
+    }),
+  ).rejects.toMatchObject({ code: "OFFLINE_FULL" });
+  expect((await db.context.get("current"))?.bootstrap).toEqual(bootstrap);
+  expect(Object.keys((await db.context.get("current"))?.identity ?? {}).sort()).toEqual([
+    "expiresAt",
+    "idleExpiresAt",
+    "user",
+  ]);
+  await db.renew(first.epoch, { ...owner, idleExpiresAt: "2031-01-01T00:00:00Z" });
+  expect((await db.context.get("current"))?.identity.idleExpiresAt).toBe("2031-01-01T00:00:00Z");
+});
+
 it("permits only the queue state transitions and bounds increasing retry delays", () => {
   expect(canTransition("pending", "syncing")).toBe(true);
   for (const terminal of ["synced", "failed", "needs_review"] as const)
