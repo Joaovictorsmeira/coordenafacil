@@ -38,6 +38,7 @@ export type QueueRow = {
   leaseId: string;
   leaseUntil: number;
   code: string;
+  reviewReason?: "possible_duplicate";
 };
 export type OfflineContext = {
   id: "current";
@@ -218,6 +219,7 @@ export class OfflineDatabase extends Dexie {
         leaseId: "",
         leaseUntil: 0,
         ...(result.status === "synced" ? { data: null, bytes: 0 } : {}),
+        ...(result.status === "synced" && result.reason ? { reviewReason: result.reason } : {}),
       });
     });
   }
@@ -234,6 +236,15 @@ export class OfflineDatabase extends Dexie {
           continue;
         await this.queue.put({ ...row, status: "pending", code: "", nextAttemptAt: 0 });
       }
+    });
+  }
+  async completeReview(epoch: string, id: string) {
+    await this.transaction("rw", this.context, this.queue, async () => {
+      const context = await this.current(epoch),
+        row = await this.queue.get(id);
+      if (row?.userId !== context.identity.user.id || row.status !== "synced") return;
+      const { reviewReason: _reviewReason, ...receipt } = row;
+      await this.queue.put(receipt);
     });
   }
   async discard(epoch: string, id: string) {

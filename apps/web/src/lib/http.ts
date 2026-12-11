@@ -42,9 +42,10 @@ export async function http<T>(
       cache: "no-store",
       headers:
         body === undefined
-          ? {}
+          ? { "x-occurrence-review": "1" }
           : {
               "Content-Type": "application/json",
+              "x-occurrence-review": "1",
               "x-csrf-token": path === "/api/auth/login" ? "login" : csrf,
             },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),

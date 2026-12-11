@@ -12,10 +12,11 @@ export function can(
 ) {
   if (action === "document.verify") return true;
   if (!user || !(permissionMatrix[action] as readonly Role[]).includes(user.role)) return false;
+  if (action === "occurrence.withdraw" || action === "occurrence.review")
+    return resource?.createdBy === user.id && resource.reviewFlag === "possible_duplicate";
   if (user.role !== "teacher") return true;
-  if (["occurrence.view", "occurrence.edit", "occurrence.withdraw"].includes(action)) {
+  if (["occurrence.view", "occurrence.edit"].includes(action)) {
     if (!resource || resource.createdBy !== user.id) return false;
-    if (action === "occurrence.withdraw") return resource.reviewFlag === "possible_duplicate";
     if (action === "occurrence.edit") {
       const age = now.getTime() - resource.createdAt.getTime();
       return age >= 0 && age <= 24 * 60 * 60 * 1000;

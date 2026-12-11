@@ -215,6 +215,25 @@ export class OccurrenceService {
         });
       }
       await this.validateContent(tx, input);
+      const { timezone } = await schoolOptions(tx);
+      const day = dayInZone(new Date(input.occurredAt), timezone);
+      // Serialize different UUIDs for the same student/day, including separate sync batches.
+      await tx.execute(
+        sql`SELECT pg_advisory_xact_lock(hashtextextended(${`${input.studentId}:${day}`}, 10))`,
+      );
+      const matched = await tx
+        .update(occurrences)
+        .set({ reviewFlag: "possible_duplicate" })
+        .where(
+          and(
+            eq(occurrences.studentId, input.studentId),
+            ne(occurrences.createdBy, actor.id),
+            isNull(occurrences.deletedAt),
+            sql`${occurrences.occurredAt} >= (${day}::date::timestamp AT TIME ZONE ${timezone})`,
+            sql`${occurrences.occurredAt} < ((${day}::date+1)::timestamp AT TIME ZONE ${timezone})`,
+          ),
+        )
+        .returning({ id: occurrences.id });
       await tx.insert(occurrences).values({
         id,
         studentId: input.studentId,
@@ -224,6 +243,7 @@ export class OccurrenceService {
         createdBy: actor.id,
         clientCreatedAt: input.client_created_at ? new Date(input.client_created_at) : null,
         origin,
+        reviewFlag: matched.length ? "possible_duplicate" : "none",
         sigeRegisteredAt: input.sigeRegisteredAt ? new Date(input.sigeRegisteredAt) : null,
         createdAt: this.now(),
         updatedAt: this.now(),
@@ -234,6 +254,15 @@ export class OccurrenceService {
         entity: "occurrence",
         entityId: id,
       });
+      if (matched.length) {
+        for (const flaggedId of [...matched.map((row) => row.id), id])
+          await logAudit(tx, {
+            actor: actor.id,
+            action: "occurrence.duplicate.flag",
+            entity: "occurrence",
+            entityId: flaggedId,
+          });
+      }
       const [summary] = await summaryQuery(tx).where(eq(occurrences.id, id));
       return summary;
     });
@@ -292,6 +321,7 @@ export class OccurrenceService {
             eq(auditLog.entityType, "occurrence"),
             eq(auditLog.entityId, id),
             ne(auditLog.action, "occurrence.view"),
+            actor.role === "teacher" ? ne(auditLog.action, "occurrence.duplicate.flag") : undefined,
           ),
         )
         .orderBy(auditLog.at, auditLog.id);
@@ -428,6 +458,40 @@ export class OccurrenceService {
         entity: "occurrence",
         entityId: id,
       });
+    });
+  }
+  async reviewDuplicate(actor: PolicyUser, id: string, decision: "keep" | "later" | "withdraw") {
+    const action = decision === "withdraw" ? "occurrence.withdraw" : "occurrence.review";
+    assertRolePermission(actor, action);
+    return this.db.transaction(async (tx) => {
+      const [row] = await tx.select().from(occurrences).where(eq(occurrences.id, id)).for("update");
+      if (!row) throw new ApiError(404, "OCCURRENCE_NOT_FOUND");
+      assertPermission(actor, action, row, this.now());
+      if (row.deletedAt) throw new ApiError(403, "FORBIDDEN");
+      const reviewFlag = decision === "later" ? ("possible_duplicate" as const) : ("none" as const);
+      if (decision !== "later")
+        await tx
+          .update(occurrences)
+          .set({
+            reviewFlag,
+            updatedAt: this.now(),
+            ...(decision === "withdraw"
+              ? { deletedAt: this.now(), deletedReason: "withdrawn_duplicate" as const }
+              : {}),
+          })
+          .where(eq(occurrences.id, id));
+      await logAudit(tx, {
+        actor: actor.id,
+        entity: "occurrence",
+        entityId: id,
+        action:
+          decision === "withdraw"
+            ? "occurrence.withdraw"
+            : decision === "keep"
+              ? "occurrence.duplicate.keep"
+              : "occurrence.duplicate.defer",
+      });
+      return { id, reviewFlag, withdrawn: decision === "withdraw" };
     });
   }
 }

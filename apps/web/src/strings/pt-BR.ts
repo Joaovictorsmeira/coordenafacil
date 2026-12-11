@@ -18,6 +18,20 @@ export const ptBR = {
   showPassword: "Mostrar senha",
   hidePassword: "Ocultar senha",
   logout: "Sair",
+  duplicates: {
+    title: "Conferir possível repetição",
+    message: "Já existe um registro parecido sobre este aluno hoje.",
+    savedHelp: "Seu registro foi salvo. Escolha se ele deve continuar no histórico.",
+    keep: "É outro caso — manter os dois",
+    withdraw: "É o mesmo — retirar o meu",
+    later: "Decidir depois",
+    badge: "Possível repetido",
+    withdrawn: "Seu registro foi retirado",
+    withdrawnHelp:
+      "Somente o seu registro foi retirado da lista. O histórico da ação foi preservado.",
+    pendingReview: "Um registro enviado precisa de conferência sobre possível repetição.",
+    openReview: "Conferir meu registro",
+  },
   offline: {
     sharedComputer: "Este é um computador compartilhado",
     sharedHelp:
@@ -224,6 +238,10 @@ export const ptBR = {
     saveSettings: "Salvar configuração do SIGE",
     events: {
       "occurrence.create": "Registro criado",
+      "occurrence.duplicate.flag": "Possível repetição sinalizada",
+      "occurrence.duplicate.keep": "Autor decidiu manter o registro",
+      "occurrence.duplicate.defer": "Autor deixou a conferência para depois",
+      "occurrence.withdraw": "Autor retirou seu registro repetido",
       "occurrence.update": "Registro atualizado",
       "occurrence.edit": "Registro corrigido",
       "occurrence.status": "Situação alterada",

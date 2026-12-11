@@ -8,8 +8,9 @@ import {
   studentLookupSchema,
   syncItemSchema,
 } from "@coordenafacil/shared";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { DuplicateWarning } from "../components/duplicate-warning.tsx";
 import { ManualStudent } from "../components/manual-student.tsx";
 import { LoadState, SelectField } from "../components/occurrence-fields.tsx";
 import { StudentSearch } from "../components/student-search.tsx";
@@ -50,6 +51,12 @@ export function RegisterOccurrencePage() {
     [pending, setPending] = useState(false),
     [savedId, setSavedId] = useState("");
   const [queued, setQueued] = useState(false);
+  const [duplicate, setDuplicate] = useState(false),
+    [withdrawn, setWithdrawn] = useState(false);
+  useEffect(() => {
+    offline.activeReview(savedId);
+    return () => offline.activeReview("");
+  }, [savedId]);
   const heading = useRef<HTMLHeadingElement>(null);
   const selectedCard = useRef<HTMLDivElement>(null);
   const studentId = student?.id;
@@ -127,6 +134,7 @@ export function RegisterOccurrencePage() {
       }
       const item = await http("/api/occurrences", occurrenceSummarySchema, input.data);
       setSavedId(item.id);
+      setDuplicate(item.reviewFlag === "possible_duplicate");
     } catch (reason) {
       if (codeOf(reason) === "NETWORK" && session && offline.snapshot().enabled) {
         try {
@@ -155,6 +163,8 @@ export function RegisterOccurrencePage() {
     setSigeAt("");
     setSavedId("");
     setQueued(false);
+    setDuplicate(false);
+    setWithdrawn(false);
     setStep(1);
     attempt.current = null;
     lookup.refresh();
@@ -164,15 +174,32 @@ export function RegisterOccurrencePage() {
     return (
       <section className="task-page">
         <h1 ref={heading} tabIndex={-1}>
-          {waiting ? ptBR.offline.saved : t.saved}
+          {withdrawn ? ptBR.duplicates.withdrawn : waiting ? ptBR.offline.saved : t.saved}
         </h1>
-        <Alert tone="success">{waiting ? ptBR.offline.savedHelp : t.savedHelp}</Alert>
+        <Alert tone="success">
+          {withdrawn
+            ? ptBR.duplicates.withdrawnHelp
+            : waiting
+              ? ptBR.offline.savedHelp
+              : t.savedHelp}
+        </Alert>
+        {!withdrawn &&
+          !waiting &&
+          (duplicate || outbox.reviews.some((item) => item.id === savedId)) && (
+            <DuplicateWarning
+              id={savedId}
+              onDecision={(choice) => {
+                setDuplicate(false);
+                if (choice === "withdraw") setWithdrawn(true);
+              }}
+            />
+          )}
         <div className="actions">
           <Button onClick={restart}>{t.another}</Button>
           <Link className="button secondary" to="/">
             {ptBR.returnHome}
           </Link>
-          {!waiting && (
+          {!waiting && !withdrawn && (
             <Link className="text-link" to={`/ocorrencias/${savedId}`}>
               {t.view}
             </Link>

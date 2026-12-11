@@ -47,6 +47,8 @@ type View = {
   error: string;
   sent: boolean;
   syncedIds: string[];
+  reviews: { id: string; reason: "possible_duplicate" }[];
+  activeReviewId: string;
 };
 export class OfflineRuntime {
   private db: OfflineDatabase | undefined;
@@ -66,6 +68,8 @@ export class OfflineRuntime {
     error: "",
     sent: false,
     syncedIds: [],
+    reviews: [],
+    activeReviewId: "",
   };
   verified: (session: Session) => void = () => {};
   invalidated: () => void = () => {};
@@ -122,6 +126,8 @@ export class OfflineRuntime {
       rows: [],
       sent: false,
       syncedIds: [],
+      reviews: [],
+      activeReviewId: "",
       error: "",
     });
   }
@@ -202,6 +208,9 @@ export class OfflineRuntime {
             pending: rows.length,
             sent: all.some((row) => row.status === "synced"),
             syncedIds: all.filter((row) => row.status === "synced").map((row) => row.id),
+            reviews: all
+              .filter((row) => row.status === "synced" && row.reviewReason === "possible_duplicate")
+              .map((row) => ({ id: row.id, reason: "possible_duplicate" as const })),
           });
         },
         error: () => {
@@ -327,6 +336,12 @@ export class OfflineRuntime {
   }
   async discard(id: string) {
     if (this.context) await this.database().discard(this.context.epoch, id);
+  }
+  async completeReview(id: string) {
+    if (this.context) await this.database().completeReview(this.context.epoch, id);
+  }
+  activeReview(id: string) {
+    if (this.view.activeReviewId !== id) this.update({ activeReviewId: id });
   }
   private async verify(context: OfflineContext, generation: number) {
     const session = await http("/api/auth/me", sessionSchema, undefined, this.signal(15000));

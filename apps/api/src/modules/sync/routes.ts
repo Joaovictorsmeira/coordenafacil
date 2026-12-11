@@ -82,10 +82,20 @@ export function registerSyncRoutes(
         }
         try {
           const item = parsed.data;
-          if (item.kind === "occurrence")
-            await occurrences.create(actor, item.data, "offline_sync");
-          else await certificates.create(actor, item.data);
-          items.push({ ...result, status: "synced" });
+          if (item.kind === "occurrence") {
+            const row = await occurrences.create(actor, item.data, "offline_sync");
+            items.push({
+              ...result,
+              status: "synced",
+              ...(req.headers["x-occurrence-review"] === "1" &&
+              row?.reviewFlag === "possible_duplicate"
+                ? { reason: "possible_duplicate" as const }
+                : {}),
+            });
+          } else {
+            await certificates.create(actor, item.data);
+            items.push({ ...result, status: "synced" });
+          }
         } catch (error) {
           const retry = !(error instanceof ApiError) || error.statusCode >= 500;
           items.push({

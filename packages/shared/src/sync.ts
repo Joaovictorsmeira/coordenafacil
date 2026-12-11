@@ -2,6 +2,7 @@ import { z } from "zod";
 import { certificateCreateSchema, certificateOptionsSchema } from "./certificates.ts";
 import {
   createOccurrenceSchema,
+  duplicateReasonSchema,
   occurrenceOptionsSchema,
   studentLookupSchema,
 } from "./occurrences.ts";
@@ -40,6 +41,7 @@ export const syncResultSchema = z.strictObject({
   kind: syncKindSchema,
   status: z.enum(["synced", "failed", "needs_review"]),
   code: z.string().optional(),
+  reason: duplicateReasonSchema.optional(),
 });
 export type SyncResult = z.infer<typeof syncResultSchema>;
 export const syncResponseSchema = z.strictObject({

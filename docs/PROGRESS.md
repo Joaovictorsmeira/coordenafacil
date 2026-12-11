@@ -9,7 +9,7 @@
 ## 1. Estado atual (sobrescreva a cada sessão)
 
 - **Último bloco concluído:** 9 — Modo offline e sincronização.
-- **Bloco atual:** 9 concluído; aguardando deploy no Render e teste do humano em aparelho físico.
+- **Bloco atual:** 10 — aviso de possível duplicidade, autorizado pelo humano.
 - **Última tag:** `block-09-done` (todas as tags anteriores preservadas).
 - **Último checkpoint de implementação:** `0701ac3` (recuperação de sessão e retenção de pendências; base do bloco em 60ee032).
 - **Saúde:** `pnpm check` passou com 320 testes (API 289, web 27, shared 4), tipos e build; `pnpm e2e` passou com os 42 cenários completos, incluindo os dez novos de offline; `pnpm audit` sem vulnerabilidades. Regressões reproduzidas antes e aprovadas depois; nenhuma asserção enfraquecida. Capturas a 390 px/200% revisadas e login aprovado a 360 px/200%, sem rolagem horizontal; axe sem violações sérias nos fluxos. Bancos exclusivamente locais, Storage de e2e simulado e contrato remoto não configurado. A versão publicada não foi validada nesta sessão.
@@ -19,6 +19,24 @@
 ### Em andamento (checkpoints da sessão atual)
 
 > Atualize em cada checkpoint. Se a cota acabar, a outra ferramenta continua daqui.
+
+Plano do Bloco 10 — Codex / GPT-6
+1. Detectar na criação online e sincronização: mesmo aluno, dia no fuso da escola, outro autor e registro ativo; salvar sempre.
+2. Serializar criações por aluno/dia para cobrir concorrência e reutilizar review_flag/deleted_reason existentes, sem nova coleta de dados.
+3. Expor somente um motivo neutro ao autor, sem dados do outro registro, incluindo proteção do histórico de auditoria.
+4. Implementar manter/decidir depois e retirada lógica do próprio registro sinalizado, com autorização central por papel, autoria e flag e auditoria transacional.
+5. Mostrar aviso com três ações na confirmação/detalhe e após sincronizar; selo para coordenação/direção nos dois registros.
+6. Preservar entrega já confirmada na fila offline: motivo neutro nos recibos, sem reenviar o registro ou manter seu conteúdo após o envio.
+7. Cobrir regra/fuso, exclusão, autoria, concorrência, privacidade, decisões, matriz e cenários de navegador online/offline.
+8. Executar check/e2e/audit, atualizar documentação e integrar com merge/tag/push pela autorização persistente; parar ao concluir o bloco.
+
+Checkpoint de detecção, privacidade e interface — Codex / GPT-6
+- Detecção transacional serializada por aluno/dia local, com flags nos registros ativos de outros autores e no novo registro. Retentativas do mesmo id não reabrem uma decisão já concluída. Campos existentes atendem ao bloco, sem migration ou dependência nova.
+- Manter/adiar e retirada própria implementados em rotas autenticadas e auditadas. A permissão antiga de withdrawal foi corrigida para exigir autor e flag também de coordenação/direção: duas regressões falharam antes e passaram depois. Políticas passaram com 92 testes.
+- Suítes de ocorrências e duplicidade passaram com 47 testes, incluindo matriz das duas rotas, fuso, autoria, exclusão, concorrência, compatibilidade de clientes antigos, privacidade da resposta e histórico, resposta mínima de sync e rollback quando auditoria falha. Eventos automáticos de flag não são projetados no histórico de professores, pois ator/horário poderiam revelar informação do outro caso.
+- Novo cliente usa x-occurrence-review=1; respostas sem esse cabeçalho preservam o contrato antigo para PWAs instaladas com schemas estritos. O novo motivo de sync é opcional e contém só possible_duplicate, sem dados do outro registro.
+- Aviso de três ações na confirmação/detalhe, selo em cards/detalhes e recibo offline mínimo implementados. Entrega com aviso continua synced, com conteúdo retirado, sem reenvio da ocorrência. Há link global para conferir após reabrir, evitando duplicar o aviso do registro atual.
+- Tipos passaram e os 28 testes web passaram, incluindo recibo com motivo neutro e limpeza após decisão. Falta criar/validar e2e online/offline, verificar acessibilidade/layout e rodar check/e2e/audit completos antes do fechamento.
 
 Plano do Bloco 9 — Codex / GPT-6
 1. O humano autorizou o próximo bloco e confirmou internet instável; explicar a PWA e manter primeiro acesso/consultas/PDFs online.
