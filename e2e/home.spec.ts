@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page, type Route, test } from "@playwright/test";
+import { expect, type Page, type Route } from "@playwright/test";
 import { ptBR } from "../apps/web/src/strings/pt-BR.ts";
+import { test } from "./fixtures.ts";
 
 async function audit(page: Page) {
   const { violations } = await new AxeBuilder({ page }).analyze();

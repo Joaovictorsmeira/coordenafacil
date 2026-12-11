@@ -1,7 +1,8 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 import { dateInput, schoolDay } from "../apps/web/src/lib/school-time.ts";
 import type { QueueRow } from "../apps/web/src/offline/database.ts";
 import { ptBR } from "../apps/web/src/strings/pt-BR.ts";
+import { test } from "./fixtures.ts";
 import { audit, login } from "./flows/occurrence-case.ts";
 
 const t = ptBR.duplicates,
