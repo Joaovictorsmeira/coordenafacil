@@ -9,7 +9,7 @@
 ## 1. Estado atual (sobrescreva a cada sessão)
 
 - **Último bloco concluído:** 11 — voz direta e sugestão de escrita na demonstração, revisão D-007.
-- **Bloco atual:** nenhum em execução; revisão visual do Bloco 11 concluída, aguardando deploy humano.
+- **Bloco atual:** 12 — painel da coordenação, autorizado pelo humano em 12/12/2026.
 - **Última tag:** `block-11-ux-done` (tag original block-11-done e todas as anteriores preservadas).
 - **Último checkpoint de implementação:** `75d91b0` (campo compacto, microfone junto ao label e revisão de escrita em janela acessível).
 - **Saúde:** `pnpm check` passou com 409 testes (API 337, web 68, shared 4), tipos, lint/formatação e builds; `pnpm e2e` passou com todos os 50 cenários em 5,3 min, incluindo os cinco da assistência. Teclado/Escape/foco, aprovação editável, resposta atrasada, voz/cancelamento e falta de suporte/permissão aprovados; botões inteiros no viewport a 390 px/200%, sem rolagem horizontal, e axe aprovado. Capturas finais de campo desktop/celular e janela ampliada revisadas. Audit sem vulnerabilidades; testes locais com microfone/provedor fictícios, sem segredo/cota real. Funcionamento da versão funcional anterior confirmado pelo humano; esta revisão não fez chamada à Groq real ou ao site publicado.
@@ -19,6 +19,21 @@
 ### Em andamento (checkpoints da sessão atual)
 
 > Atualize em cada checkpoint. Se a cota acabar, a outra ferramenta continua daqui.
+
+Plano do Bloco 12 — Codex / GPT-6
+1. Criar painel exclusivo de coordenação/direção com contadores e listas paginadas, sem gráficos.
+2. Compartilhar regras SQL entre os contadores e suas listas, excluindo registros removidos.
+3. Usar janelas de 30/7 dias no fuso escolar, limites padrão 3 ocorrências/7 dias e configuração pela direção.
+4. Incluir status, reincidência, graves pendentes, casos sem responsável, atestados recentes e SIGE condicional.
+5. Unificar histórico do aluno em linha do tempo paginada de ocorrências e atestados, mantendo acesso restrito.
+6. Cobrir limites, fuso, contadores/listas, auditoria e matriz 401/403/sucesso em banco local.
+7. Verificar navegação simples, acessibilidade, celular ampliado, check/e2e/audit e índices adequados.
+8. Atualizar documentação, integrar com tag block-12-done e enviar pela autorização persistente; parar no fim do bloco.
+
+Checkpoint inicial do Bloco 12 — Codex / GPT-6
+- API do painel e histórico com política central, auditoria transacional e consultas SQL compartilhadas entre contadores/listas. Paginação de 20, janelas no fuso escolar, SIGE condicional e limites editáveis apenas pela direção. Migration 0005 adiciona três índices parciais e limites iniciais sem substituir configurações.
+- Quatorze testes novos da API aprovados: quatro rotas com matriz completa/CSRF, limites inclusivos/exclusivos, fuso, exclusões, configuração, paginação, histórico e auditoria sem conteúdo. Catálogo global de rotas aprovado na primeira rodada. SQL bruto retorna timestamps como strings; a primeira execução vermelha detectou a necessidade de conversão explícita e a segunda passou.
+- Interface inicial mantém cinco atalhos principais, inclui painel e listas simples e troca histórico antigo por linha do tempo unificada. Próximo: tipos finais, testes de navegador e suites completas, sem executar suites pesadas simultaneamente.
 
 Plano da revisão visual do Bloco 11 — Codex / GPT-6
 1. Registrar confirmação humana de funcionamento e pedido de menos informação simultânea para usuários mais velhos.
@@ -284,7 +299,7 @@ Verificação do Bloco 4 original
 | 10 | Aviso de possível duplicidade | ✅ código concluído; publicação e aparelho físico pendentes | Codex / GPT-6 | 2026-12-11 | `block-10-done` |
 | 11a | Spike da transcrição por voz | ⏭️ bancada preservada; avaliação por arquivos dispensada pelo humano em D-007 | Codex / GPT-6 | 2026-12-11 | |
 | 11b | Transcrição direta e sugestão de escrita (D-007) | ✅ funcionamento confirmado pelo humano; revisão visual testada, deploy pendente | Codex / GPT-6 | 2026-12-11 | `block-11-done` + `block-11-ux-done` |
-| 12 | Painel da coordenação | ⬜ | | | |
+| 12 | Painel da coordenação | 🟡 implementação e testes em andamento | Codex / GPT-6 | 2026-12-12 | |
 | 13 | LGPD, backups, métricas, ajuda e portão para dados reais | ⬜ | | | |
 
 Legenda: ⬜ não iniciado · 🟡 em andamento · ✅ concluído · ⏸️ aguardando o humano · ⏭️ pulado por decisão (anote o motivo)

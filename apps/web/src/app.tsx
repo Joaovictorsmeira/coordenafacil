@@ -1,7 +1,7 @@
 import { type Action, healthSchema, permissionMatrix, type Role } from "@coordenafacil/shared";
 import { useQuery } from "@tanstack/react-query";
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
+import { Navigate, Outlet, Route, Routes, useLocation, useParams } from "react-router-dom";
 import { GuestHeader, PageShell } from "./components/page-shell.tsx";
 import { Alert, Button } from "./components/ui.tsx";
 import { Home } from "./home.tsx";
@@ -13,6 +13,7 @@ import { useOffline } from "./offline/use-offline.ts";
 import { CertificateDetailPage, CertificatesPage } from "./pages/certificates.tsx";
 import { ChangePasswordPage } from "./pages/change-password.tsx";
 import { ClassesPage } from "./pages/classes.tsx";
+import { DashboardListPage, DashboardPage, StudentTimelinePage } from "./pages/dashboard.tsx";
 import { DocumentSettingsPage } from "./pages/document-settings.tsx";
 import { DocumentsPage, IssueDocumentPage, VerifyDocumentPage } from "./pages/documents.tsx";
 import { EditOccurrencePage } from "./pages/edit-occurrence.tsx";
@@ -27,6 +28,14 @@ import { StudentDetailPage } from "./pages/student-detail.tsx";
 import { NewStudentPage, StudentsPage } from "./pages/students.tsx";
 import { ptBR } from "./strings/pt-BR.ts";
 
+function DashboardListRoute() {
+  const { kind } = useParams();
+  return <DashboardListPage key={kind} />;
+}
+function StudentTimelineRoute() {
+  const { id } = useParams();
+  return <StudentTimelinePage key={id} />;
+}
 function SessionOverlay() {
   const { expired, accept, absoluteExpired, session } = useSession();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -144,6 +153,22 @@ function ReadyApp() {
                   }
                 />
                 <Route path="/" element={<Home />} />
+                <Route
+                  path="/painel"
+                  element={
+                    <Protected action="dashboard.view">
+                      <DashboardPage />
+                    </Protected>
+                  }
+                />
+                <Route
+                  path="/painel/:kind"
+                  element={
+                    <Protected action="dashboard.view">
+                      <DashboardListRoute />
+                    </Protected>
+                  }
+                />
                 <Route path="/trocar-senha" element={<ChangePasswordPage />} />
                 <Route path="/sem-permissao" element={<StatusPage denied />} />
                 <Route
@@ -237,8 +262,8 @@ function ReadyApp() {
                 <Route
                   path="/alunos/:id/historico"
                   element={
-                    <Protected action="occurrence.manage">
-                      <OccurrenceListPage key="history" history />
+                    <Protected action="dashboard.view">
+                      <StudentTimelineRoute />
                     </Protected>
                   }
                 />

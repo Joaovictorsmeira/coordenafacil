@@ -16,6 +16,7 @@ const eventSchema = z.strictObject({
     "document",
     "settings",
     "audit",
+    "dashboard",
   ]),
   entityId: z.uuid().nullable().default(null),
   meta: z

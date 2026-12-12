@@ -36,6 +36,7 @@ it("renders the teacher's occurrence actions and password link", () => {
   expect(html).toContain('href="/ocorrencias"');
   expect(html).not.toContain('href="/alunos"');
   expect(html).not.toContain('href="/atestados"');
+  expect(html).not.toContain('href="/painel"');
 });
 it("renders labels, semantics and feedback in the reusable components", () => {
   const html = renderToStaticMarkup(
@@ -81,5 +82,6 @@ it.each([
   expect(html).toContain('href="/documentos"');
   expect(html).toContain('href="/atestados"');
   expect(html).not.toContain('href="/usuarios"');
+  expect(html.includes('href="/painel"')).toBe(role !== "secretary");
   if (role !== "secretary") expect(html).toContain('href="/meus-retornos"');
 });

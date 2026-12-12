@@ -32,6 +32,7 @@ export const permissionMatrix = {
 } satisfies Record<string, readonly Role[]>;
 export type Action = keyof typeof permissionMatrix;
 export const auditActions = [
+  "dashboard.view",
   "class.view",
   "class.create",
   "class.update",

@@ -9,6 +9,7 @@ import { buildApp } from "../app.ts";
 import { logAudit } from "../audit/index.ts";
 import { users } from "../db/schema.ts";
 import { certificateRoutes } from "../modules/certificates/routes.ts";
+import { dashboardRoutes } from "../modules/dashboard/routes.ts";
 import { documentRoutes } from "../modules/documents/routes.ts";
 import { occurrenceAssistantRoutes } from "../modules/occurrence-assistant/routes.ts";
 import { occurrenceRoutes } from "../modules/occurrences/routes.ts";
@@ -85,6 +86,7 @@ describe("authentication and route authorization", () => {
       [
         ...catalog,
         ...occurrenceRoutes,
+        ...dashboardRoutes,
         ...occurrenceAssistantRoutes,
         ...studentRoutes,
         ...studentManagementRoutes,
