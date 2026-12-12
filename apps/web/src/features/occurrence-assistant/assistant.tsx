@@ -1,6 +1,6 @@
 import { assistantOptionsSchema, assistantTextSchema } from "@coordenafacil/shared";
-import { useEffect, useRef, useState } from "react";
-import { Alert, Button, TextArea } from "../../components/ui.tsx";
+import { useEffect, useId, useRef, useState } from "react";
+import { Alert, Button, ConfirmDialog, TextArea } from "../../components/ui.tsx";
 import { codeOf, http } from "../../lib/http.ts";
 import { useRemote } from "../../lib/remote.ts";
 import { useSession } from "../../lib/session.tsx";
@@ -28,6 +28,7 @@ export function OccurrenceAssistant({
     [notice, setNotice] = useState("");
   const [suggestion, setSuggestion] = useState<{ source: string; text: string }>();
   const [improving, setImproving] = useState(false);
+  const descriptionId = useId();
   const request = useRef<AbortController | undefined>(undefined);
   const dictation = useDictation((text) => {
     const combined = [latest.current.trim(), text.trim()].filter(Boolean).join("\n");
@@ -81,107 +82,140 @@ export function OccurrenceAssistant({
       }
     }
   }
-  if (!options.data?.available) return null;
+  function dismissSuggestion() {
+    setSuggestion(undefined);
+    requestAnimationFrame(() => document.getElementById(descriptionId)?.focus());
+  }
+  const available = !!options.data?.available;
   const unsupported = !microphoneSupported();
   return (
-    <section className="assistant-panel" aria-label={t.title}>
-      <h2>{t.title}</h2>
-      <p className="field-hint">{t.externalNotice}</p>
-      {!offline.online && <Alert>{t.offline}</Alert>}
-      {unsupported ? (
-        <p className="field-hint">{t.unsupported}</p>
-      ) : (
-        <div className="actions">
-          {dictation.state === "idle" ? (
+    <section className="occurrence-description" aria-label={t.title}>
+      <TextArea
+        id={descriptionId}
+        label={ptBR.occurrences.description}
+        value={value}
+        maxLength={5000}
+        onChange={(event) => onChange(event.target.value)}
+        labelAction={
+          available && !unsupported ? (
             <Button
-              variant="secondary"
-              disabled={disabled || improving}
+              className={`button ${dictation.state === "recording" ? "primary" : "secondary"} voice-button`}
+              disabled={
+                disabled ||
+                improving ||
+                dictation.state === "asking" ||
+                dictation.state === "transcribing"
+              }
               onClick={() => {
                 setNotice("");
                 setError("");
-                void dictation.start();
+                if (dictation.state === "recording") void dictation.stop();
+                else void dictation.start();
               }}
             >
-              {t.start}
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                aria-hidden="true"
+                focusable="false"
+              >
+                {dictation.state === "recording" ? (
+                  <rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" />
+                ) : (
+                  <>
+                    <rect x="9" y="2" width="6" height="12" rx="3" />
+                    <path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8" />
+                  </>
+                )}
+              </svg>
+              {dictation.state === "recording" ? t.stop : t.start}
             </Button>
-          ) : (
-            <>
-              <p role="status">
-                {dictation.state === "asking"
-                  ? t.asking
-                  : dictation.state === "recording"
-                    ? t.recording(dictation.seconds)
-                    : t.transcribing}
-              </p>
-              {dictation.state === "recording" && (
-                <Button onClick={() => void dictation.stop()}>{t.stop}</Button>
-              )}
-              <Button variant="quiet" onClick={dictation.cancel}>
-                {t.cancel}
-              </Button>
-            </>
-          )}
-        </div>
-      )}
-      <div className="actions">
-        <Button
-          variant="secondary"
-          disabled={disabled || busy || value.trim().length < 3}
-          onClick={() => void improve()}
-        >
-          {t.improve}
-        </Button>
-        {improving && (
-          <>
-            <p role="status">{t.improving}</p>
-            <Button
-              variant="quiet"
-              onClick={() => {
-                request.current?.abort();
-                setImproving(false);
-              }}
-            >
-              {t.cancel}
-            </Button>
-          </>
+          ) : undefined
+        }
+      />
+      <div className="description-tools">
+        <p className="field-hint">
+          {available ? t.externalNotice : ptBR.occurrences.descriptionHelp}
+        </p>
+        {available && value.trim().length >= 3 && dictation.state === "idle" && !improving && (
+          <Button variant="quiet" disabled={disabled} onClick={() => void improve()}>
+            {t.improve}
+          </Button>
         )}
       </div>
-      {dictation.error && <Alert tone="error">{errorMessage(dictation.error)}</Alert>}
-      {error && <Alert tone="error">{error}</Alert>}
-      {notice && <Alert tone="success">{notice}</Alert>}
-      {suggestion && (
-        <div>
-          <TextArea
-            label={t.suggestion}
-            value={suggestion.text}
-            maxLength={5000}
-            onChange={(e) => setSuggestion({ ...suggestion, text: e.target.value })}
-          />
-          <p className="field-hint">{t.checkFacts}</p>
-          {suggestion.source !== value && <Alert>{t.sourceChanged}</Alert>}
-          <div className="actions">
-            <Button
-              disabled={
-                disabled ||
-                busy ||
-                !suggestion.text.trim() ||
-                suggestion.text.trim().length > 5000 ||
-                suggestion.source !== value
-              }
-              onClick={() => {
-                onChange(suggestion.text);
-                setSuggestion(undefined);
-                setNotice(t.applied);
-              }}
-            >
-              {t.apply}
-            </Button>
-            <Button variant="quiet" onClick={() => setSuggestion(undefined)}>
-              {t.keepOriginal}
-            </Button>
-          </div>
+      {available && unsupported && <p className="field-hint">{t.unsupported}</p>}
+      {available && !offline.online && <Alert>{t.offline}</Alert>}
+      {dictation.state !== "idle" && (
+        <div className="description-progress">
+          <p role="status">
+            {dictation.state === "asking"
+              ? t.asking
+              : dictation.state === "recording"
+                ? t.recording(dictation.seconds)
+                : t.transcribing}
+          </p>
+          <Button variant="quiet" onClick={dictation.cancel}>
+            {t.cancel}
+          </Button>
         </div>
       )}
+      {improving && (
+        <div className="description-progress">
+          <p role="status">{t.improving}</p>
+          <Button
+            variant="quiet"
+            onClick={() => {
+              request.current?.abort();
+              setImproving(false);
+            }}
+          >
+            {t.cancel}
+          </Button>
+        </div>
+      )}
+      {dictation.error && <Alert tone="error">{errorMessage(dictation.error)}</Alert>}
+      {error && <Alert tone="error">{error}</Alert>}
+      {notice && (
+        <p className="field-hint" role="status">
+          {notice}
+        </p>
+      )}
+      <ConfirmDialog
+        open={!!suggestion}
+        title={t.reviewTitle}
+        className="assistant-review"
+        confirmLabel={t.apply}
+        cancelLabel={t.keepOriginal}
+        confirmDisabled={
+          disabled ||
+          busy ||
+          !suggestion?.text.trim() ||
+          suggestion.text.trim().length > 5000 ||
+          suggestion.source !== value
+        }
+        onConfirm={() => {
+          if (!suggestion) return;
+          onChange(suggestion.text);
+          dismissSuggestion();
+          setNotice(t.applied);
+        }}
+        onCancel={dismissSuggestion}
+      >
+        {suggestion && (
+          <>
+            <TextArea
+              label={t.suggestion}
+              value={suggestion.text}
+              maxLength={5000}
+              onChange={(e) => setSuggestion({ ...suggestion, text: e.target.value })}
+            />
+            <p className="field-hint">{t.checkFacts}</p>
+            {suggestion.source !== value && <Alert>{t.sourceChanged}</Alert>}
+          </>
+        )}
+      </ConfirmDialog>
     </section>
   );
 }

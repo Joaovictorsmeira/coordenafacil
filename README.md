@@ -190,7 +190,7 @@ O [roteiro histórico de avaliação](docs/spike-dictation.md) contém vinte fra
 
 ### Voz e escrita na ocorrência (Bloco 11, D-007)
 
-No passo **O que aconteceu?**, **Ditar relato** grava diretamente pelo microfone; **Parar e escrever** acrescenta o texto à descrição editável. **Melhorar escrita** também funciona em texto digitado, exibindo uma sugestão editável com **Usar este texto** / **Manter meu texto**. Não salva a ocorrência automaticamente. Alterações feitas enquanto a IA responde são preservadas; uma sugestão antiga não pode substituir a versão nova.
+No passo **O que aconteceu?**, o botão **Falar relato**, com ícone de microfone junto ao campo, inicia a gravação; **Parar gravação** acrescenta o texto à descrição editável. Não há um painel separado da assistência. **Melhorar escrita** aparece discretamente quando há texto, digitado ou ditado, e abre uma janela com a sugestão editável e **Usar este texto** / **Manter meu texto**. Escape fecha a janela e devolve o foco ao relato, sem alterá-lo. Não salva a ocorrência automaticamente. Alterações feitas enquanto a IA responde são preservadas; uma sugestão antiga não pode substituir a versão nova.
 
 Provedor: Groq Free, Whisper large v3 turbo em português e gpt-oss-20b. Requer internet, `GROQ_API_KEY` só no servidor e habilitação pela direção em **Acompanhar ocorrências → Voz e escrita com IA**. Use a conta Free sem habilitar cobrança; a faixa gratuita tem cotas, e a aplicação não usa fallback pago. Não há migration/bucket/modelo para baixar. [Ativação em três passos](docs/deploy.md#bloco-11--voz-e-escrita-com-ia-pela-groq).
 

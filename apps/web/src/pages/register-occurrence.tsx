@@ -14,7 +14,7 @@ import { DuplicateWarning } from "../components/duplicate-warning.tsx";
 import { ManualStudent } from "../components/manual-student.tsx";
 import { LoadState, SelectField } from "../components/occurrence-fields.tsx";
 import { StudentSearch } from "../components/student-search.tsx";
-import { Alert, Button, ChoiceButtons, Stepper, TextArea, TextField } from "../components/ui.tsx";
+import { Alert, Button, ChoiceButtons, Stepper, TextField } from "../components/ui.tsx";
 import { OccurrenceAssistant } from "../features/occurrence-assistant/assistant.tsx";
 import { codeOf, http } from "../lib/http.ts";
 import { occurrenceId } from "../lib/occurrence-id.ts";
@@ -376,13 +376,6 @@ export function RegisterOccurrencePage() {
                 options={options.data.types.map((item) => ({ value: item.id, label: item.name }))}
                 onChange={setTypeId}
               />
-              <TextArea
-                label={t.description}
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                maxLength={5000}
-              />
-              <p className="field-hint">{t.descriptionHelp}</p>
               <OccurrenceAssistant
                 key={session?.user.id ?? ""}
                 value={description}
