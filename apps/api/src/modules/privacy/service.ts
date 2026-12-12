@@ -192,16 +192,19 @@ export class PrivacyService {
   }
   async cleanup(actor: PolicyUser) {
     assertRolePermission(actor, "student.anonymize");
+    const started = Date.now();
     // Retryable after a crash or Storage outage; the queue is committed before external deletion.
-    for (const job of await this.db.select().from(storageDeletions).limit(100)) {
+    for (const job of await this.db.select().from(storageDeletions).limit(20)) {
       try {
         await this.storage.remove(job.key);
         await this.db.transaction(async (tx) => {
           await tx.delete(storageDeletions).where(eq(storageDeletions.key, job.key));
           await logAudit(tx, { actor: actor.id, action: "storage.cleanup", entity: "certificate" });
         });
+        if (Date.now() - started > 5000) break;
       } catch {
-        /* Keep the durable job and report the remaining count. */
+        // Stop on an outage instead of stacking one network timeout per object.
+        break;
       }
     }
     const [count] = await this.db
@@ -211,11 +214,17 @@ export class PrivacyService {
   }
   async anonymize(actor: PolicyUser, id: string) {
     assertRolePermission(actor, "student.anonymize");
-    await this.db.transaction(async (tx) => {
+    const pendingFiles = await this.db.transaction(async (tx) => {
       await tx.execute("SELECT pg_advisory_xact_lock(48132606)");
       await this.erase(tx, actor, id);
+      const [count] = await tx.select({ total: sql<number>`count(*)::int` }).from(storageDeletions);
+      return count?.total ?? 0;
     });
-    return { anonymized: true as const, ...(await this.cleanup(actor)) };
+    try {
+      return { anonymized: true as const, ...(await this.cleanup(actor)) };
+    } catch {
+      return { anonymized: true as const, pendingFiles };
+    }
   }
   async configure(actor: PolicyUser, input: RetentionSettings) {
     assertRolePermission(actor, "settings.manage");
@@ -278,8 +287,13 @@ export class PrivacyService {
       if (!config.enabled) throw new ApiError(409, "RETENTION_DISABLED");
       for (const row of eligible.slice(0, 100)) await this.erase(tx, actor, row.id);
       await logAudit(tx, { actor: actor.id, action: "retention.run", entity: "settings" });
-      return Math.min(100, eligible.length);
+      const [count] = await tx.select({ total: sql<number>`count(*)::int` }).from(storageDeletions);
+      return { processed: Math.min(100, eligible.length), pendingFiles: count?.total ?? 0 };
     });
-    return { processed, ...(await this.cleanup(actor)) };
+    try {
+      return { ...processed, ...(await this.cleanup(actor)) };
+    } catch {
+      return processed;
+    }
   }
 }

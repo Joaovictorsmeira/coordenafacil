@@ -28,6 +28,7 @@ import {
   users,
 } from "../../db/schema.ts";
 import type { FileStorage } from "../../storage/file-storage.ts";
+import { PrivacyService } from "../privacy/service.ts";
 import { operationsRoutes } from "./routes.ts";
 
 describe("privacy rights, operations and minimal metrics", () => {
@@ -353,6 +354,29 @@ describe("privacy rights, operations and minimal metrics", () => {
       await fixture.client`DROP TRIGGER fail_privacy_audit ON audit_log`;
       await fixture.client`DROP FUNCTION fail_privacy_audit()`;
     }
+  });
+  it("reports the committed erasure even if cleanup cannot query the database after commit", async () => {
+    const target = await pupil(),
+      data = await linked(target, "COMMITTED_FICTITIOUS_ERASURE");
+    const service = new PrivacyService(fixture.db, storage, () => now);
+    const select = vi.spyOn(fixture.db, "select").mockImplementationOnce(() => {
+      throw new Error("FIXTURE_CLEANUP_UNAVAILABLE");
+    });
+    try {
+      expect(await service.anonymize({ id: actor().id, role: "direction" }, target)).toEqual({
+        anonymized: true,
+        pendingFiles: 1,
+      });
+    } finally {
+      select.mockRestore();
+    }
+    expect(
+      (await fixture.db.select().from(students).where(eq(students.id, target)))[0]?.anonymizedAt,
+    ).not.toBeNull();
+    expect(objects.has(data.key)).toBe(true);
+    expect(await service.cleanup({ id: actor().id, role: "direction" })).toEqual({
+      pendingFiles: 0,
+    });
   });
   it("keeps retention disabled by default and uses a strict school-day boundary for inactive pupils", async () => {
     await fixture.db

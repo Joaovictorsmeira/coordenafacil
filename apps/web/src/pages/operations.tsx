@@ -106,6 +106,9 @@ export function StudentPrivacyActions({ id }: { id: string }) {
       <ConfirmDialog
         open={confirm}
         title={t.eraseTitle}
+        className="privacy-confirm"
+        contentTabIndex={0}
+        cancelDisabled={pending}
         confirmLabel={t.erase}
         confirmDisabled={pending}
         onConfirm={() => void erase()}
@@ -379,6 +382,9 @@ export function RetentionPage() {
           <ConfirmDialog
             open={confirm}
             title={t.runTitle}
+            className="privacy-confirm"
+            contentTabIndex={0}
+            cancelDisabled={pending}
             confirmLabel={t.run}
             confirmDisabled={pending}
             onConfirm={() => void action("/api/privacy/retention/run", { confirm: true })}

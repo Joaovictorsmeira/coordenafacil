@@ -43,7 +43,13 @@ test("direction exports only the chosen pupil, confirms erasure and sees the aud
   const dialog = page.getByRole("dialog");
   await expect(dialog.getByText(t.eraseHelp, { exact: true })).toBeVisible();
   await audit(page);
-  await page.screenshot({ path: "test-results/privacy-confirm-mobile.png", fullPage: true });
+  for (const button of await dialog.getByRole("button").all()) {
+    const box = await button.boundingBox();
+    expect(box).not.toBeNull();
+    expect(box?.x).toBeGreaterThanOrEqual(0);
+    expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(844);
+  }
+  await page.screenshot({ path: "test-results/privacy-confirm-mobile.png" });
   await dialog.getByRole("button", { name: t.erase, exact: true }).click();
   await expect(page.getByText(t.erased, { exact: true })).toBeVisible();
   const anonymized = await (
@@ -57,7 +63,9 @@ test("direction exports only the chosen pupil, confirms erasure and sees the aud
   await page.getByRole("button", { name: t.apply, exact: true }).click();
   await expect(page.locator(".occurrence-list > li")).toHaveCount(1);
   await expect(
-    page.getByText(ptBR.auditActions["student.anonymize"], { exact: true }),
+    page
+      .locator(".occurrence-list")
+      .getByText(ptBR.auditActions["student.anonymize"], { exact: true }),
   ).toBeVisible();
   await audit(page);
 });
