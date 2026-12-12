@@ -401,6 +401,8 @@ Registre a decisão revisada e suas limitações em `docs/adr/0001-transcricao.m
 
 ## Bloco 13 — LGPD completa, backups, métricas, ajuda e portão para dados reais
 
+**Implementação técnica concluída em 12/12/2026:** direitos JSON/PDF/anonimização, retenção desligada, auditoria, métricas/CSV, ajuda/aviso, cópia criptografada banco+Storage e papel mínimo local. Migration 0006, dezesseis tabelas, sete migrations. Check com 459 testes e 62 e2e aprovados; restauração compara dados relacionados/arquivos e controles. Portão real NÃO LIBERADO: aprovações jurídicas, prazo/aviso, planos/regiões, pooler/grants e teste operacional no provedor permanecem humanos em docs/portao-dados-reais.md. render.yaml permanece demo/free; template production pago separado não foi aplicado.
+
 **Objetivo:** deixar o sistema pronto para um piloto real e para a defesa do TCC. **Nenhum dado real entra antes do portão** (BLUEPRINT §9).
 
 **Entregas**

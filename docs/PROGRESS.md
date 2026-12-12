@@ -8,17 +8,23 @@
 
 ## 1. Estado atual (sobrescreva a cada sessão)
 
-- **Último bloco concluído:** 12 — painel da coordenação e histórico unificado.
-- **Bloco atual:** 13 — direitos do titular, operação e preparação do piloto, autorizado em 12/12/2026.
-- **Última tag:** `block-12-done` (tags anteriores preservadas).
-- **Último checkpoint de implementação:** `b51c900` (Bloco 13 em b67f612; confirmação acessível, remoção externa resiliente e documentação em b51c900).
-- **Saúde:** Bloco 13 com pnpm check aprovado: 459 testes (API 387, web 68, shared 4), tipos/lint/build. Audit sem vulnerabilidades; wrappers shell aprovados por bash -n. Sete e2e direcionados aprovados; rodada completa de 62 em andamento. Captura final da confirmação a 390 px/200% revisada, botões inteiros e texto rolável focável, axe aprovado. Backup/restore compara as dezesseis tabelas e o arquivo, preservando precisão de timestamps no PostgreSQL. Nenhum teste em Supabase/Groq real ou site publicado.
-- **Próximo passo:** concluir Bloco 13 autorizado: validar browser, finalizar deploy/docs e rodar check/e2e/audit; só depois integrar/tag/enviar. Aprovações jurídicas, prazo real, contratação e virada permanecem humanos; ambiente publicado continua demonstração fictícia.
+- **Último bloco concluído:** 13 — implementação técnica de direitos do titular, operação, métricas, ajuda e preparação do piloto.
+- **Bloco atual:** nenhum em execução; código do Bloco 13 concluído, publicação fictícia e portão real pendentes humanos.
+- **Última tag:** `block-13-done` (tags anteriores preservadas).
+- **Último checkpoint de implementação:** `bec590c` (Bloco 13 em b67f612; confirmação/remoção resiliente em b51c900; recuperação completa e validação em bec590c).
+- **Saúde:** pnpm check aprovado com 459 testes (API 387, web 68, shared 4), tipos/lint/build. pnpm e2e completo aprovado com 62/62 em 7,1 min, preservando os 55 anteriores e sete novos. Audit sem vulnerabilidades; wrappers shell aprovados por bash -n. Captura final da confirmação a 390 px/200% revisada, botões inteiros e texto rolável focável, axe/teclado aprovados. Backup/restore compara as dezesseis tabelas e o arquivo, preservando precisão de timestamps no PostgreSQL. Nenhum teste em Supabase/Groq real ou site publicado.
+- **Próximo passo:** humano aplica migration 0006 e publica a demonstração pela main no Render, atualiza a PWA e confere Administração/ajuda/direitos com dados fictícios. Para piloto real, cumprir docs/portao-dados-reais.md; autorizações, aviso/prazo, planos/regiões, papel mínimo no pooler e validação operacional permanecem humanos. Nenhum novo bloco iniciado ou liberação de dados reais realizada. Logs TEMP/coordenafacil-block13-check-final.log e TEMP/coordenafacil-block13-e2e-full.log.
 - **Ambiente local:** Docker Desktop 4.101.0 com Docker Engine 29.10.1. O PostgreSQL 17 aceita conexões independentes nos bancos de desenvolvimento e de teste.
 
 ### Em andamento (checkpoints da sessão atual)
 
 > Atualize em cada checkpoint. Se a cota acabar, a outra ferramenta continua daqui.
+
+Fechamento do Bloco 13 — Codex / GPT-6
+- Direitos da direção, retenção desligada por padrão, auditoria paginada, métricas mínimas/CSV, ajuda contextual, aviso jurídico em rascunho, backup/restore criptografado e roteiro de privilégio mínimo/piloto pagos concluídos. Dezesseis tabelas com RLS sem políticas, sete migrations; nenhuma dependência npm nova ou alteração do serviço demo/free para production.
+- pnpm check aprovado com 459 testes (387 API, 68 web e quatro shared), tipos/lint/build; pnpm e2e completo 62/62 aprovado em 7,1 min. Sete novos cenários e os 55 anteriores passaram, incluindo os quatro papéis, offline, voz/escrita, painel e direitos. Audit sem vulnerabilidades e bash -n aprovado. Captura final revisada: 390 px/200%, botões inteiros, conteúdo rolável focável e axe/teclado aprovados.
+- Backup/restore local reproduz dados relacionados das dezesseis tabelas e arquivo, RLS e auditoria. Pacote adulterado/chave errada/destino existente são recusados. Papel mínimo testado localmente, sem prova de viabilidade no Supabase; portão permanece pendente humano. A ferramenta não criou conta/plano/bucket nem leu segredos ou executou operação sobre dados reais.
+- b67f612, b51c900 e bec590c preservam os checkpoints. Fechamento com merge sem fast-forward, tag block-13-done e envio pela autorização persistente. Sem desvio de arquitetura; limites operacionais/ausência de gestão visual completa de contas e aprovações humanas estão documentados. Parar após este bloco; próximo passo é revisão/publicação fictícia e avaliação com a escola/orientador, não um Bloco 14 inventado.
 
 Checkpoint técnico do Bloco 13 — Codex / GPT-6
 - Migration 0006 acrescenta usage_metrics e storage_deletions, RLS/revogação pública, retenção desligada e bloqueios irreversíveis no banco. Direitos da direção exportam JSON/PDF com anexos, limpam identidade/textos/snapshots/matrículas e mantêm auditoria; falha externa fica em fila durável. Operações, auditoria e métricas têm catálogo/matriz completa de dez rotas. Dezoito testes novos de operações e sete de exposição passaram.
@@ -339,7 +345,7 @@ Verificação do Bloco 4 original
 | 11a | Spike da transcrição por voz | ⏭️ bancada preservada; avaliação por arquivos dispensada pelo humano em D-007 | Codex / GPT-6 | 2026-12-11 | |
 | 11b | Transcrição direta e sugestão de escrita (D-007) | ✅ funcionamento confirmado pelo humano; revisão visual testada, deploy pendente | Codex / GPT-6 | 2026-12-11 | `block-11-done` + `block-11-ux-done` |
 | 12 | Painel da coordenação | ✅ código concluído; migration/deploy humanos pendentes | Codex / GPT-6 | 2026-12-12 | `block-12-done` |
-| 13 | LGPD, backups, métricas, ajuda e portão para dados reais | 🟡 código e check aprovados; e2e final em execução | Codex / GPT-6 | 2026-12-12 | |
+| 13 | LGPD, backups, métricas, ajuda e portão para dados reais | ✅ implementação técnica concluída; publicação e portão real pendentes humanos | Codex / GPT-6 | 2026-12-12 | `block-13-done` |
 
 Legenda: ⬜ não iniciado · 🟡 em andamento · ✅ concluído · ⏸️ aguardando o humano · ⏭️ pulado por decisão (anote o motivo)
 
@@ -612,6 +618,15 @@ Decisões grandes ganham arquivo próprio em `docs/adr/NNNN-titulo.md`.
 ---
 
 ## 8. Diário (entrada mais recente no topo)
+
+### 2026-12-12 — Bloco 13 técnico concluído — Codex / GPT-6
+
+- **Feito:** exportação JSON/PDF com anexos somente do aluno escolhido; anonimização confirmada pela direção limpa identificação/textos/notas/atestados/matrículas/snapshots, revoga documentos, preserva auditoria e registra remoções externas pendentes. Bloqueios impedem reintrodução pelo app/registros antigos. Retenção configurável começa desligada/sem prazo, com prévia e lotes de até cem inativos sem casos pendentes e sem atividade recente. Nenhum prazo jurídico definido pela ferramenta.
+- **Administração:** auditoria filtrada/paginada, métricas mínimas de duração/offline e CSV pela direção. Tempo usa relógio monotônico sem aluno/relato/conta; envio opcional em memória tem perdas/repetições possíveis documentadas. Ajuda por tela/primeira visita da aba e aviso público explicitamente em rascunho jurídico. A gestão visual completa de contas permanece fora deste bloco; a API administrativa já permite provisionamento pelo operador.
+- **Operação:** scripts Node/.sh/PowerShell para cópia criptografada AES-256-GCM/scrypt de PostgreSQL + Storage, autenticada antes de restaurar em destinos novos/vazios. Manutenção e tmp privado/criptografado são procedimentos do operador. Teste de ida/volta compara as dezesseis tabelas, arquivo, RLS e auditoria; recusa de adulteração/chave errada/overwrite. Script de runtime sem DDL/propriedade e sem UPDATE/DELETE/TRUNCATE de auditoria testado localmente; BYPASSRLS no pooler real ainda depende de verificação humana. Template pago production separado; demo/free preservado.
+- **Correções verificadas:** testes detectaram tipos SQL/guards de conteúdo apagado, schema já preparado na restauração e comparação de timestamps entre parsers; corrigidos sem truncar dados ou relaxar regras. Regressão vermelha/verde cobre consulta de limpeza falhando após commit da anonimização. Limpeza externa para no primeiro erro/orçamento, conserva fila e é idempotente com 404. Axe identificou área rolável sem foco; conteúdo passou a ser focável e os botões ficaram inteiros no viewport. Seletor ambíguo do e2e foi limitado à lista; timeout frio inicial não motivou aumento de prazos nem testes pulados.
+- **Testes finais:** pnpm check passou com 459 testes (387 API, 68 web e quatro shared), tipos/lint/build; pnpm e2e passou com 62/62 em 7,1 min, preservando os 55 anteriores; audit sem vulnerabilidades e bash -n aprovado. Matriz completa das dez rotas, isolamento da exportação, irreversibilidade/auditoria, fila, retenção/fuso, privacidade de métricas, limites e cabeçalhos cobertos. Captura 390 px/200% revisada; axe e teclado aprovados. Banco/provedores/arquivos fictícios locais, sem validação de serviços publicados.
+- **Publicação e limites:** aplicar migration 0006, deploy da main e atualizar PWA; nenhuma variável/chave/bucket novo necessário às telas. Direitos não apagam cópias entregues, backups ou menções livres em registros sem vínculo: exigem revisão e controle de supressões humano. Documentos lgpd/portão/backup/checklist/métricas registram status/responsáveis e fontes oficiais. Nenhum item jurídico aprovado, plano contratado ou piloto real liberado. Sem desvio de arquitetura ou dependência npm nova. Revisão humana e ensaio operacional permanecem como próximos passos.
 
 ### 2026-12-12 — Bloco 12 concluído — Codex / GPT-6
 
