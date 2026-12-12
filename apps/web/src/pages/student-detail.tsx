@@ -10,6 +10,7 @@ import { useRemote } from "../lib/remote.ts";
 import { formatDay } from "../lib/school-time.ts";
 import { useSession } from "../lib/session.tsx";
 import { errorMessage, ptBR } from "../strings/pt-BR.ts";
+import { StudentPrivacyActions } from "./operations.tsx";
 import { SchoolNav } from "./students.tsx";
 
 const t = ptBR.students,
@@ -53,6 +54,7 @@ export function StudentDetailPage({ initialEdit = false }: { initialEdit?: boole
   return (
     <section className="task-page" aria-busy={pending}>
       <h1>{student.fullName}</h1>
+      <StudentPrivacyActions id={student.id} />
       <SchoolNav />
       {error && <Alert tone="error">{error}</Alert>}
       {message && <Alert tone="success">{message}</Alert>}

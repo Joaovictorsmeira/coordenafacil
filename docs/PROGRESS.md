@@ -9,16 +9,32 @@
 ## 1. Estado atual (sobrescreva a cada sessão)
 
 - **Último bloco concluído:** 12 — painel da coordenação e histórico unificado.
-- **Bloco atual:** nenhum em execução; Bloco 12 concluído, aguardando migration/deploy humanos.
+- **Bloco atual:** 13 — direitos do titular, operação e preparação do piloto, autorizado em 12/12/2026.
 - **Última tag:** `block-12-done` (tags anteriores preservadas).
 - **Último checkpoint de implementação:** `b237429` (painel/histórico em 66fd540, espaçamento/documentação em 3ef7048 e testes da migration).
 - **Saúde:** pnpm check definitivo aprovado com 425 testes (API 353, web 68, shared 4), tipos, lint e builds. pnpm e2e completo aprovado com 55/55 em 5,6 min, incluindo todos os cinquenta anteriores e os cinco novos do painel. Audit sem vulnerabilidades. Capturas desktop/390 px com 200% revisadas; palavra inteira nos contadores após ajuste de padding, sem rolagem horizontal, axe aprovado. Testes exclusivamente em PostgreSQL local com dados fictícios; nenhuma chamada ao Supabase/Groq/site publicado.
-- **Próximo passo:** humano aplica migration 0005 com o arquivo local já usado na demonstração, depois Manual Deploy → Deploy latest commit e atualização da PWA. Conferir painel/listas e histórico unificado. Sem env/chave/bucket novos. Bloco 13 somente após nova autorização; não iniciado. Logs TEMP/coordenafacil-block12-check-final.log e TEMP/coordenafacil-block12-e2e-full.log.
+- **Próximo passo:** concluir Bloco 13 autorizado: validar browser, finalizar deploy/docs e rodar check/e2e/audit; só depois integrar/tag/enviar. Aprovações jurídicas, prazo real, contratação e virada permanecem humanos; ambiente publicado continua demonstração fictícia.
 - **Ambiente local:** Docker Desktop 4.101.0 com Docker Engine 29.10.1. O PostgreSQL 17 aceita conexões independentes nos bancos de desenvolvimento e de teste.
 
 ### Em andamento (checkpoints da sessão atual)
 
 > Atualize em cada checkpoint. Se a cota acabar, a outra ferramenta continua daqui.
+
+Checkpoint técnico do Bloco 13 — Codex / GPT-6
+- Migration 0006 acrescenta usage_metrics e storage_deletions, RLS/revogação pública, retenção desligada e bloqueios irreversíveis no banco. Direitos da direção exportam JSON/PDF com anexos, limpam identidade/textos/snapshots/matrículas e mantêm auditoria; falha externa fica em fila durável. Operações, auditoria e métricas têm catálogo/matriz completa de dez rotas. Dezoito testes novos de operações e sete de exposição passaram.
+- Backup/restore usam pg_dump/pg_restore 17, cópia dos objetos privados, envelope AES-256-GCM/scrypt, hashes, autenticação antes de tocar destinos, recusa de sobrescrita e janela de manutenção confirmada pelo operador. Ida/volta local passou com banco/arquivo, RLS e auditoria; chave errada/adulteração/overwrite recusados. Papel mínimo com BYPASSRLS testado localmente; viabilidade do Supabase marcada pendente, sem configurar serviço remoto.
+- UI de administração, exportação/anonimização, auditoria, retenção, métricas, ajuda por tela e aviso jurídico em rascunho implementados. Web: 68 testes aprovados. Telemetria só evento/papel/duração/offline/instante, sem aluno/texto/conta; envio opcional em memória, sem segunda fila persistente. Sete cenários e2e novos preparados, ainda não executados.
+- Documentos lgpd/portão/checklist/métricas/backup preparados com fontes oficiais verificadas; itens jurídicos/planos/região/pooler permanecem pendentes humanos. Template production pago separado preserva render.yaml demo. Próximo: tipos/lint, validar novos e2e, reforçar os testes de restauração/arquivo e fechar docs/deploy/README; depois suites completas sequenciais e audit.
+
+Plano do Bloco 13 — Codex / GPT-6
+1. Implementar exportação JSON/PDF e anonimização auditada pela direção, removendo cópias em relatos, notas, documentos e anexos, com bloqueio de reidentificação.
+2. Criar retenção configurável desligada por padrão, prévia e execução explícita, sem definir prazo jurídico nem executar limpeza em dados publicados.
+3. Disponibilizar auditoria paginada com filtros e métricas mínimas de duração/offline do registro, exportáveis pela direção sem aluno/texto.
+4. Preparar backup/restore criptografados de banco e Storage, validar ida e volta em banco/arquivos locais descartáveis e documentar privilégio mínimo.
+5. Integrar ajuda contextual simples e aviso de privacidade marcado para revisão jurídica, mantendo poucos atalhos na tela inicial.
+6. Documentar inventário, incidentes, retenção, checklist técnico, portão jurídico pendente e configuração de piloto pago sem mudar a demonstração existente.
+7. Cobrir isolamento da exportação, irreversibilidade, auditoria, permissões, métricas, segurança, restauração e e2e dos quatro perfis com dados fictícios.
+8. Executar check/e2e/audit, atualizar memória e diário, integrar/tag/enviar pela autorização persistente; deixar decisões jurídicas, contas e virada real para o humano.
 
 Fechamento do Bloco 12 — Codex / GPT-6
 - Painel, listas de vinte itens, configuração pela direção e histórico unificado concluídos. Política central restringe painel/histórico à coordenação/direção; atestados/cadastros da secretaria continuam nos acessos existentes. Leituras e configuração são auditadas na mesma transação, sem conteúdo no log. Nenhuma dependência nova ou desvio do blueprint.

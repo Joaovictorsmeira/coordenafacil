@@ -21,7 +21,11 @@
     "db:seed:reference": "node --env-file-if-exists=.env scripts/database.ts reference",
     "db:seed": "node --env-file-if-exists=.env scripts/database.ts seed",
     "db:reset": "node --env-file-if-exists=.env scripts/database.ts reset",
-    "admin:create": "node --env-file-if-exists=.env scripts/database.ts admin"
+    "admin:create": "node --env-file-if-exists=.env scripts/database.ts admin",
+    "backup": "node --env-file-if-exists=.env scripts/backup.ts backup",
+    "restore": "node --env-file-if-exists=.env scripts/backup.ts restore",
+    "retention:preview": "node --env-file-if-exists=.env scripts/retention.ts",
+    "retention:run": "node --env-file-if-exists=.env scripts/retention.ts --execute"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",

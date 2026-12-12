@@ -1,6 +1,6 @@
 import type { Role } from "@coordenafacil/shared";
 import { Link, useLocation } from "react-router-dom";
-import { Alert, BigTile, Button } from "./components/ui.tsx";
+import { Alert, BigTile } from "./components/ui.tsx";
 import { useSession } from "./lib/session.tsx";
 import { ptBR } from "./strings/pt-BR.ts";
 
@@ -30,8 +30,7 @@ export function Home() {
       <h1>{ptBR.greeting(session.user.name)}</h1>
       <p className="intro">{ptBR.startPrompt}</p>
       {location.state?.passwordSaved && <Alert tone="success">{ptBR.passwordSaved}</Alert>}
-      {(session.user.role === "direction" ||
-        tiles[session.user.role].some((key) => !destinations[key])) && (
+      {tiles[session.user.role].some((key) => !destinations[key]) && (
         <p className="future-notice">{ptBR.futureNotice}</p>
       )}
       <div className="tiles">
@@ -55,9 +54,9 @@ export function Home() {
         </div>
       )}
       {session.user.role === "direction" && (
-        <Button variant="secondary" disabled>
-          {ptBR.tiles.users} · {ptBR.soon}
-        </Button>
+        <Link className="button secondary" to="/administracao">
+          {ptBR.operations.title}
+        </Link>
       )}
       <Link className="text-link" to="/trocar-senha">
         {ptBR.changePassword}

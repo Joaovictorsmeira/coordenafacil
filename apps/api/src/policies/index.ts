@@ -1,5 +1,6 @@
 import { type Action, permissionMatrix, type Role } from "@coordenafacil/shared";
 import type { FastifyRequest } from "fastify";
+import type {} from "../auth/types.ts";
 import { ApiError } from "../errors.ts";
 
 export type PolicyUser = { id: string; role: Role };

@@ -19,6 +19,30 @@ const timestamps = () => ({
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+export const usageMetrics = pgTable(
+  "usage_metrics",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    event: text().notNull(),
+    role: text({ enum: ["teacher", "coordination", "direction"] }).notNull(),
+    durationMs: integer("duration_ms").notNull(),
+    offline: boolean().notNull(),
+    at: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    check("metrics_event_check", sql`${t.event} = 'occurrence.completed'`),
+    check("metrics_role_check", sql`${t.role} IN ('teacher','coordination','direction')`),
+    check("metrics_duration_check", sql`${t.durationMs} >= 0 AND ${t.durationMs} <= 86400000`),
+    index("metrics_at").on(t.at),
+  ],
+).enableRLS();
+
+// Durable work queued in the same transaction as erasure; no object contents are stored here.
+export const storageDeletions = pgTable("storage_deletions", {
+  key: uuid().primaryKey(),
+  queuedAt: timestamp("queued_at", { withTimezone: true }).notNull().defaultNow(),
+}).enableRLS();
+
 export const users = pgTable(
   "users",
   {

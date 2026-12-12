@@ -10,6 +10,7 @@ import {
 } from "@coordenafacil/shared";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { z } from "zod";
 import { DuplicateWarning } from "../components/duplicate-warning.tsx";
 import { ManualStudent } from "../components/manual-student.tsx";
 import { LoadState, SelectField } from "../components/occurrence-fields.tsx";
@@ -52,6 +53,45 @@ export function RegisterOccurrencePage() {
     [pending, setPending] = useState(false),
     [savedId, setSavedId] = useState("");
   const [queued, setQueued] = useState(false);
+  const startedAt = useRef(performance.now());
+  const measurement = useRef<{ durationMs: number; offline: boolean } | undefined>(undefined);
+  const measuringUser = session?.user.id;
+  useEffect(() => {
+    if (!savedId || !measuringUser) return;
+    measurement.current ??= {
+      durationMs: Math.min(
+        86400000,
+        Math.max(0, Math.round(performance.now() - startedAt.current)),
+      ),
+      offline: queued,
+    };
+    let sent = false,
+      busy = false;
+    const controller = new AbortController();
+    async function send() {
+      if (sent || busy || !navigator.onLine || !measurement.current) return;
+      busy = true;
+      try {
+        await http(
+          "/api/metrics",
+          z.undefined(),
+          { event: "occurrence.completed", ...measurement.current },
+          controller.signal,
+        );
+        sent = true;
+      } catch {
+        /* Optional measurement never changes the saved record. */
+      } finally {
+        busy = false;
+      }
+    }
+    void send();
+    window.addEventListener("online", send);
+    return () => {
+      controller.abort();
+      window.removeEventListener("online", send);
+    };
+  }, [savedId, queued, measuringUser]);
   const [assistantBusy, setAssistantBusy] = useState(false);
   const [duplicate, setDuplicate] = useState(false),
     [withdrawn, setWithdrawn] = useState(false);
@@ -150,6 +190,8 @@ export function RegisterOccurrencePage() {
     }
   }
   function restart() {
+    startedAt.current = performance.now();
+    measurement.current = undefined;
     setStudent(undefined);
     setManual(false);
     setNewStudent(false);

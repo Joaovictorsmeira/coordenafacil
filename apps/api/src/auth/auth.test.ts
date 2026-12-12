@@ -13,6 +13,7 @@ import { dashboardRoutes } from "../modules/dashboard/routes.ts";
 import { documentRoutes } from "../modules/documents/routes.ts";
 import { occurrenceAssistantRoutes } from "../modules/occurrence-assistant/routes.ts";
 import { occurrenceRoutes } from "../modules/occurrences/routes.ts";
+import { operationsRoutes } from "../modules/operations/routes.ts";
 import { studentManagementRoutes } from "../modules/students/management-routes.ts";
 import { studentRoutes } from "../modules/students/routes.ts";
 import { syncRoutes } from "../modules/sync/routes.ts";
@@ -87,6 +88,7 @@ describe("authentication and route authorization", () => {
         ...catalog,
         ...occurrenceRoutes,
         ...dashboardRoutes,
+        ...operationsRoutes,
         ...occurrenceAssistantRoutes,
         ...studentRoutes,
         ...studentManagementRoutes,

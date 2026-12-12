@@ -38,5 +38,8 @@ jobs:
           psql -v ON_ERROR_STOP=1 -d coordenafacil_dev -f scripts/init-test-db.sql
           psql -v ON_ERROR_STOP=1 -d coordenafacil_test -c 'SELECT current_database()'
       - run: pnpm check
+        env:
+          BACKUP_PG_CONTAINER: ${{ job.services.postgres.id }}
+      - run: bash -n scripts/backup.sh scripts/restore.sh
       - run: pnpm exec playwright install --with-deps --only-shell chromium
       - run: pnpm e2e

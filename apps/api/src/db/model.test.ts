@@ -69,7 +69,9 @@ describe.each(["public", "extensions"])(
         "school_classes",
         "sessions",
         "settings",
+        "storage_deletions",
         "students",
+        "usage_metrics",
         "users",
       ]);
       const indexes =
@@ -87,7 +89,7 @@ describe.each(["public", "extensions"])(
       try {
         await Promise.all([migrateDatabase(db), migrateDatabase(drizzle(other, { schema }))]);
         const history = await client`SELECT id FROM drizzle.__drizzle_migrations`;
-        expect(history).toHaveLength(6);
+        expect(history).toHaveLength(7);
       } finally {
         await other.end();
       }
@@ -133,7 +135,7 @@ describe.each(["public", "extensions"])(
     it("enables RLS without policies on every application table", async () => {
       const tables =
         await client`SELECT relname,relrowsecurity FROM pg_class c JOIN pg_namespace n ON c.relnamespace=n.oid WHERE n.nspname='public' AND c.relkind='r'`;
-      expect(tables).toHaveLength(14);
+      expect(tables).toHaveLength(16);
       expect(tables.every((t) => t.relrowsecurity)).toBe(true);
       expect(await client`SELECT * FROM pg_policies WHERE schemaname='public'`).toHaveLength(0);
     });

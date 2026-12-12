@@ -1,0 +1,33 @@
+# Template only. Create a SEPARATE paid pilot after docs/portao-dados-reais.md is approved.
+# Do not apply this file to the current demonstration or connect it to its fictitious database.
+services:
+  - type: web
+    name: coordenafacil-piloto
+    runtime: node
+    plan: starter
+    region: virginia
+    buildCommand: npm install --global pnpm@10.34.9 && pnpm install --frozen-lockfile --prod=false && pnpm build
+    startCommand: node apps/api/dist/server.js
+    healthCheckPath: /health
+    autoDeployTrigger: "off"
+    envVars:
+      - key: NODE_VERSION
+        value: "26"
+      - key: NODE_ENV
+        value: production
+      - key: APP_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: STORAGE_DRIVER
+        value: supabase
+      - key: DATABASE_URL
+        sync: false
+      - key: AUTH_SECRET
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SECRET_KEY
+        sync: false
+      - key: SUPABASE_CERTIFICATE_BUCKET
+        sync: false

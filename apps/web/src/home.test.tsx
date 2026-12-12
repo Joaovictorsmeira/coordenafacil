@@ -66,7 +66,7 @@ it("renders labels, semantics and feedback in the reusable components", () => {
 it.each([
   ["secretary", 0],
   ["coordination", 0],
-  ["direction", 1],
+  ["direction", 0],
 ] as const)("shows the expected home actions for %s", (role, count) => {
   identity.role = role;
   const html = renderToStaticMarkup(
@@ -76,7 +76,8 @@ it.each([
   );
   expect(html).toContain(ptBR.roleNames[role]);
   expect((html.match(/disabled/g) ?? []).length).toBe(count);
-  expect(html.includes(ptBR.tiles.users)).toBe(role === "direction");
+  expect(html).not.toContain(ptBR.tiles.users);
+  expect(html.includes('href="/administracao"')).toBe(role === "direction");
   expect(html).toContain('href="/alunos"');
   expect(html).toContain(ptBR.tiles.students);
   expect(html).toContain('href="/documentos"');

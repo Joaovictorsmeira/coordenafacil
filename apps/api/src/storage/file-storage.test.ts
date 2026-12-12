@@ -11,6 +11,16 @@ import {
   SupabaseFileStorage,
 } from "./file-storage.ts";
 
+it("allows retrying removal after a previous successful deletion", async () => {
+  const storage = new SupabaseFileStorage(
+    new URL("https://storage-fixture.supabase.co"),
+    "sb_secret_fictitious_storage_key",
+    "fixture-files",
+    async () => new Response(null, { status: 404 }),
+  );
+  await expect(storage.remove(randomUUID())).resolves.toBeUndefined();
+});
+
 function contract(
   name: string,
   open: () => Promise<{ storage: FileStorage; close: () => Promise<void> }>,
