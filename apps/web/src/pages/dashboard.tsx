@@ -95,7 +95,7 @@ export function DashboardPage() {
   const remote = useRemote("/api/dashboard", dashboardSchema),
     { session } = useSession();
   return (
-    <section className="list-page">
+    <section className="list-page dashboard-page">
       <h1>{t.title}</h1>
       <p className="intro">{t.intro}</p>
       <div className="actions">

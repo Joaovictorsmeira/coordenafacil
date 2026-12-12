@@ -272,7 +272,7 @@ Use o mesmo arquivo local de configuração da demonstração que já funcionou 
 Depois, no serviço existente do Render, use **Manual Deploy → Deploy latest commit** da branch **main**. Salve formulários antes de tocar em **Atualizar aplicativo** no navegador.
 
 1. Entre como coordenação/direção e abra **Painel da coordenação**. Toque em um número e confira a lista e as páginas. O painel e as consultas precisam de internet; não são guardados no modo offline.
-2. Como direção, abra **Limites dos alertas**, ajuste a quantidade e o prazo e salve. SIGE aparece somente se já habilitado em **Acompanhar ocorrências → Configuração do SIGE**. Atestados recentes usam a data de registro, independentemente do período de afastamento.
+2. Como direção, abra **Limites dos alertas**, ajuste a quantidade e o prazo e salve. SIGE aparece somente se já habilitado em **Acompanhar ocorrências → Registro de lançamento no SIGE**. Atestados recentes usam a data de registro, independentemente do período de afastamento.
 3. Abra um aluno e **Ver histórico do aluno**. Confira ocorrências e atestados juntos e abra os detalhes. Professor e secretaria recebem acesso negado ao painel/histórico unificado.
 
 ## Quando uma função não aparece depois do deploy

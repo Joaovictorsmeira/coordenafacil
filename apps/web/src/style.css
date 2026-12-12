@@ -807,13 +807,16 @@ details[open] > summary {
   gap: 1rem;
   margin-block: 1rem 2rem;
 }
+.dashboard-page > .actions {
+  margin-bottom: 1.5rem;
+}
 .dashboard-counter {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
   border: 2px solid var(--primary);
   border-radius: 0.75rem;
-  padding: 1.25rem;
+  padding: clamp(0.75rem, 3vw, 1.25rem);
   overflow-wrap: anywhere;
   text-decoration: none;
 }
