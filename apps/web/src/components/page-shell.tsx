@@ -2,8 +2,10 @@ import { type ReactNode, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { codeOf } from "../lib/http.ts";
 import { useSession } from "../lib/session.tsx";
+import { OfflineNotice } from "../offline/notice.tsx";
+import { offline } from "../offline/runtime.ts";
 import { errorMessage, ptBR } from "../strings/pt-BR.ts";
-import { Alert, Button } from "./ui.tsx";
+import { Alert, Button, ConfirmDialog } from "./ui.tsx";
 
 export function FontControls() {
   const [size, setSize] = useState(() => {
@@ -44,10 +46,16 @@ export function FontControls() {
 }
 export function PageShell({ children }: { children: ReactNode }) {
   const { session, logout, warning, resume } = useSession();
-  const [error, setError] = useState("");
-  async function leave() {
+  const [error, setError] = useState(""),
+    [confirmLeave, setConfirmLeave] = useState(false);
+  async function leave(confirmed = false) {
     try {
+      if (!confirmed && (await offline.pendingCount()) > 0) {
+        setConfirmLeave(true);
+        return;
+      }
       await logout();
+      setConfirmLeave(false);
     } catch (reason) {
       setError(errorMessage(codeOf(reason)));
     }
@@ -77,7 +85,7 @@ export function PageShell({ children }: { children: ReactNode }) {
             {session && (
               <>
                 <span className="signed-in">{session.user.name}</span>
-                <Button variant="quiet" onClick={leave}>
+                <Button variant="quiet" onClick={() => void leave()}>
                   {ptBR.logout}
                 </Button>
               </>
@@ -87,6 +95,16 @@ export function PageShell({ children }: { children: ReactNode }) {
         </div>
       </header>
       <main id="main-content" className="content" tabIndex={-1}>
+        {session && <OfflineNotice />}
+        <ConfirmDialog
+          open={confirmLeave}
+          title={ptBR.offline.leaveTitle}
+          confirmLabel={ptBR.offline.confirmLeave}
+          onConfirm={() => void leave(true)}
+          onCancel={() => setConfirmLeave(false)}
+        >
+          <p>{ptBR.offline.leaveHelp}</p>
+        </ConfirmDialog>
         {error && <Alert tone="error">{error}</Alert>}
         {warning && (
           <Alert>

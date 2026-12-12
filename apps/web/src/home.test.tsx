@@ -34,6 +34,8 @@ it("renders the teacher's occurrence actions and password link", () => {
   expect((html.match(/disabled/g) ?? []).length).toBe(0);
   expect(html).toContain('href="/ocorrencias/nova"');
   expect(html).toContain('href="/ocorrencias"');
+  expect(html).not.toContain('href="/alunos"');
+  expect(html).not.toContain('href="/atestados"');
 });
 it("renders labels, semantics and feedback in the reusable components", () => {
   const html = renderToStaticMarkup(
@@ -61,9 +63,9 @@ it("renders labels, semantics and feedback in the reusable components", () => {
 });
 
 it.each([
-  ["secretary", 3],
-  ["coordination", 2],
-  ["direction", 2],
+  ["secretary", 0],
+  ["coordination", 0],
+  ["direction", 1],
 ] as const)("shows the expected home actions for %s", (role, count) => {
   identity.role = role;
   const html = renderToStaticMarkup(
@@ -74,5 +76,10 @@ it.each([
   expect(html).toContain(ptBR.roleNames[role]);
   expect((html.match(/disabled/g) ?? []).length).toBe(count);
   expect(html.includes(ptBR.tiles.users)).toBe(role === "direction");
+  expect(html).toContain('href="/alunos"');
+  expect(html).toContain(ptBR.tiles.students);
+  expect(html).toContain('href="/documentos"');
+  expect(html).toContain('href="/atestados"');
+  expect(html).not.toContain('href="/usuarios"');
   if (role !== "secretary") expect(html).toContain('href="/meus-retornos"');
 });

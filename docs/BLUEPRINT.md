@@ -111,7 +111,11 @@ Público: professores e coordenadores mais velhos, com pouca prática em tecnolo
 
 **Fluxo de referência (registrar ocorrência):** Passo 1 "Quem?" (digitar o nome e escolher uma sugestão, com tolerância a erros e recentes; escolher turma → aluno fica como alternativa). Após selecionar, mostrar uma única identificação com nome e turma e a opção "Trocar aluno" → Passo 2 "O que aconteceu?" (tipo em botões grandes + texto opcional, com microfone na Fase 2) → Passo 3 "Revisar e salvar". Tela final: "Ocorrência registrada" com "Registrar outra" e "Voltar ao início".
 
-O preenchimento manual de nome e turma pela coordenação será avaliado junto da etapa de alunos e turmas, por decisão do humano na revisão do Bloco 4. A tela atual usa a seleção de aluno existente.
+Revisão visual do Bloco 11 autorizada após teste funcional humano: Falar relato é um botão com ícone e texto junto ao campo da descrição, sem painel/título separado. Melhorar escrita só aparece quando houver texto e abre uma janela acessível de revisão, editável, com usar/manter e Escape; fechar devolve o foco ao relato e não altera o original. O aviso de processamento externo continua visível em uma linha curta; detalhes/estados só aparecem quando necessários. A lógica, o provedor e as permissões existentes permanecem os mesmos.
+
+Por decisão D-006 aprovada no Bloco 6, coordenação e direção também podem escolher Digitar nome e turma no primeiro passo. A turma vem dos cadastros existentes. O aluno mínimo e a matrícula são criados automaticamente na mesma transação da ocorrência, somente ao salvar o terceiro passo. A tela apresenta cadastros com o mesmo nome e turma e exige escolha explícita para criar outra pessoa com o mesmo nome; nomes iguais não fundem históricos automaticamente. A busca com sugestões continua sendo o caminho inicial. Professor usa somente alunos cadastrados; as permissões existentes são preservadas.
+
+Na gestão de alunos, a lista tem dez itens por página, com acesso explícito a Editar aluno e filtros globais por nome, turma atual e situação. Os filtros são aplicados no servidor antes da paginação e os nomes vão no corpo de POST /api/students/list. Filtros e página ficam somente em memória, são mantidos ao voltar da edição e são descartados ao sair ou trocar de conta. Não há mudança de permissões.
 
 ## 5. Stack (decisões fechadas)
 
@@ -129,7 +133,7 @@ O preenchimento manual de nome e turma pela coordenação será avaliado junto d
 | Imagens | **sharp** no servidor; compressão por canvas no cliente | |
 | PDF | **pdfkit** + **qrcode** | fonte com acentos embutida (licença livre, ex.: Noto Sans, SIL OFL) |
 | Arquivos | Interface `FileStorage`: **disco local** (dev/teste) e **Supabase Storage, bucket privado** (demo/produção) | disco do Render é efêmero |
-| Voz | **@huggingface/transformers** (Whisper no navegador, em Web Worker) | só depois do spike do Bloco 11a |
+| Voz e escrita assistida na demonstração | **Groq Free**, Whisper large v3 turbo + gpt-oss-20b, acessados somente pelo servidor | D-007: uso direto autorizado, sem benchmark por arquivos; somente dados fictícios. Transformers.js permanece na bancada de desenvolvimento |
 | Qualidade | **Biome**, **Vitest**, **Playwright** + `@axe-core/playwright` | |
 | CI | **GitHub Actions** rodando `pnpm check` (Postgres como serviço) | |
 | Desenvolvimento | **Docker Compose** só para o PostgreSQL local | testes **nunca** usam o Supabase |
@@ -208,6 +212,7 @@ Convenções: `id uuid` PK; `created_at`/`updated_at timestamptz`; remoção ló
 | Ver dados completos do aluno (responsável, telefone) | — | ✅ | ✅ | ✅ |
 | Cadastrar/editar/importar alunos e turmas, transferir de turma | — | ✅ | ✅ | ✅ |
 | Registrar ocorrência | ✅ | — | ✅ | ✅ |
+| Usar voz e sugestão de escrita com IA (demo, se habilitado) | ✅ | — | ✅ | ✅ |
 | Ver **as próprias** ocorrências | ✅ | — | ✅ | ✅ |
 | Ver ocorrências **de todos** | — | — | ✅ | ✅ |
 | Editar a própria ocorrência (até 24 h) | ✅ | — | ✅ (sempre) | ✅ (sempre) |
@@ -294,11 +299,12 @@ Só entra se o humano confirmar que internet instável é dor real na escola-pil
 
 Objetivo: o professor fala e o texto aparece no campo de descrição.
 
-- **Padrão: transcrição no próprio aparelho** (o áudio não sai do aparelho; o modelo é baixado uma vez e fica guardado). Passa pelo **spike do Bloco 11a**, que compara modelos em português com **áudio real gravado pelo humano em celular simples** (precisão, velocidade, memória, tamanho). O resultado vira ADR em `docs/adr/`.
-- **O áudio nunca é gravado em arquivo nem enviado**; é descartado ao virar texto.
-- O professor **revisa e edita** o texto antes de salvar (a transcrição vai errar).
-- Nenhum serviço de nuvem por padrão. Se o humano decidir usar um, só com contrato de tratamento de dados e avaliação de transferência internacional.
-- Se o aparelho não aguentar: esconder o botão e orientar a usar o microfone do teclado, com aviso de que, **dependendo do aparelho**, o áudio pode ser processado por terceiros.
+- **Revisão D-007, autorizada pelo humano:** implementar gravação diretamente no formulário e usar uma API com faixa gratuita, dispensando o benchmark manual por arquivos. Groq Free foi escolhida para demonstração com dados fictícios; não há medição de precisão inventada nem aprovação para dados reais. A bancada local do 11a permanece como ferramenta opcional.
+- O professor toca em Ditar relato, autoriza o microfone, fala e para. O áudio fica em memória, é enviado por rota autenticada do servidor à Groq e descartado; a aplicação não grava arquivo de áudio no banco, Storage, fila offline ou logs. Requer internet. A tela informa o processamento externo antes da ação.
+- O texto entra na descrição, editável, e passa pela revisão normal antes de salvar. Gravar/sugerir nunca salva uma ocorrência automaticamente.
+- Melhorar escrita usa apenas o relato fornecido, sem acrescentar identificação do aluno/turma ou outros registros. A sugestão deve corrigir ortografia, pontuação e clareza sem criar fatos; a pessoa pode editar, aceitar ou manter o original. Não há garantia automática de preservação factual: revisão humana é obrigatória.
+- Chave só no servidor e habilitação pela direção; chamadas/cota limitadas e sem fallback para serviço pago. Enquanto não houver avaliação específica de tratamento/transferência, o provedor externo fica bloqueado em APP_ENV=production. O portão de dados reais continua válido, incluindo contrato e transferência internacional.
+- Sem microfone/suporte/permissão, orientar a digitar e manter o texto existente. Sem conexão ou sem chave/habilitação, o registro manual continua funcionando. Serviço gratuito pode limitar/suspender requisições; não é garantia de gratuidade ilimitada.
 
 ## 12. Glossário (pt-BR ↔ código)
 

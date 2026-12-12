@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, type Route } from "@playwright/test";
 import { ptBR } from "../apps/web/src/strings/pt-BR.ts";
+import { test } from "./fixtures.ts";
 
 async function audit(page: Page) {
   const { violations } = await new AxeBuilder({ page }).analyze();
@@ -133,12 +134,18 @@ test("demo banner follows the public environment response", async ({ page }) => 
 });
 
 test("expired session keeps the form mounted while signing in again", async ({ page }) => {
-  await page.route("**/api/auth/login", async (route) => {
+  let expiresAt = "";
+  const expire = async (route: Route) => {
     const response = await route.fetch();
+    if (!response.ok()) return route.fulfill({ response });
     const body = await response.json();
-    body.expiresAt = new Date(Date.now() + 5000).toISOString();
+    expiresAt ||= new Date(Date.now() + 5000).toISOString();
+    body.expiresAt = expiresAt;
     await route.fulfill({ response, json: body });
-  });
+  };
+  // Offline preparation also verifies /me; both responses represent the same expiring session.
+  await page.route("**/api/auth/login", expire);
+  await page.route("**/api/auth/me", expire);
   await login(page);
   await page.getByRole("link", { name: ptBR.changePassword, exact: true }).click();
   await page.getByLabel(ptBR.newPassword, { exact: true }).fill("Texto-que-deve-continuar-2026!");
@@ -146,6 +153,7 @@ test("expired session keeps the form mounted while signing in again", async ({ p
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible({ timeout: 12000 });
   await page.unroute("**/api/auth/login");
+  await page.unroute("**/api/auth/me");
   await dialog.getByLabel(ptBR.email, { exact: true }).fill("teacher1@demo.example");
   await dialog.getByLabel(ptBR.password, { exact: true }).fill("Demo-escola-2026!");
   await dialog.getByRole("button", { name: ptBR.enter, exact: true }).click();

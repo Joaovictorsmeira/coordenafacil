@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "spike:dictation": "vite --config spikes/dictation/vite.config.ts",
     "build": "vite build",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
@@ -13,6 +14,7 @@
     "@coordenafacil/shared": "workspace:*",
     "@fontsource/atkinson-hyperlegible-next": "5.3.1",
     "@tanstack/react-query": "5.108.6",
+    "dexie": "4.4.7",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-router-dom": "7.18.7",
@@ -20,6 +22,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@huggingface/transformers": "4.3.2",
     "@tailwindcss/vite": "4.3.5",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",

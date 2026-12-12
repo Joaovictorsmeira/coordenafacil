@@ -8,8 +8,13 @@ import { createTestDatabase } from "../../test/database.ts";
 import { buildApp } from "../app.ts";
 import { logAudit } from "../audit/index.ts";
 import { users } from "../db/schema.ts";
+import { certificateRoutes } from "../modules/certificates/routes.ts";
+import { documentRoutes } from "../modules/documents/routes.ts";
+import { occurrenceAssistantRoutes } from "../modules/occurrence-assistant/routes.ts";
 import { occurrenceRoutes } from "../modules/occurrences/routes.ts";
+import { studentManagementRoutes } from "../modules/students/management-routes.ts";
 import { studentRoutes } from "../modules/students/routes.ts";
+import { syncRoutes } from "../modules/sync/routes.ts";
 import { userRoutes } from "../modules/users/routes.ts";
 import { hashPassword, validatePassword } from "./password.ts";
 import { authRoutes } from "./routes.ts";
@@ -77,7 +82,18 @@ describe("authentication and route authorization", () => {
   ];
   it("includes every registered API route in the authorization matrix", () => {
     expect([...discovered].sort()).toEqual(
-      [...catalog, ...occurrenceRoutes, ...studentRoutes].map((r) => `${r.method} ${r.url}`).sort(),
+      [
+        ...catalog,
+        ...occurrenceRoutes,
+        ...occurrenceAssistantRoutes,
+        ...studentRoutes,
+        ...studentManagementRoutes,
+        ...documentRoutes,
+        ...certificateRoutes,
+        ...syncRoutes,
+      ]
+        .map((r) => `${r.method} ${r.url}`)
+        .sort(),
     );
   });
   it("protects unknown API paths and keeps CORS closed", async () => {

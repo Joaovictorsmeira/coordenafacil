@@ -2,6 +2,13 @@ import { z } from "zod";
 import { roleSchema } from "./auth.ts";
 
 export const occurrenceStatusSchema = z.enum(["open", "in_progress", "resolved"]);
+export const duplicateReasonSchema = z.literal("possible_duplicate");
+export const duplicateDecisionSchema = z.strictObject({ decision: z.enum(["keep", "later"]) });
+export const duplicateReviewResultSchema = z.strictObject({
+  id: z.uuid(),
+  reviewFlag: z.enum(["none", "possible_duplicate"]),
+  withdrawn: z.boolean(),
+});
 export const studentSummarySchema = z.strictObject({
   id: z.uuid(),
   fullName: z.string(),
@@ -34,6 +41,9 @@ export const createOccurrenceSchema = z.strictObject({
   ...content,
   id: z.uuid().optional(),
   client_created_at: z.iso.datetime().optional(),
+  newStudent: z
+    .strictObject({ fullName: z.string().trim().min(1).max(200), classId: z.uuid() })
+    .optional(),
 });
 export const editOccurrenceSchema = z.strictObject(content);
 export const occurrenceIdSchema = z.strictObject({ id: z.uuid() });
@@ -69,6 +79,8 @@ export const occurrenceSummarySchema = z.strictObject({
   occurredAt: z.iso.datetime(),
   description: z.string(),
   status: occurrenceStatusSchema,
+  reviewFlag: z.enum(["none", "possible_duplicate"]).default("none"),
+  reason: duplicateReasonSchema.optional(),
   createdBy: z.uuid(),
   authorName: z.string(),
   assignedTo: z.uuid().nullable(),

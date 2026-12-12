@@ -112,3 +112,88 @@ A busca por nome mostra sugestões automaticamente após duas letras, com uma es
 `pnpm check:exposure` usa SUPABASE_URL e SUPABASE_ANON_KEY do ambiente para conferir as onze tabelas pela chave pública, sem imprimir dados ou credenciais. Chave inválida, serviço indisponível ou resposta inconclusiva fazem o comando falhar. Uma tabela acessível mesmo vazia também reprova.
 
 Com E2E_BASE_URL configurada para a URL HTTPS da demonstração, `pnpm exec playwright test` executa somente a fumaça publicada, reutilizando o caso completo e a busca do Bloco 4. Antes de criar registros, exige APP_ENV=demo. Sem essa variável, a suíte usa banco descartável local e inclui os mesmos dois cenários de fumaça. Não aponte testes de integração diretamente para o Supabase.
+## Alunos, turmas e planilhas
+
+Secretaria, coordenação e direção acessam **Alunos e turmas** no início. Podem cadastrar e editar alunos, inativar/reativar, criar e editar turmas e transferir um aluno para outra turma com data. A transferência fecha o período anterior e abre o novo, mantendo o histórico. Inativar um aluno preserva seus registros; uma turma que já teve alunos não pode ser excluída.
+
+A lista mostra até dez alunos por página, com total e navegação acima e abaixo dos resultados. A busca por nome encontra alunos de todas as páginas, ignorando acentos e caixa; é combinada com turma atual e situação (ativos/inativos). Cada item mostra a turma e tem Editar aluno, que abre o formulário diretamente. Ao voltar da edição, os filtros e a página são mantidos em memória; sair ou trocar de conta limpa esse estado. A lista retorna somente identificação, matrícula administrativa, situação e turma; os contatos ficam no detalhe protegido.
+
+Coordenação e direção podem escolher **Digitar nome e turma** no primeiro passo da ocorrência. O cadastro mínimo só é criado junto com a ocorrência no último passo; sair antes não cria um aluno. A interface oferece cadastros com mesmo nome/turma e permite indicar explicitamente que é outra pessoa com o mesmo nome. A API conserva as permissões de cadastro e o identificador estável do envio, para repetir uma resposta perdida sem duplicar aluno, matrícula ou ocorrência. No POST /api/occurrences, o campo opcional newStudent contém fullName e classId; studentId deve ser o identificador novo e estável do aluno. Os demais campos do registro permanecem iguais. Nomes ficam no corpo, e o cadastro mantém os contatos vazios até eventual edição pela gestão.
+
+Em **Importar planilha**, escolha um CSV, o ano, o turno e a data de entrada. O fluxo tem três passos: escolher, revisar e confirmar. O modelo para baixar contém apenas o cabeçalho. Colunas obrigatórias: `nome`, `matricula`, `turma`; opcionais: `responsavel`, `telefone`. Aceita separadores `;` ou `,`, campos entre aspas e UTF-8/Windows-1252, com até 1 MB e 1.000 alunos. A matrícula é texto e preserva zeros à esquerda.
+
+A revisão mostra novos cadastros, atualizações, transferências e erros por linha. Nada da planilha é aplicado antes de confirmar. A confirmação revalida os dados e recusa uma revisão vencida ou alterada; nesse caso, revise novamente. Uma revisão dura quinze minutos e também precisa ser refeita se o servidor reiniciar. Turmas inexistentes são criadas com o ano e turno escolhidos. Reimportar pela mesma matrícula atualiza o cadastro; trocar a turma preserva os períodos. Colunas opcionais ausentes preservam os contatos existentes; células vazias nessas colunas limpam o campo. Alunos inativos devem ser conferidos e reativados antes da importação.
+
+O professor continua vendo somente nome e turma nas buscas. Dados de responsável, telefone, nascimento e matrícula administrativa ficam nas rotas de gestão protegidas. Nomes pesquisados não são enviados na URL. O arquivo e a revisão ficam somente na memória da página; sair ou recarregar descarta a seleção.
+
+| Método | Rota | Uso |
+|---|---|---|
+| GET / POST | /api/school-classes | Listar / criar turmas |
+| POST | /api/school-classes/:id/edit | Editar turma |
+| POST | /api/school-classes/:id/delete | Excluir turma sem histórico |
+| GET / POST | /api/students | GET preserva o contrato antigo para clientes em cache (até cem itens por page); POST cadastra aluno. A interface atual usa /api/students/list |
+| POST | /api/students/list | Busca e filtros no corpo: q, classId (UUID, none ou vazio), status (all, active ou inactive) e page; retorna items, total, page, pageSize e totalPages |
+| GET | /api/students/:id/details | Dados completos e períodos de turma |
+| POST | /api/students/:id/edit | Editar cadastro |
+| POST | /api/students/:id/active | Inativar ou reativar com active |
+| POST | /api/students/:id/transfer | Trocar turma com classId e startDate |
+| POST | /api/students/import/preview | Simular CSV com contentBase64, year, shift e startDate |
+| POST | /api/students/import/confirm | Confirmar o mesmo conteúdo com reviewToken |
+
+Todos os POSTs exigem CSRF. A API usa transações e auditoria para os cadastros e importações. O Bloco 6 usa as tabelas existentes, sem migration adicional. A avaliação presencial com a escola continua em [docs/AVALIACAO.md](docs/AVALIACAO.md).
+
+### Documentos em PDF (Bloco 7)
+
+Documentos oferece declaração de matrícula, comparecimento do responsável e Relatório/Ata de ocorrência. Secretaria emite as declarações; coordenação e direção também emitem Ata e revogam documentos. Direção ajusta escola, logo PNG opcional e textos parametrizados. A Ata genérica está identificada como modelo provisório. Demonstrações usam somente dados fictícios e os PDFs também trazem esse aviso.
+
+O assistente tem três passos: modelo, dados e prévia. A emissão usa id estável e revisão assinada válida por 15 minutos; alterações nos dados exigem revisar novamente. Os PDFs A4 incluem fonte Atkinson embutida, data por extenso, código aleatório de 128 bits e QR. O banco guarda o retrato imutável; reimpressões usam esse retrato, sem recuperar os dados atuais. A revogação é definitiva, preserva o histórico e bloqueia novas reimpressões.
+
+API: GET/POST `/api/documents/settings` (direção), GET `/api/documents?page=1` (20 por página), POST `/api/documents/preview`, POST `/api/documents/issue` com `{input,reviewToken}`, GET `/api/documents/:id/pdf` e POST `/api/documents/:id/revoke`. Todos exigem sessão e as permissões correspondentes; POST também exige CSRF. Verificação pública: GET `/api/verify/:code`, limitada por IP, retorna somente `{kind,issuedAt,schoolName,status}`. A tela pública fica em `/verify/:code`.
+
+Antes de publicar, execute a migration explícita descrita em docs/deploy.md. O QR usa PUBLIC_BASE_URL, ou a RENDER_EXTERNAL_URL automática do Render; em desenvolvimento, o padrão é http://127.0.0.1:3000. Não existe integração automática com o SIGE.
+
+### Atestados (Bloco 8)
+
+Abra Atestados para registrar aluno e período em três passos, com atalhos Hoje/+1 dia/+2 dias/+3 dias e Outro período para datas livres. Hoje preenche início e fim com a data de hoje. Os outros atalhos somam um, dois ou três dias à data inicial: começando em 08/12, +1 dia termina em 09/12. As duas datas fazem parte do período registrado. A lista tem dez por página e filtros por aluno, turma atual e período sobreposto. O detalhe mostra a observação e oferece exclusão lógica com confirmação. Não existem campos de CID/diagnóstico; a observação é limitada a 200 caracteres e orienta a não incluir esses dados.
+
+Anexos são opcionais e começam desligados. Direção controla Uso de anexos; upload desabilitado devolve FEATURE_DISABLED. Quando habilitados, há uma etapa extra de foto/PDF, prévia e giro. Fotos são comprimidas no navegador e novamente validadas/normalizadas no servidor, sem EXIF. Os arquivos ficam em disco privado somente no desenvolvimento, ou em bucket privado do Supabase no ambiente publicado. Acesso somente pelo servidor, com SHA-256, download autenticado/auditado e nome UUID. Nenhuma resposta da API ou anexo é guardado no cache PWA.
+
+API privada: GET `/api/certificates/options`; POST `/api/certificates/settings` (direção); POST `/api/certificates/list` com `{page,studentId?,classId?,from?,to?}`; POST `/api/certificates` com `{id,studentId,startDate,endDate,notes?,attachment?:{contentBase64}}`; GET `/api/certificates/:id`; POST `/api/certificates/:id/delete`; GET `/api/certificates/:id/file`. Secretaria, coordenação e direção têm acesso; professor recebe 403. POST exige CSRF e não aceita campos desconhecidos. Criação é idempotente por id, autoria e digest técnico; o arquivo e a auditoria acompanham a transação; novos objetos são removidos após rollback confirmado, preservando arquivos quando o resultado do commit é incerto. Exclusão bloqueia consulta/download, sem apagar o histórico físico.
+
+Storage e migration estão em docs/deploy.md. Sem anexos, não é necessário configurar chaves/bucket. O contrato local de FileStorage sempre roda; o contrato remoto só usa SUPABASE_TEST_* quando explicitamente configuradas. Os e2e usam o servidor compilado com um preload de teste exclusivo para simular os endpoints Storage; a inicialização de produção não carrega esse módulo.
+
+### Registrar sem internet (Bloco 9)
+
+O site também funciona como PWA; instalar é opcional. Primeiro abra com internet, entre na conta e espere **Pronto para registrar sem internet neste aparelho**. A interface, os alunos/turmas mínimos e as opções de registro ficam disponíveis nesse navegador. Depois você pode criar ocorrências e atestados com a conexão desligada, inclusive reabrindo o site no mesmo aparelho. A foto opcional do atestado é comprimida antes de entrar na fila. A configuração e as permissões serão conferidas novamente pelo servidor no envio.
+
+**Registro guardado neste aparelho** significa que ainda está na fila. Ao manter ou reabrir o aplicativo com internet, ele tenta enviar; **Pendentes de envio (N)** também oferece **Enviar agora**. Repetir um envio usa o mesmo UUID e não cria outro registro. Após a confirmação, o conteúdo da pendência é retirado do aparelho. Consultas, downloads, PDFs, primeiro login e renovação de sessão exigem internet. O envio não roda com o aplicativo fechado; Background Sync não é necessário.
+
+No login, marque **Este é um computador compartilhado** quando outras pessoas usam o aparelho: o armazenamento offline fica desligado. Sair apaga referências e fila e avisa antes de descartar pendências. Uma troca obrigatória de senha preserva as pendências da mesma conta; elas voltam a poder ser enviadas depois da troca. Não saia nem limpe os dados do navegador antes de enviar. Se sair sem internet, a cópia local é removida e a revogação da sessão no servidor é tentada quando o aplicativo voltar à rede. O navegador pode apagar armazenamento local; a fila não substitui o registro confirmado no servidor.
+
+A fila aceita até cinquenta pendências e 25 MiB de conteúdo serializado, incluindo anexos em base64; referências têm limite adicional de 5 MiB. Espaço insuficiente mantém o formulário e mostra uma mensagem, sem declarar o registro salvo. Erros temporários usam espera crescente até cinco minutos; itens que exigem conferência só tentam de novo por ação explícita. Para mudar seu conteúdo, remova a pendência e registre novamente após conferir se uma tentativa anterior já chegou à escola. Não são guardados senha, cookie ou CSRF no IndexedDB; não há cache de respostas da API no service worker.
+
+### Aviso de possível duplicidade (Bloco 10)
+
+Ao registrar uma ocorrência, o servidor procura outro registro ativo do mesmo aluno, no mesmo dia no fuso da escola e de outro autor. O novo registro é salvo normalmente. O autor recebe **Já existe um registro parecido sobre este aluno hoje**, sem ver conteúdo, tipo, identidade ou papel de quem fez o outro registro. Dois relatos diferentes podem acontecer no mesmo dia; não há bloqueio nem mescla automática.
+
+O aviso oferece **É outro caso — manter os dois** (limpa a sinalização do próprio registro), **É o mesmo — retirar o meu** (retirada lógica do próprio registro ainda sinalizado) e **Decidir depois** (mantém a sinalização). As decisões são auditadas. A coordenação e a direção veem **Possível repetido** nos dois registros. A retirada por esse aviso exige autoria e flag inclusive para gestores; a exclusão administrativa existente continua sendo uma operação separada.
+
+O mesmo critério vale para a fila offline. Um envio com aviso já está confirmado: o conteúdo local é removido e só id/motivo ficam no recibo. O aplicativo mostra o aviso na confirmação atual ou um link **Conferir meu registro** ao reabrir. A ocorrência não é reenviada por estar sinalizada. O autor pode voltar ao detalhe para decidir depois.
+
+API: POST `/api/occurrences/:id/duplicate-review` com `{decision:"keep"|"later"}` e POST `/api/occurrences/:id/withdraw` com `{}`; ambas exigem sessão, CSRF, papel permitido, autoria e sinalização. Respostas novas trazem `reviewFlag` e motivo neutro `reason=possible_duplicate`; sync retorna apenas id, tipo do item, estado de entrega e motivo. O front envia automaticamente `x-occurrence-review: 1`. Sem esse cabeçalho, os endpoints existentes mantêm o contrato anterior para as PWAs instaladas continuarem operando durante o deploy. Os campos de banco já existiam; não há migration ou env novo.
+
+### Bancada de transcrição de voz (Bloco 11a)
+
+Execute `pnpm --filter @coordenafacil/web spike:dictation` e abra `http://127.0.0.1:5175`. É uma página separada, somente para desenvolvimento, excluída do build/PWA e sem banco ou login. Não publique no Render. Ela compara Whisper tiny/base/small locais em português, com carga, tamanho informado, tempo, memória disponível e WER. Áudios/referências ficam em memória; o relatório exportado contém somente IDs e medições. `pnpm e2e:dictation` verifica a bancada com motor falso e áudio sintético, sem baixar modelos.
+
+O [roteiro histórico de avaliação](docs/spike-dictation.md) contém vinte frases fictícias e critérios prévios. O humano dispensou o teste por arquivos e autorizou uso direto com API gratuita (D-007). A bancada é opcional; não bloqueia a implementação abaixo e não contém medição natural inventada.
+
+### Voz e escrita na ocorrência (Bloco 11, D-007)
+
+No passo **O que aconteceu?**, o botão **Falar relato**, com ícone de microfone junto ao campo, inicia a gravação; **Parar gravação** acrescenta o texto à descrição editável. Não há um painel separado da assistência. **Melhorar escrita** aparece discretamente quando há texto, digitado ou ditado, e abre uma janela com a sugestão editável e **Usar este texto** / **Manter meu texto**. Escape fecha a janela e devolve o foco ao relato, sem alterá-lo. Não salva a ocorrência automaticamente. Alterações feitas enquanto a IA responde são preservadas; uma sugestão antiga não pode substituir a versão nova.
+
+Provedor: Groq Free, Whisper large v3 turbo em português e gpt-oss-20b. Requer internet, `GROQ_API_KEY` só no servidor e habilitação pela direção em **Acompanhar ocorrências → Voz e escrita com IA**. Use a conta Free sem habilitar cobrança; a faixa gratuita tem cotas, e a aplicação não usa fallback pago. Não há migration/bucket/modelo para baixar. [Ativação em três passos](docs/deploy.md#bloco-11--voz-e-escrita-com-ia-pela-groq).
+
+O aviso informa que áudio/texto serão processados pela Groq. Esta integração é restrita a dados fictícios em demo/development; em production, fica indisponível até avaliação de tratamento/transferência específica, conforme [ADR 0001](docs/adr/0001-transcricao.md). A aplicação não guarda áudio no banco, Storage, fila ou logs; requisições vão pela API autenticada, sem chave ou conexão direta à Groq no navegador. Limite de 1–60 s por gravação, dez chamadas/min por conta/endpoint e cem tentativas/dia UTC por instância, com reserva auditada persistente. Sem microfone, permissão, serviço ou cota, o relato manual continua disponível.
+
+API: GET `/api/occurrence-assistant/options`; POST `/api/occurrence-assistant/settings` com `{enabled:boolean}` (direção); POST `/api/occurrence-assistant/transcribe` com `{audioBase64,externalProcessing:true}` (WAV PCM mono/16 kHz validado); POST `/api/occurrence-assistant/improve` com `{text,externalProcessing:true}`. Operações de assistência exigem permissão `occurrence.assist`, sessão e CSRF. Resposta de texto: `{text}`. Testes usam provedor e microfone fictícios, sem consumir chave/cota real.

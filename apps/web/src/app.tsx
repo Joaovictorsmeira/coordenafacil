@@ -1,19 +1,30 @@
 import { type Action, healthSchema, permissionMatrix, type Role } from "@coordenafacil/shared";
 import { useQuery } from "@tanstack/react-query";
-import { type ReactNode, useEffect, useLayoutEffect, useRef } from "react";
+import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
 import { GuestHeader, PageShell } from "./components/page-shell.tsx";
 import { Alert, Button } from "./components/ui.tsx";
 import { Home } from "./home.tsx";
 import { environmentSchema, http } from "./lib/http.ts";
 import { SessionProvider, useSession } from "./lib/session.tsx";
+import { StudentFiltersProvider } from "./lib/student-filters.tsx";
+import { offline } from "./offline/runtime.ts";
+import { useOffline } from "./offline/use-offline.ts";
+import { CertificateDetailPage, CertificatesPage } from "./pages/certificates.tsx";
 import { ChangePasswordPage } from "./pages/change-password.tsx";
+import { ClassesPage } from "./pages/classes.tsx";
+import { DocumentSettingsPage } from "./pages/document-settings.tsx";
+import { DocumentsPage, IssueDocumentPage, VerifyDocumentPage } from "./pages/documents.tsx";
 import { EditOccurrencePage } from "./pages/edit-occurrence.tsx";
+import { ImportStudentsPage } from "./pages/import-students.tsx";
 import { LoginForm, LoginPage } from "./pages/login.tsx";
 import { OccurrenceDetailPage } from "./pages/occurrence-detail.tsx";
 import { OccurrenceListPage } from "./pages/occurrence-list.tsx";
+import { RegisterCertificatePage } from "./pages/register-certificate.tsx";
 import { RegisterOccurrencePage } from "./pages/register-occurrence.tsx";
 import { StatusPage } from "./pages/status.tsx";
+import { StudentDetailPage } from "./pages/student-detail.tsx";
+import { NewStudentPage, StudentsPage } from "./pages/students.tsx";
 import { ptBR } from "./strings/pt-BR.ts";
 
 function SessionOverlay() {
@@ -69,71 +80,180 @@ function ReadyApp() {
         <p role="status">{ptBR.connecting}</p>
       ) : (
         <>
-          <Routes>
-            <Route path="/entrar" element={<LoginRoute />} />
-            <Route element={<Protected />}>
-              <Route path="/" element={<Home />} />
-              <Route path="/trocar-senha" element={<ChangePasswordPage />} />
-              <Route path="/sem-permissao" element={<StatusPage denied />} />
-              <Route
-                path="/ocorrencias/nova"
-                element={
-                  <Protected action="occurrence.create">
-                    <RegisterOccurrencePage />
-                  </Protected>
-                }
-              />
-              <Route
-                path="/ocorrencias"
-                element={
-                  <Protected action="occurrence.view">
-                    <OccurrenceListPage key="list" />
-                  </Protected>
-                }
-              />
-              <Route
-                path="/meus-retornos"
-                element={
-                  <Protected action="occurrence.manage">
-                    <OccurrenceListPage key="returns" returns />
-                  </Protected>
-                }
-              />
-              <Route
-                path="/ocorrencias/:id"
-                element={
-                  <Protected action="occurrence.view">
-                    <OccurrenceDetailPage />
-                  </Protected>
-                }
-              />
-              <Route
-                path="/ocorrencias/:id/corrigir"
-                element={
-                  <Protected action="occurrence.edit">
-                    <EditOccurrencePage />
-                  </Protected>
-                }
-              />
-              <Route
-                path="/alunos/:id/historico"
-                element={
-                  <Protected action="occurrence.manage">
-                    <OccurrenceListPage key="history" history />
-                  </Protected>
-                }
-              />
-              <Route
-                path="/usuarios"
-                element={
-                  <Protected action="user.manage">
-                    <StatusPage />
-                  </Protected>
-                }
-              />
-              <Route path="*" element={<StatusPage />} />
-            </Route>
-          </Routes>
+          <StudentFiltersProvider
+            key={`${session?.user.id ?? "guest"}:${session?.user.role ?? ""}`}
+          >
+            <Routes>
+              <Route path="/entrar" element={<LoginRoute />} />
+              <Route path="/verify/:code" element={<VerifyDocumentPage />} />
+              <Route element={<Protected />}>
+                <Route
+                  path="/atestados"
+                  element={
+                    <Protected action="certificate.manage">
+                      <CertificatesPage />
+                    </Protected>
+                  }
+                />
+                <Route
+                  path="/atestados/novo"
+                  element={
+                    <Protected action="certificate.manage">
+                      <RegisterCertificatePage />
+                    </Protected>
+                  }
+                />
+                <Route
+                  path="/atestados/:id"
+                  element={
+                    <Protected action="certificate.manage">
+                      <CertificateDetailPage />
+                    </Protected>
+                  }
+                />
+                <Route
+                  path="/documentos"
+                  element={
+                    <Protected action="document.declaration">
+                      <DocumentsPage />
+                    </Protected>
+                  }
+                />
+                <Route
+                  path="/documentos/novo"
+                  element={
+                    <Protected action="document.declaration">
+                      <IssueDocumentPage key="new-document" />
+                    </Protected>
+                  }
+                />
+                <Route
+                  path="/documentos/ocorrencia/:occurrenceId"
+                  element={
+                    <Protected action="document.occurrence">
+                      <IssueDocumentPage key="report" />
+                    </Protected>
+                  }
+                />
+                <Route
+                  path="/documentos/escola"
+                  element={
+                    <Protected action="settings.manage">
+                      <DocumentSettingsPage />
+                    </Protected>
+                  }
+                />
+                <Route path="/" element={<Home />} />
+                <Route path="/trocar-senha" element={<ChangePasswordPage />} />
+                <Route path="/sem-permissao" element={<StatusPage denied />} />
+                <Route
+                  path="/alunos"
+                  element={
+                    <Protected action="student.view">
+                      <StudentsPage />
+                    </Protected>
+                  }
+                />
+                <Route
+                  path="/alunos/novo"
+                  element={
+                    <Protected action="student.manage">
+                      <NewStudentPage />
+                    </Protected>
+                  }
+                />
+                <Route
+                  path="/alunos/importar"
+                  element={
+                    <Protected action="student.manage">
+                      <ImportStudentsPage />
+                    </Protected>
+                  }
+                />
+                <Route
+                  path="/alunos/:id"
+                  element={
+                    <Protected action="student.view">
+                      <StudentDetailPage key="view" />
+                    </Protected>
+                  }
+                />
+                <Route
+                  path="/alunos/:id/editar"
+                  element={
+                    <Protected action="student.manage">
+                      <StudentDetailPage key="edit" initialEdit />
+                    </Protected>
+                  }
+                />
+                <Route
+                  path="/turmas"
+                  element={
+                    <Protected action="student.manage">
+                      <ClassesPage />
+                    </Protected>
+                  }
+                />
+                <Route
+                  path="/ocorrencias/nova"
+                  element={
+                    <Protected action="occurrence.create">
+                      <RegisterOccurrencePage />
+                    </Protected>
+                  }
+                />
+                <Route
+                  path="/ocorrencias"
+                  element={
+                    <Protected action="occurrence.view">
+                      <OccurrenceListPage key="list" />
+                    </Protected>
+                  }
+                />
+                <Route
+                  path="/meus-retornos"
+                  element={
+                    <Protected action="occurrence.manage">
+                      <OccurrenceListPage key="returns" returns />
+                    </Protected>
+                  }
+                />
+                <Route
+                  path="/ocorrencias/:id"
+                  element={
+                    <Protected action="occurrence.view">
+                      <OccurrenceDetailPage />
+                    </Protected>
+                  }
+                />
+                <Route
+                  path="/ocorrencias/:id/corrigir"
+                  element={
+                    <Protected action="occurrence.edit">
+                      <EditOccurrencePage />
+                    </Protected>
+                  }
+                />
+                <Route
+                  path="/alunos/:id/historico"
+                  element={
+                    <Protected action="occurrence.manage">
+                      <OccurrenceListPage key="history" history />
+                    </Protected>
+                  }
+                />
+                <Route
+                  path="/usuarios"
+                  element={
+                    <Protected action="user.manage">
+                      <StatusPage />
+                    </Protected>
+                  }
+                />
+                <Route path="*" element={<StatusPage />} />
+              </Route>
+            </Routes>
+          </StudentFiltersProvider>
           <SessionOverlay />
         </>
       )}
@@ -141,7 +261,19 @@ function ReadyApp() {
   );
 }
 export function App() {
+  const connection = useOffline();
+  const [opened, setOpened] = useState(() => !navigator.onLine);
+  useEffect(() => {
+    let active = true;
+    void offline.restore().then((identity) => {
+      if (identity && active) setOpened(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
   const startup = useQuery({
+    enabled: !opened,
     queryKey: ["startup"],
     queryFn: async () => {
       await http("/health", healthSchema, undefined, AbortSignal.timeout(5000));
@@ -152,13 +284,16 @@ export function App() {
     staleTime: Infinity,
     refetchOnWindowFocus: false,
   });
+  useEffect(() => {
+    if (startup.isSuccess || !connection.online) setOpened(true);
+  }, [startup.isSuccess, connection.online]);
   const demo =
     startup.data?.environment === "demo" ||
     (!startup.data && document.documentElement.dataset.appEnv === "demo");
   return (
     <>
       {demo && <aside className="demo-notice">{ptBR.demoNotice}</aside>}
-      {startup.isSuccess ? (
+      {startup.isSuccess || opened ? (
         <SessionProvider>
           <ReadyApp />
         </SessionProvider>

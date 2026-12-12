@@ -3,6 +3,15 @@ import { describe, expect, it } from "vitest";
 import { can } from "./index.ts";
 
 describe("permission policy", () => {
+  for (const role of ["teacher", "coordination", "direction"] as const) {
+    it(`restricts ${role} withdrawal to its own flagged record`, () => {
+      const actor = { id: "actor", role },
+        row = { createdBy: "actor", createdAt: new Date(), reviewFlag: "possible_duplicate" };
+      expect(can(actor, "occurrence.withdraw", row)).toBe(true);
+      expect(can(actor, "occurrence.withdraw", { ...row, createdBy: "other" })).toBe(false);
+      expect(can(actor, "occurrence.withdraw", { ...row, reviewFlag: "none" })).toBe(false);
+    });
+  }
   for (const [action, allowed] of Object.entries(permissionMatrix)) {
     for (const role of roleSchema.options) {
       it(`${role}: ${action}`, () => {

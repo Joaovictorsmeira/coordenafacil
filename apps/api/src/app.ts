@@ -12,12 +12,24 @@ import { readAuthSecret, type readConfig } from "./config.ts";
 import { connectDatabase } from "./db/connection.ts";
 import { ApiError } from "./errors.ts";
 import { loggerOptions } from "./logger.ts";
+import { createLogoStore } from "./modules/documents/logo-store.ts";
+import {
+  createGroqProvider,
+  type OccurrenceAiProvider,
+} from "./modules/occurrence-assistant/provider.ts";
+import { createFileStorage, type FileStorage } from "./storage/file-storage.ts";
 
 type AppEnvironment = ReturnType<typeof readConfig>["APP_ENV"];
 export function buildApp(
   environment: AppEnvironment,
   webRoot?: string,
-  options: { auth?: AuthService; logStream?: Writable; input?: NodeJS.ProcessEnv } = {},
+  options: {
+    auth?: AuthService;
+    logStream?: Writable;
+    input?: NodeJS.ProcessEnv;
+    fileStorage?: FileStorage;
+    occurrenceAi?: OccurrenceAiProvider;
+  } = {},
 ) {
   const app = Fastify({
     bodyLimit: 16384,
@@ -53,7 +65,9 @@ export function buildApp(
     reply.code(404).send({ code: "NOT_FOUND", message: "Resource not found" }),
   );
   app.register(async (secured) => {
-    await secured.register(helmet);
+    await secured.register(helmet, {
+      contentSecurityPolicy: { directives: { imgSrc: ["'self'", "data:", "blob:"] } },
+    });
     let auth = options.auth;
     if (!auth) {
       const input = options.input ?? process.env;
@@ -69,7 +83,17 @@ export function buildApp(
       auth = new AuthService(connection.db, readAuthSecret({ ...input, APP_ENV: environment }));
       secured.addHook("onClose", () => connection.client.end());
     }
-    await registerAuthentication(secured, auth, environment !== "development", environment);
+    const input = options.input ?? process.env;
+    await registerAuthentication(
+      secured,
+      auth,
+      environment !== "development",
+      environment,
+      input.PUBLIC_BASE_URL ?? input.RENDER_EXTERNAL_URL,
+      createLogoStore(environment, input),
+      options.fileStorage ?? createFileStorage(environment, input),
+      options.occurrenceAi ?? createGroqProvider(input),
+    );
     secured.get("/health", async (): Promise<Health> => ({ status: "ok" }));
     if (webRoot) {
       const template = await readFile(join(webRoot, "index.html"), "utf8");
@@ -83,7 +107,7 @@ export function buildApp(
         immutable: true,
         maxAge: "1y",
       });
-      for (const asset of ["sw.js", "manifest.webmanifest", "app-icon.svg"]) {
+      for (const asset of ["sw.js", "manifest.webmanifest", "app-icon.svg", "modelo-alunos.csv"]) {
         secured.get(`/${asset}`, (_request, reply) =>
           reply
             .header("Cache-Control", "no-store")

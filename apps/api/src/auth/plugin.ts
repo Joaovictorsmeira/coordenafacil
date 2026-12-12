@@ -5,10 +5,21 @@ import type { FastifyInstance } from "fastify";
 import { ZodError } from "zod";
 import { logAudit } from "../audit/index.ts";
 import { ApiError } from "../errors.ts";
+import { registerCertificateRoutes } from "../modules/certificates/routes.ts";
+import { CertificateService } from "../modules/certificates/service.ts";
+import type { LogoStore } from "../modules/documents/logo-store.ts";
+import { registerDocumentRoutes } from "../modules/documents/routes.ts";
+import { DocumentService } from "../modules/documents/service.ts";
+import type { OccurrenceAiProvider } from "../modules/occurrence-assistant/provider.ts";
+import { registerOccurrenceAssistantRoutes } from "../modules/occurrence-assistant/routes.ts";
+import { OccurrenceAiService } from "../modules/occurrence-assistant/service.ts";
 import { registerOccurrenceRoutes } from "../modules/occurrences/routes.ts";
+import { registerStudentManagement } from "../modules/students/management-routes.ts";
 import { registerStudentRoutes } from "../modules/students/routes.ts";
+import { registerSyncRoutes } from "../modules/sync/routes.ts";
 import { registerUserRoutes } from "../modules/users/routes.ts";
 import { UserService } from "../modules/users/service.ts";
+import type { FileStorage } from "../storage/file-storage.ts";
 import { registerAuthRoutes } from "./routes.ts";
 import { type AuthService, csrfToken } from "./service.ts";
 import "./types.ts";
@@ -18,6 +29,10 @@ export async function registerAuthentication(
   auth: AuthService,
   secure: boolean,
   environment: "development" | "demo" | "production",
+  publicOrigin?: string,
+  logoStore?: LogoStore,
+  fileStorage?: FileStorage,
+  occurrenceAi?: OccurrenceAiProvider,
 ) {
   await app.register(cookie);
   await app.register(rateLimit, {
@@ -49,7 +64,11 @@ export async function registerAuthentication(
     const path = request.url.split("?")[0] ?? "";
     if (!path.startsWith("/api/") && path !== "/api") return;
     reply.header("Cache-Control", "no-store");
-    if (request.method === "GET" && path === "/api/public/config") return;
+    if (
+      request.method === "GET" &&
+      (path === "/api/public/config" || /^\/api\/verify\/[^/]+$/.test(path))
+    )
+      return;
     const login = path === "/api/auth/login" && request.method === "POST";
     if (!login) {
       request.auth = await auth.authenticate(request.cookies.session);
@@ -73,7 +92,21 @@ export async function registerAuthentication(
   registerAuthRoutes(app, auth, secure);
   registerUserRoutes(app, new UserService(auth.db));
   registerOccurrenceRoutes(app, auth.db, auth.now);
+  registerOccurrenceAssistantRoutes(
+    app,
+    new OccurrenceAiService(auth.db, occurrenceAi, environment),
+  );
   registerStudentRoutes(app, auth.db);
+  registerStudentManagement(app, auth.db);
+  if (fileStorage) {
+    const certificates = new CertificateService(auth.db, fileStorage, auth.now);
+    registerCertificateRoutes(app, certificates);
+    registerSyncRoutes(app, auth.db, certificates, auth.now);
+  }
+  registerDocumentRoutes(
+    app,
+    new DocumentService(auth.db, environment, publicOrigin, auth.now, logoStore),
+  );
   app.get("/api/public/config", async () => ({ environment }));
   app.all("/api/*", (_request, reply) => reply.callNotFound());
   app.all("/api", (_request, reply) => reply.callNotFound());
