@@ -72,13 +72,22 @@ describe.each(["public", "extensions"])(
         "students",
         "users",
       ]);
+      const indexes =
+        await client`SELECT indexname FROM pg_indexes WHERE indexname IN ('occurrences_active_date','occurrences_pending_type_created','certificates_active_created')`;
+      expect(indexes.map((row) => row.indexname).sort()).toEqual([
+        "certificates_active_created",
+        "occurrences_active_date",
+        "occurrences_pending_type_created",
+      ]);
+      const [limits] = await client`SELECT value FROM settings WHERE key='dashboard_limits'`;
+      expect(limits?.value).toEqual({ repeatThreshold: 3, overdueDays: 7 });
     });
     it("serializes migration runners on separate connections", async () => {
       const other = postgres(fixtureUrl.toString(), { max: 1, onnotice: () => {} });
       try {
         await Promise.all([migrateDatabase(db), migrateDatabase(drizzle(other, { schema }))]);
         const history = await client`SELECT id FROM drizzle.__drizzle_migrations`;
-        expect(history).toHaveLength(5);
+        expect(history).toHaveLength(6);
       } finally {
         await other.end();
       }

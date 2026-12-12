@@ -182,6 +182,16 @@ O mesmo critério vale para a fila offline. Um envio com aviso já está confirm
 
 API: POST `/api/occurrences/:id/duplicate-review` com `{decision:"keep"|"later"}` e POST `/api/occurrences/:id/withdraw` com `{}`; ambas exigem sessão, CSRF, papel permitido, autoria e sinalização. Respostas novas trazem `reviewFlag` e motivo neutro `reason=possible_duplicate`; sync retorna apenas id, tipo do item, estado de entrega e motivo. O front envia automaticamente `x-occurrence-review: 1`. Sem esse cabeçalho, os endpoints existentes mantêm o contrato anterior para as PWAs instaladas continuarem operando durante o deploy. Os campos de banco já existiam; não há migration ou env novo.
 
+### Painel da coordenação (Bloco 12)
+
+Coordenação e direção têm **Painel da coordenação** no início, com números por situação e alertas. Cada número abre sua lista de vinte itens por página. **Ver todas as ocorrências** e **Meus retornos** continuam disponíveis. O histórico do aluno reúne ocorrências pela data do fato e atestados pela data de registro, com links para os detalhes. Professor e secretaria não acessam painel ou histórico unificado; os acessos anteriores a cadastros e atestados permanecem.
+
+As janelas de trinta e sete dias incluem hoje no fuso escolar e terminam no instante da consulta. A reincidência conta ocorrências de qualquer situação pela data do fato, com padrão de três por aluno. O atraso considera casos graves não resolvidos registrados há **mais** de sete períodos completos de 24 horas; exatamente no limite ainda não alerta. Casos sem responsável também excluem resolvidos. SIGE, quando habilitado, inclui graves sem lançamento em qualquer situação. Registros excluídos/retirados não entram. A direção ajusta quantidade (1–100) e prazo (1–365 dias) em **Limites dos alertas**; não há classificação automática do aluno.
+
+API: GET `/api/dashboard`; GET `/api/dashboard/list?kind=open|in_progress|resolved|repeated|overdue|unassigned|certificates|sige&page=1`; POST `/api/dashboard/settings` com `{repeatThreshold,overdueDays}` (direção, CSRF); GET `/api/students/:id/timeline?page=1`. Leituras são auditadas e não armazenadas no navegador. Contagem e lista usam a mesma relação SQL; cada resposta mantém uma visão consistente da transação. Alterações feitas por outras pessoas entre consultas podem mudar os números.
+
+Antes de publicar, aplique a migration **0005** seguindo [o roteiro do painel](docs/deploy.md#bloco-12--painel-da-coordenação). Ela acrescenta índices e os limites padrão, preservando ajustes existentes. Não exige chave, bucket ou variável nova.
+
 ### Bancada de transcrição de voz (Bloco 11a)
 
 Execute `pnpm --filter @coordenafacil/web spike:dictation` e abra `http://127.0.0.1:5175`. É uma página separada, somente para desenvolvimento, excluída do build/PWA e sem banco ou login. Não publique no Render. Ela compara Whisper tiny/base/small locais em português, com carga, tamanho informado, tempo, memória disponível e WER. Áudios/referências ficam em memória; o relatório exportado contém somente IDs e medições. `pnpm e2e:dictation` verifica a bancada com motor falso e áudio sintético, sem baixar modelos.

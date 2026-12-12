@@ -7,11 +7,12 @@ import { ptBR } from "./strings/pt-BR.ts";
 const tiles: Record<Role, readonly (keyof typeof ptBR.tiles)[]> = {
   teacher: ["register", "mine"],
   secretary: ["students", "certificates", "documents"],
-  coordination: ["register", "followUp", "students", "certificates", "documents"],
-  direction: ["register", "followUp", "students", "certificates", "documents"],
+  coordination: ["register", "dashboard", "students", "certificates", "documents"],
+  direction: ["register", "dashboard", "students", "certificates", "documents"],
 };
 const destinations: Partial<Record<keyof typeof ptBR.tiles, string>> = {
   register: "/ocorrencias/nova",
+  dashboard: "/painel",
   mine: "/ocorrencias",
   followUp: "/ocorrencias",
   returns: "/meus-retornos",
@@ -44,9 +45,14 @@ export function Home() {
         ))}
       </div>
       {(session.user.role === "coordination" || session.user.role === "direction") && (
-        <Link className="button secondary" to="/meus-retornos">
-          {ptBR.tiles.returns}
-        </Link>
+        <div className="actions">
+          <Link className="button secondary" to="/ocorrencias">
+            {ptBR.tiles.followUp}
+          </Link>
+          <Link className="button secondary" to="/meus-retornos">
+            {ptBR.tiles.returns}
+          </Link>
+        </div>
       )}
       {session.user.role === "direction" && (
         <Button variant="secondary" disabled>

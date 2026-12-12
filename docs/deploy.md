@@ -258,6 +258,23 @@ No computador, é necessário um microfone físico disponível (por exemplo, hea
 
 As duas operações têm dez chamadas por minuto por conta e um teto compartilhado de cem tentativas por dia UTC, persistente entre reinícios. A cota da Groq também pode bloquear antes disso. Não há retentativa automática ou troca para API paga. Se faltar chave/habilitação, permissão, suporte, conexão ou cota, o relato manual continua disponível. Erros externos não substituem nem apagam o texto. Sem chave real, os testes usam provedor falso e não validam a conta/quota real; depois de configurar, teste com relato fictício na própria tela.
 
+## Bloco 12 — painel da coordenação
+
+Na pasta do projeto, atualize o código e aplique a migration antes do deploy:
+
+```powershell
+git pull origin main
+node --env-file=.env.demo scripts/database.ts migrate
+```
+
+Use o mesmo arquivo local de configuração da demonstração que já funcionou nas migrations anteriores. Se ele se chama `.env`, troque somente o nome no comando. Não copie senhas para a conversa. Espere **Comando de banco concluído.** A migration 0005 adiciona três índices parciais e os limites iniciais (três ocorrências e sete dias), preserva configurações/cadastros e pode ser reaplicada pelo executor sem duplicação. Nenhuma chave, bucket ou variável nova é necessária.
+
+Depois, no serviço existente do Render, use **Manual Deploy → Deploy latest commit** da branch **main**. Salve formulários antes de tocar em **Atualizar aplicativo** no navegador.
+
+1. Entre como coordenação/direção e abra **Painel da coordenação**. Toque em um número e confira a lista e as páginas. O painel e as consultas precisam de internet; não são guardados no modo offline.
+2. Como direção, abra **Limites dos alertas**, ajuste a quantidade e o prazo e salve. SIGE aparece somente se já habilitado em **Acompanhar ocorrências → Registro de lançamento no SIGE**. Atestados recentes usam a data de registro, independentemente do período de afastamento.
+3. Abra um aluno e **Ver histórico do aluno**. Confira ocorrências e atestados juntos e abra os detalhes. Professor e secretaria recebem acesso negado ao painel/histórico unificado.
+
 ## Quando uma função não aparece depois do deploy
 
 Confirme no Render **Branch=main** e **Root Directory vazio**. Copie os comandos do render.yaml sem abreviar:

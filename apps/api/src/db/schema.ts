@@ -156,6 +156,12 @@ export const occurrences = pgTable(
   },
   (t) => [
     index("occurrences_student_date").on(t.studentId, t.occurredAt),
+    index("occurrences_active_date")
+      .on(t.occurredAt, t.studentId)
+      .where(sql`${t.deletedAt} IS NULL`),
+    index("occurrences_pending_type_created")
+      .on(t.typeId, t.createdAt)
+      .where(sql`${t.deletedAt} IS NULL AND ${t.status} <> 'resolved'`),
     index("occurrences_status").on(t.status),
     index("occurrences_follow_up").on(t.assignedTo, t.followUpDueDate),
     check("occurrences_status_check", sql`${t.status} IN ('open','in_progress','resolved')`),
@@ -247,6 +253,7 @@ export const medicalCertificates = pgTable(
     check("certificates_notes_check", sql`char_length(${t.notes}) <= 200`),
     index("certificates_student_period").on(t.studentId, t.startDate),
     index("certificates_period").on(t.startDate, t.endDate),
+    index("certificates_active_created").on(t.createdAt).where(sql`${t.deletedAt} IS NULL`),
   ],
 ).enableRLS();
 

@@ -7,6 +7,7 @@ import { logAudit } from "../audit/index.ts";
 import { ApiError } from "../errors.ts";
 import { registerCertificateRoutes } from "../modules/certificates/routes.ts";
 import { CertificateService } from "../modules/certificates/service.ts";
+import { registerDashboardRoutes } from "../modules/dashboard/routes.ts";
 import type { LogoStore } from "../modules/documents/logo-store.ts";
 import { registerDocumentRoutes } from "../modules/documents/routes.ts";
 import { DocumentService } from "../modules/documents/service.ts";
@@ -92,6 +93,7 @@ export async function registerAuthentication(
   registerAuthRoutes(app, auth, secure);
   registerUserRoutes(app, new UserService(auth.db));
   registerOccurrenceRoutes(app, auth.db, auth.now);
+  registerDashboardRoutes(app, auth.db, auth.now);
   registerOccurrenceAssistantRoutes(
     app,
     new OccurrenceAiService(auth.db, occurrenceAi, environment),

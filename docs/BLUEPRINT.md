@@ -83,6 +83,8 @@ Um sistema **leve, barato e simples**, pensado para escolas com pouca estrutura:
 
 **Fase 2 (Blocos 9–12):** modo offline (**só se confirmado como dor principal**), aviso de possível duplicidade, transcrição por voz, painel da coordenação com alertas.
 
+Bloco 12 implementa painel e histórico unificado exclusivos de coordenação/direção. Contadores abrem listas paginadas de vinte itens, com regras SQL compartilhadas. Janelas de 30/7 dias incluem hoje no fuso escolar, sem fatos/registros futuros; reincidência usa data do fato e inclui qualquer situação. Graves pendentes e casos sem responsável excluem resolvidos; o atraso é estritamente maior que o prazo em períodos de 24 horas desde o cadastro. SIGE, quando habilitado, considera graves sem lançamento em qualquer situação. Limites padrão 3/7 em settings.dashboard_limits são ajustáveis pela direção (quantidade 1–100, prazo 1–365). Histórico ordena ocorrências pela data do fato e atestados pela data de registro, sem expor notas/anexos na lista. Registros removidos não entram. Consulta e auditoria compartilham transação; painel/histórico exigem internet e não entram no cache offline.
+
 **Fase 3 (Bloco 13):** LGPD completa, backups, métricas do TCC, ajuda no app, **portão para dados reais** (plano pago, região, autorizações).
 
 **Depois / ideias futuras:** ciência do responsável, exportação nos formatos exigidos pela Secretaria, importação de notas para boletim em PDF, faltas e alertas de frequência, vídeos de ajuda, notificações, várias escolas, integração com o SIGE (se houver forma oficial).

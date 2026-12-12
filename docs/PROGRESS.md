@@ -8,17 +8,48 @@
 
 ## 1. Estado atual (sobrescreva a cada sessão)
 
-- **Último bloco concluído:** 11 — voz direta e sugestão de escrita na demonstração, revisão D-007.
-- **Bloco atual:** nenhum em execução; revisão visual do Bloco 11 concluída, aguardando deploy humano.
-- **Última tag:** `block-11-ux-done` (tag original block-11-done e todas as anteriores preservadas).
-- **Último checkpoint de implementação:** `75d91b0` (campo compacto, microfone junto ao label e revisão de escrita em janela acessível).
-- **Saúde:** `pnpm check` passou com 409 testes (API 337, web 68, shared 4), tipos, lint/formatação e builds; `pnpm e2e` passou com todos os 50 cenários em 5,3 min, incluindo os cinco da assistência. Teclado/Escape/foco, aprovação editável, resposta atrasada, voz/cancelamento e falta de suporte/permissão aprovados; botões inteiros no viewport a 390 px/200%, sem rolagem horizontal, e axe aprovado. Capturas finais de campo desktop/celular e janela ampliada revisadas. Audit sem vulnerabilidades; testes locais com microfone/provedor fictícios, sem segredo/cota real. Funcionamento da versão funcional anterior confirmado pelo humano; esta revisão não fez chamada à Groq real ou ao site publicado.
-- **Próximo passo:** humano publica a main no Render com Manual Deploy → Deploy latest commit e atualiza a PWA após salvar o que estiver preenchendo. Conferir Falar relato junto ao campo, Melhorar escrita só com texto e janela de usar/manter. Manter chave, habilitação e configuração existentes; sem migration/env novo. Próximo bloco 12 somente após autorização, não iniciado. Logs TEMP/coordenafacil-block11-ux-check-final.log e TEMP/coordenafacil-block11-ux-e2e-full.log.
+- **Último bloco concluído:** 12 — painel da coordenação e histórico unificado.
+- **Bloco atual:** nenhum em execução; Bloco 12 concluído, aguardando migration/deploy humanos.
+- **Última tag:** `block-12-done` (tags anteriores preservadas).
+- **Último checkpoint de implementação:** `b237429` (painel/histórico em 66fd540, espaçamento/documentação em 3ef7048 e testes da migration).
+- **Saúde:** pnpm check definitivo aprovado com 425 testes (API 353, web 68, shared 4), tipos, lint e builds. pnpm e2e completo aprovado com 55/55 em 5,6 min, incluindo todos os cinquenta anteriores e os cinco novos do painel. Audit sem vulnerabilidades. Capturas desktop/390 px com 200% revisadas; palavra inteira nos contadores após ajuste de padding, sem rolagem horizontal, axe aprovado. Testes exclusivamente em PostgreSQL local com dados fictícios; nenhuma chamada ao Supabase/Groq/site publicado.
+- **Próximo passo:** humano aplica migration 0005 com o arquivo local já usado na demonstração, depois Manual Deploy → Deploy latest commit e atualização da PWA. Conferir painel/listas e histórico unificado. Sem env/chave/bucket novos. Bloco 13 somente após nova autorização; não iniciado. Logs TEMP/coordenafacil-block12-check-final.log e TEMP/coordenafacil-block12-e2e-full.log.
 - **Ambiente local:** Docker Desktop 4.101.0 com Docker Engine 29.10.1. O PostgreSQL 17 aceita conexões independentes nos bancos de desenvolvimento e de teste.
 
 ### Em andamento (checkpoints da sessão atual)
 
 > Atualize em cada checkpoint. Se a cota acabar, a outra ferramenta continua daqui.
+
+Fechamento do Bloco 12 — Codex / GPT-6
+- Painel, listas de vinte itens, configuração pela direção e histórico unificado concluídos. Política central restringe painel/histórico à coordenação/direção; atestados/cadastros da secretaria continuam nos acessos existentes. Leituras e configuração são auditadas na mesma transação, sem conteúdo no log. Nenhuma dependência nova ou desvio do blueprint.
+- Check definitivo aprovado: 425 testes, tipos/lint/build. E2E completo aprovado: 55/55 em 5,6 min, com os cinquenta anteriores preservados e cinco novos. Audit sem vulnerabilidades; capturas finais desktop e 390 px/200% revisadas, sem rolagem horizontal, axe/teclado aprovados. Provedores/dados fictícios, banco exclusivamente local.
+- Primeira rodada detectou conversão necessária dos timestamps SQL, corrigida com regressão verde; primeira suíte completa detectou contagem antiga de cinco migrations, atualizada para seis e ampliada com índices/limites. Timeout inicial de navegador/PWA fria não reapareceu nas rodadas direcionada e completa, sem elevar prazos ou reduzir asserções.
+- Checkpoints 66fd540, 3ef7048 e b237429 preservam implementação, espaçamento/documentação e testes da migration. Fechamento com merge sem fast-forward/tag block-12-done e envio pela autorização persistente. Publicação humana: migration 0005, deploy da main e atualização da PWA, sem chave/env/bucket novo. Parar neste bloco; Bloco 13 não iniciado.
+
+Plano do Bloco 12 — Codex / GPT-6
+1. Criar painel exclusivo de coordenação/direção com contadores e listas paginadas, sem gráficos.
+2. Compartilhar regras SQL entre os contadores e suas listas, excluindo registros removidos.
+3. Usar janelas de 30/7 dias no fuso escolar, limites padrão 3 ocorrências/7 dias e configuração pela direção.
+4. Incluir status, reincidência, graves pendentes, casos sem responsável, atestados recentes e SIGE condicional.
+5. Unificar histórico do aluno em linha do tempo paginada de ocorrências e atestados, mantendo acesso restrito.
+6. Cobrir limites, fuso, contadores/listas, auditoria e matriz 401/403/sucesso em banco local.
+7. Verificar navegação simples, acessibilidade, celular ampliado, check/e2e/audit e índices adequados.
+8. Atualizar documentação, integrar com tag block-12-done e enviar pela autorização persistente; parar no fim do bloco.
+
+Checkpoint inicial do Bloco 12 — Codex / GPT-6
+- API do painel e histórico com política central, auditoria transacional e consultas SQL compartilhadas entre contadores/listas. Paginação de 20, janelas no fuso escolar, SIGE condicional e limites editáveis apenas pela direção. Migration 0005 adiciona três índices parciais e limites iniciais sem substituir configurações.
+- Quatorze testes novos da API aprovados: quatro rotas com matriz completa/CSRF, limites inclusivos/exclusivos, fuso, exclusões, configuração, paginação, histórico e auditoria sem conteúdo. Catálogo global de rotas aprovado na primeira rodada. SQL bruto retorna timestamps como strings; a primeira execução vermelha detectou a necessidade de conversão explícita e a segunda passou.
+- Interface inicial mantém cinco atalhos principais, inclui painel e listas simples e troca histórico antigo por linha do tempo unificada. Próximo: tipos finais, testes de navegador e suites completas, sem executar suites pesadas simultaneamente.
+
+Checkpoint de navegador do Bloco 12 — Codex / GPT-6
+- Implementação salva em 66fd540. Tipos aprovados; API ampliada para dezesseis testes, incluindo paginação mista com colisão de id/data e falha de auditoria que bloqueia leituras e reverte configuração. Audit sem vulnerabilidades.
+- Os cinco cenários novos de navegador passaram com permissões, contadores/listas, ajuste persistente de limites, SIGE condicional, histórico misto, teclado e axe. Capturas desktop e 390 px/200% revisadas; reduzido padding dos contadores ampliados para evitar quebra desnecessária de palavra e acrescentado espaço entre atalhos e título.
+- Primeira geração da PWA demorou 147 s no closeBundle; primeira rodada teve timeout de abertura e de axe. Reexecução integral direcionada passou sem elevar prazos, remover testes ou reduzir asserções. Próximo: pnpm check e pnpm e2e completos em sequência, depois fechamento/tag/envio.
+
+Checkpoint da verificação completa do Bloco 12 — Codex / GPT-6
+- Check completo inicial encontrou somente duas falhas da expectativa histórica de cinco migrations, nos cenários de extensões public/extensions; agora há seis. Os outros 351 testes API, 68 web e quatro shared passaram. Teste atualizado para seis e ampliado para conferir índices/limites novos, preservando a verificação de execução concorrente em conexões independentes.
+- Rodada definitiva em andamento: pnpm check, seguido de pnpm e2e somente se verde, em sequência. Logs TEMP/coordenafacil-block12-check-final.log e TEMP/coordenafacil-block12-e2e-full.log. Sem alterações funcionais após o checkpoint 3ef7048, além da atualização necessária do teste do modelo.
+- Testes definitivos aprovados: API 353, web 68 e shared 4 (425 no total), incluindo migration concorrente/índices/limites com extensões em public e extensions. Tipos e lint aprovados; build da PWA em andamento e e2e completo enfileirado após sucesso.
 
 Plano da revisão visual do Bloco 11 — Codex / GPT-6
 1. Registrar confirmação humana de funcionamento e pedido de menos informação simultânea para usuários mais velhos.
@@ -284,7 +315,7 @@ Verificação do Bloco 4 original
 | 10 | Aviso de possível duplicidade | ✅ código concluído; publicação e aparelho físico pendentes | Codex / GPT-6 | 2026-12-11 | `block-10-done` |
 | 11a | Spike da transcrição por voz | ⏭️ bancada preservada; avaliação por arquivos dispensada pelo humano em D-007 | Codex / GPT-6 | 2026-12-11 | |
 | 11b | Transcrição direta e sugestão de escrita (D-007) | ✅ funcionamento confirmado pelo humano; revisão visual testada, deploy pendente | Codex / GPT-6 | 2026-12-11 | `block-11-done` + `block-11-ux-done` |
-| 12 | Painel da coordenação | ⬜ | | | |
+| 12 | Painel da coordenação | ✅ código concluído; migration/deploy humanos pendentes | Codex / GPT-6 | 2026-12-12 | `block-12-done` |
 | 13 | LGPD, backups, métricas, ajuda e portão para dados reais | ⬜ | | | |
 
 Legenda: ⬜ não iniciado · 🟡 em andamento · ✅ concluído · ⏸️ aguardando o humano · ⏭️ pulado por decisão (anote o motivo)
@@ -325,10 +356,16 @@ O serviço audit/logAudit valida a estrutura e os metadados com Zod. Login, logo
 
 ### API
 
+O Bloco 12 acrescenta modules/dashboard e contratos shared/dashboard.ts: GET /api/dashboard, GET /api/dashboard/list?kind=...&page=..., GET /api/students/:id/timeline?page=... exigem dashboard.view (coordenação/direção). POST /api/dashboard/settings exige direção/CSRF e aceita repeatThreshold (1–100) e overdueDays (1–365). Os limites ficam na chave dashboard_limits, padrão 3/7. Agregados geram dashboard.view sem conteúdo/contagens em meta; listas/histórico auditam cada entidade devolvida e a leitura do aluno. Falha de auditoria bloqueia a resposta/reverte a configuração. Todas as consultas privadas continuam no-store, sem cache offline.
+
+Contadores e listas compartilham uma relação SQL; resposta usa repeatable read para consistência entre contagem/página. Ocorrências por situação não têm recorte temporal. Reincidência inclui qualquer situação pela data do fato em trinta dias do calendário escolar (hoje + 29 anteriores até agora), com N inclusivo; atestados usam created_at em sete dias (hoje + seis até agora). Graves não resolvidos alertam só após prazo estritamente maior em períodos de 24 horas desde created_at; sem responsável também exclui resolvidos. SIGE condicional inclui graves sem lançamento, inclusive resolvidos. Todos excluem removidos/retirados. Histórico usa UNION ALL de ocorrências por occurred_at e atestados por created_at, ordenado por data/id/tipo, vinte por página; não leva relato, observações ou anexos. Migration 0005 acrescenta três índices parciais (data de ocorrência ativa, tipo/data de grave pendente, data de cadastro de atestado ativo) e limites ausentes, preservando dados/configurações. Não há dependência nova.
+
 O Bloco 4 registra os módulos occurrences e students. GET /api/students/lookup expõe somente id, nome e turma atual, com turmas e recentes. POST /api/students/search recebe q no corpo, com 2 a 200 caracteres, e devolve até 20 alunos mínimos com auditoria de leitura. Todos os papéis podem ler esses dados mínimos. Ocorrências têm opções, criação idempotente, lista paginada de 50 itens, detalhe, correção, assumir para a conta atual, data de retorno, anotação, estados e exclusão lógica. SIGE começa desligado e somente a direção muda a configuração. O README descreve as rotas e entradas. Listas auditam cada ocorrência devolvida; leituras e alterações compartilham a transação com a auditoria. A repetição concorrente de criação serializa pelo id; alterações e checagens por recurso usam FOR UPDATE.
 `GET /health` é público. GET /api/public/config é público e informa somente o ambiente. O login POST /api/auth/login é público com cabeçalho CSRF. GET /api/auth/me, POST /api/auth/logout e POST /api/auth/password exigem sessão. GET e POST /api/users, POST /api/users/:id/deactivate e POST /api/users/:id/password-reset exigem direção. Todos os POSTs exigem CSRF. Rota API desconhecida exige sessão e então devolve NOT_FOUND. O README contém os corpos de entrada e um exemplo completo em PowerShell.
 
 ### Interface
+
+O painel /painel tem números grandes, dois grupos de contadores e links para /painel/:kind. O início de gestores mantém cinco cartões (registro, painel, alunos, atestados, documentos) e oferece acompanhamento/retornos como links secundários. /alunos/:id/historico agora mostra ocorrências e atestados juntos, sem repetir identificação/link para o próprio histórico em cada linha. Listas têm vinte itens/página e abrem o detalhe protegido. Limites dos alertas ficam recolhidos e disponíveis só à direção. Mudar grupo/aluno remonta a página e reinicia a paginação; outra conta descarta os dados em memória. O painel exige internet.
 
 O Bloco 4 acrescenta /ocorrencias/nova, /ocorrencias, /ocorrencias/:id, /ocorrencias/:id/corrigir, /meus-retornos e /alunos/:id/historico. O assistente mantém o id UUIDv7 e os dados do envio em memória para repetir a criação com segurança após resposta incerta. Horários e atalhos de retorno usam o fuso informado pelo servidor, com validação de datas locais inexistentes. A leitura sensível fica no estado da página montada, sem persistência ou cache compartilhado entre contas. O início habilita registrar e consultar para professores e adiciona registro, acompanhamento e retornos para gestores, mantendo o limite de cinco cartões.
 React Router também controla /entrar, /trocar-senha, /, /sem-permissao e a página não encontrada. Os cartões futuros permanecem desabilitados e identificados. A rota /usuarios verifica a permissão e mostra a página de acesso negado para os demais papéis. A gestão visual de usuários será construída na etapa correspondente.
@@ -484,6 +521,11 @@ Decisões grandes ganham arquivo próprio em `docs/adr/NNNN-titulo.md`.
 
 ## 7. Pendências do humano (fora do código)
 
+**Bloco 12:**
+- [ ] Aplicar migration 0005 com `node --env-file=.env.demo scripts/database.ts migrate`, usando o mesmo arquivo local de configuração da demonstração (ou `.env` se esse for o nome existente). Não enviar/alterar segredos. Índices e limites iniciais preservam dados e ajustes existentes.
+- [ ] Publicar a main no Render com Manual Deploy → Deploy latest commit e atualizar a PWA após salvar formulários. Sem env/chave/bucket novos.
+- [ ] Conferir painel → número/lista, limites pela direção e aluno → histórico com ocorrências/atestados; repetir em aparelho físico com dados fictícios. O painel precisa de internet. Roteiro em docs/deploy.md.
+
 **Revisão do Bloco 4:** nenhuma pendência humana. A entrada manual foi adiada. A busca automática e a remoção de repetições estão implementadas e testadas.
 
 **Bloco 5:** publicação e validação concluídas. Aplicar a primeira avaliação com participantes pelo roteiro de docs/AVALIACAO.md. O humano confirmou internet instável em 11/12 e autorizou o Bloco 9. Não enviar segredos pela conversa.
@@ -532,6 +574,15 @@ Decisões grandes ganham arquivo próprio em `docs/adr/NNNN-titulo.md`.
 ---
 
 ## 8. Diário (entrada mais recente no topo)
+
+### 2026-12-12 — Bloco 12 concluído — Codex / GPT-6
+
+- **Feito:** painel simples de coordenação/direção com situações, alunos com N ocorrências em trinta dias, graves pendentes além do prazo, casos sem responsável, atestados registrados em sete dias e SIGE condicional. Contadores e listas compartilham SQL, com paginação de vinte e visão consistente por transação. Configuração 3/7 padrão, editável pela direção. Histórico do aluno mistura ocorrências pela data do fato e atestados pela data de registro, sem relato/notas/anexo na lista.
+- **Segurança:** quatro novas rotas com matriz completa de sessão/papéis/CSRF; professor/secretaria recebem 403 no painel/histórico. Auditoria de agregados, itens e alterações na mesma transação, sem PII em meta/logs/URLs. Falha de auditoria bloqueia dados/reverte limites. Sem cache offline dos resultados.
+- **Banco:** migration 0005 cria três índices parciais e adiciona limites somente quando ausentes. Seeds preservam ajustes. Seis migrations verificadas em execução concorrente e com extensões em public/extensions; catorze tabelas/RLS existentes preservadas. Nenhuma dependência nova.
+- **Testes:** pnpm check passou com 425 testes (353 API, 68 web, quatro shared), tipos/lint/build; pnpm e2e passou com 55/55 em 5,6 min. Cinco e2e novos cobrem painel/listas, limites/SIGE, histórico, teclado, axe e bloqueio de papéis. Capturas finais desktop e 390 px/200% revisadas, sem rolagem horizontal. Audit sem vulnerabilidades. Testes locais, sem Supabase/Groq real ou validação do site publicado.
+- **Correções durante o bloco:** timestamps de SQL bruto convertidos explicitamente; expectativa de migrations ampliada de cinco para seis com índices/limites verificados. PWA fria demorou na primeira compilação e a rodada inicial de browser teve timeout; reexecuções passaram sem elevar tempos, pular testes ou enfraquecer asserções.
+- **Como testar:** coordenação → painel → número/lista; direção → Limites dos alertas → salvar; aluno → Ver histórico do aluno → abrir ocorrência e atestado. Roteiro e comando da migration em docs/deploy.md. Sem desvios do blueprint; migration/deploy e aparelho físico permanecem passos humanos. Bloco 13 não iniciado.
 
 ### 2026-12-11 — Revisão visual de voz e escrita concluída — Codex / GPT-6
 
