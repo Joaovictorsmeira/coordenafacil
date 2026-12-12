@@ -491,11 +491,79 @@ dialog::backdrop {
 .task-card .choices {
   margin-bottom: 1.7rem;
 }
-.assistant-panel {
-  border-block: 0.08rem solid var(--line);
-  padding-block: 1rem;
-  margin-block: 1.5rem;
+.occurrence-description {
+  margin-block: 1rem;
   min-width: 0;
+}
+.occurrence-description > .field {
+  margin-bottom: 0.4rem;
+}
+.field-label-actions,
+.description-tools,
+.description-progress {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.field-label-actions > label {
+  flex: 1 1 12rem;
+}
+.voice-button {
+  padding: 0.5rem 0.8rem;
+}
+.voice-button svg {
+  width: 1.1em;
+  height: 1.1em;
+  flex-shrink: 0;
+}
+.description-tools .field-hint {
+  margin: 0;
+  flex: 1 1 15rem;
+}
+.description-tools > .button {
+  padding-inline: 0;
+  text-align: left;
+}
+.assistant-review {
+  padding: clamp(0.85rem, 3vw, 1.3rem);
+}
+:where(.assistant-review)[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  overflow: hidden;
+}
+.assistant-review h2 {
+  margin: 0;
+  font-size: 1.3rem;
+  line-height: 1.2;
+  flex-shrink: 0;
+}
+:where(.assistant-review) > .dialog-content {
+  overflow-y: auto;
+  min-height: 0;
+  padding: 0.3rem;
+}
+:where(.assistant-review) > .actions {
+  flex-shrink: 0;
+}
+:where(.assistant-review) .field textarea {
+  min-height: 5.5rem;
+}
+:where(.assistant-review) .field > label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+:where(.assistant-review) .actions > .button {
+  flex: 1 1 10rem;
+  padding: 0.45rem 0.6rem;
 }
 .student-search {
   margin-bottom: 1.7rem;

@@ -9,18 +9,35 @@
 ## 1. Estado atual (sobrescreva a cada sessão)
 
 - **Último bloco concluído:** 11 — voz direta e sugestão de escrita na demonstração, revisão D-007.
-- **Bloco atual:** nenhum em execução; aguardando configuração da chave e teste natural no formulário pelo humano.
+- **Bloco atual:** revisão visual do Bloco 11 autorizada após o humano confirmar que voz e IA funcionaram; reduzir a interface junto ao relato e mostrar correção em janela de aprovação.
 - **Última tag:** `block-11-done` (todas as tags anteriores preservadas; nenhuma tag de avaliação empírica do 11a foi criada).
 - **Último checkpoint de implementação:** `d87777b` (gravação direta, Groq, revisão de escrita, permissões, testes e D-007).
 - **Saúde:** `pnpm check` passou com 409 testes (API 337, web 68, shared 4), tipos, lint/formatação e builds; `pnpm e2e` passou com todos os 49 cenários em 5,7 min. Os quatro novos usam captura real de navegador com microfone simulado e provedor HTTP falso. Audit sem vulnerabilidades; nenhum segredo/cota real usado. Captura a 390 px/200% revisada, sem rolagem horizontal, e axe aprovado. Scan do dist sem configuração/chave, endpoint Groq direto, chaves de teste ou binários áudio/modelo/WASM. Bancada 11a opcional fora do build; nenhuma validação da conta Groq real ou do site publicado nesta sessão.
-- **Próximo passo:** humano cria chave Groq Free, configura GROQ_API_KEY no Render, publica a main, atualiza a PWA e habilita Voz e escrita com IA pela direção, conforme docs/deploy.md. Testar diretamente no passo 2 com relato fictício, sem importar arquivos. Sem migration/bucket; conta/cota e qualidade real ainda precisam dessa validação. A parada da bancada foi dispensada em D-007, sem inventar medição ausente. Próximo bloco 12 (painel da coordenação), somente após autorização; não iniciado. Logs TEMP/coordenafacil-block11-check.log e TEMP/coordenafacil-block11-e2e-full.log.
+- **Próximo passo:** simplificar o campo de relato conforme pedido humano: um botão Falar relato, opção discreta de melhorar só quando houver texto e sugestão editável em janela de aprovação. A lógica/rotas existentes funcionaram no teste relatado pelo humano. Validar teclado, fechamento/foco, fidelidade dos estados e layout ampliado; rodar check/e2e/audit e enviar a revisão. Sem nova chave/env/migration. Não iniciar Bloco 12.
 - **Ambiente local:** Docker Desktop 4.101.0 com Docker Engine 29.10.1. O PostgreSQL 17 aceita conexões independentes nos bancos de desenvolvimento e de teste.
 
 ### Em andamento (checkpoints da sessão atual)
 
 > Atualize em cada checkpoint. Se a cota acabar, a outra ferramenta continua daqui.
 
-Plano da revisão do Bloco 11 — Codex / GPT-6
+Plano da revisão visual do Bloco 11 — Codex / GPT-6
+1. Registrar confirmação humana de funcionamento e pedido de menos informação simultânea para usuários mais velhos.
+2. Integrar Falar relato (ícone e texto) ao campo existente, com um único botão principal de voz e estados contextuais parar/aguardar/cancelar.
+3. Mostrar Melhorar escrita discretamente só depois de haver texto, mantendo a possibilidade para relato digitado.
+4. Mover a sugestão para janela acessível, editável, com usar/manter, Escape e retorno de foco; preservar bloqueio de resposta antiga e limites existentes.
+5. Encurtar avisos visuais sem retirar informação sobre processamento externo; remover título/painel separado e mensagens repetidas.
+6. Atualizar cenários existentes de voz/erro/cancelamento e acrescentar navegação da janela por teclado, capturas móvel/desktop e axe.
+7. Rodar check/e2e/audit e revisar capturas, atualizar documentação e integrar/enviar com tag adicional block-11-ux-done, sem alterar a tag original.
+8. Finalizar a revisão, sem mudar API/provedor, permissões, dados coletados ou iniciar outro bloco.
+
+Checkpoint da interface compacta — Codex / GPT-6
+- Campo de relato reúne Falar relato com ícone/texto e estados de voz; painel/título separado removidos. Melhorar escrita só aparece após texto digitado/ditado; aviso externo permanece curto e visível. Relato manual continua disponível sem configurar IA.
+- Sugestão passa a ConfirmDialog acessível, editável, com Usar este texto/Manter meu texto, Escape e retorno ao campo. Resposta antiga segue bloqueada. Conteúdo rola no celular ampliado e ações ficam visíveis; label do texto continua acessível sem repetir o título visual.
+- Cinco e2e direcionados passaram, incluindo os quatro anteriores e o novo de teclado/fechamento/foco. Capturas de campo desktop/celular e janela ampliada revisadas; axe aprovado. Adicionadas verificações explícitas de botões no viewport para a rodada completa.
+- A primeira rodada paralela gerou timeout num teste de datas já existente e no início de login; reexecutar suites pesadas sequencialmente, sem elevar tempos ou remover verificações. A rodada de navegador também encontrou o rótulo genérico Cancelar na janela; corrigido para Manter meu texto. O teste de saída aguarda o desmontar da rota e confirma tracks encerrados, evitando leitura anterior ao cleanup assíncrono.
+- Tipos web/build e audit aprovados. Próximos comandos: pnpm check, depois pnpm e2e completo (50 cenários), em sequência. Nenhuma alteração de API, provedor, chave/env, permissões ou migrations. O humano confirmou uso da versão funcional anterior; revisão atual só aguarda deploy após checks/envio.
+
+Histórico da revisão funcional do Bloco 11 — Codex / GPT-6
 1. O humano rejeitou gravações/importação de arquivos e mandou implementar o uso direto; em seguida pediu API de IA gratuita. Essa instrução substitui a parada da bancada e autoriza revisar o plano sem nova confirmação.
 2. Integrar Groq Free para demonstração: Whisper large v3 turbo para voz e gpt-oss-20b para texto; chave somente no servidor, sem SDK/serviço pago novo.
 3. Gravar pelo microfone no passo 2 da ocorrência, com parar/cancelar, limite de sessenta segundos, descarte em memória e mensagens claras de permissão/falta de microfone.
@@ -487,6 +504,7 @@ Decisões grandes ganham arquivo próprio em `docs/adr/NNNN-titulo.md`.
 
 **Bloco 11:**
 - O humano dispensou a avaliação do 11a por arquivos; não pedir as vinte gravações novamente como condição. Bancada opcional preservada. Decisão D-007/ADR 0001 autoriza a implementação direta.
+- [x] O humano confirmou que a versão publicada ficou funcionando perfeitamente e pediu somente simplificação visual. Confirmação humana de configuração/ativação e uso, sem leitura de segredo ou chamada remota pela ferramenta nesta revisão.
 - [ ] Criar conta Groq Free e chave; adicionar GROQ_API_KEY somente no Environment do Render (ou .env local), sem colar o segredo na conversa/Git. Manter plano gratuito e seus limites.
 - [ ] Publicar a main e atualizar a PWA; habilitar Voz e escrita com IA pela direção em Acompanhar ocorrências. Sem migration ou bucket.
 - [ ] Testar relato fictício diretamente no formulário: Ditar relato → Parar e escrever; ou digitar → Melhorar escrita → usar/manter original. Microfone físico é necessário só para voz. Validar qualidade factual e compatibilidade no aparelho real, sem importar arquivos. A Groq real não foi acessada nos testes.

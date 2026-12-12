@@ -1,32 +1,30 @@
 export const ptBR = {
   occurrenceAssistant: {
     title: "Voz e escrita com IA",
-    externalNotice:
-      "Ao usar a IA, o áudio ou texto deste relato será enviado à Groq. Use somente exemplos fictícios nesta demonstração. Confira o resultado antes de salvar.",
-    start: "Ditar relato",
+    externalNotice: "Use só o necessário. Áudio e texto da IA são enviados à Groq.",
+    start: "Falar relato",
     asking: "Permita o microfone no navegador para começar.",
     recording: (seconds: number) => `Ouvindo: ${seconds} segundos. Limite de 60 segundos.`,
     transcribing: "Transformando sua fala em texto…",
-    stop: "Parar e escrever",
+    stop: "Parar gravação",
     cancel: "Cancelar",
     improve: "Melhorar escrita",
     improving: "Preparando uma sugestão de escrita…",
-    reviewVoice:
-      "Sua fala foi acrescentada ao relato. Confira o que foi escrito antes de continuar.",
+    reviewVoice: "Texto pronto. Você pode editar ou melhorar a escrita.",
     unsupported:
       "Este navegador não oferece gravação compatível. Digite o relato; você ainda pode usar Melhorar escrita. Se usar o microfone do teclado, ele pode processar sua voz por outro serviço.",
     offline:
       "A IA precisa de internet. Você pode continuar digitando e guardar o registro normalmente.",
     tooLong:
       "O texto ultrapassou o limite de 5.000 caracteres. Revise a sugestão sem perder o relato já digitado.",
-    suggestion: "Sugestão da IA — revise e edite",
-    checkFacts:
-      "Confira especialmente nomes, ações, horários e palavras como não. A IA pode mudar o sentido por engano.",
+    reviewTitle: "Confira a sugestão",
+    suggestion: "Texto sugerido",
+    checkFacts: "Confira se a IA manteve o que aconteceu.",
     sourceChanged:
       "Você alterou o relato enquanto a IA respondia. Suas alterações foram mantidas. Gere outra sugestão para usar a versão atual.",
     apply: "Usar este texto",
     keepOriginal: "Manter meu texto",
-    applied: "Sugestão aplicada ao relato. Você ainda pode editar antes de salvar.",
+    applied: "Texto atualizado. Você ainda pode editar.",
     settingsHelp:
       "Permite ditar relatos e pedir sugestões de escrita. Requer internet e envia áudio ou texto à Groq. Disponível nesta demonstração somente com dados fictícios.",
     notConfigured:
