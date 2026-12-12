@@ -377,6 +377,8 @@ Registre a decisão revisada e suas limitações em `docs/adr/0001-transcricao.m
 
 **Objetivo:** alertas e números para quem acompanha vários casos. ("Meus retornos" já existe desde o Bloco 4.)
 
+**Concluído em 12/12/2026:** /painel e listas de vinte itens, limites 3/7 em settings configuráveis pela direção, SQL compartilhado entre contagem/lista, migration 0005 com índices e histórico unificado em /alunos/:id/historico. Regras de calendário, prazo estrito e escopo dos alertas documentados no BLUEPRINT/README. Check com 425 testes e 55 e2e aprovados; matriz completa, limites/fuso, contadores/listas, falha de auditoria, paginação e axe cobertos. Migration/deploy e verificação em aparelho físico seguem o roteiro humano de docs/deploy.md.
+
 **Entregas**
 - Painel (coordenação/direção) com **contadores e listas simples**, cada um levando à lista filtrada:
   - ocorrências por status;

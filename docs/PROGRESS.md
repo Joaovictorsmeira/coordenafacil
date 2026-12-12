@@ -8,17 +8,23 @@
 
 ## 1. Estado atual (sobrescreva a cada sessão)
 
-- **Último bloco concluído:** 11 — voz direta e sugestão de escrita na demonstração, revisão D-007.
-- **Bloco atual:** 12 — painel da coordenação, autorizado pelo humano em 12/12/2026.
-- **Última tag:** `block-11-ux-done` (tag original block-11-done e todas as anteriores preservadas).
-- **Último checkpoint de implementação:** `75d91b0` (campo compacto, microfone junto ao label e revisão de escrita em janela acessível).
-- **Saúde:** `pnpm check` passou com 409 testes (API 337, web 68, shared 4), tipos, lint/formatação e builds; `pnpm e2e` passou com todos os 50 cenários em 5,3 min, incluindo os cinco da assistência. Teclado/Escape/foco, aprovação editável, resposta atrasada, voz/cancelamento e falta de suporte/permissão aprovados; botões inteiros no viewport a 390 px/200%, sem rolagem horizontal, e axe aprovado. Capturas finais de campo desktop/celular e janela ampliada revisadas. Audit sem vulnerabilidades; testes locais com microfone/provedor fictícios, sem segredo/cota real. Funcionamento da versão funcional anterior confirmado pelo humano; esta revisão não fez chamada à Groq real ou ao site publicado.
-- **Próximo passo:** humano publica a main no Render com Manual Deploy → Deploy latest commit e atualiza a PWA após salvar o que estiver preenchendo. Conferir Falar relato junto ao campo, Melhorar escrita só com texto e janela de usar/manter. Manter chave, habilitação e configuração existentes; sem migration/env novo. Próximo bloco 12 somente após autorização, não iniciado. Logs TEMP/coordenafacil-block11-ux-check-final.log e TEMP/coordenafacil-block11-ux-e2e-full.log.
+- **Último bloco concluído:** 12 — painel da coordenação e histórico unificado.
+- **Bloco atual:** nenhum em execução; Bloco 12 concluído, aguardando migration/deploy humanos.
+- **Última tag:** `block-12-done` (tags anteriores preservadas).
+- **Último checkpoint de implementação:** `b237429` (painel/histórico em 66fd540, espaçamento/documentação em 3ef7048 e testes da migration).
+- **Saúde:** pnpm check definitivo aprovado com 425 testes (API 353, web 68, shared 4), tipos, lint e builds. pnpm e2e completo aprovado com 55/55 em 5,6 min, incluindo todos os cinquenta anteriores e os cinco novos do painel. Audit sem vulnerabilidades. Capturas desktop/390 px com 200% revisadas; palavra inteira nos contadores após ajuste de padding, sem rolagem horizontal, axe aprovado. Testes exclusivamente em PostgreSQL local com dados fictícios; nenhuma chamada ao Supabase/Groq/site publicado.
+- **Próximo passo:** humano aplica migration 0005 com o arquivo local já usado na demonstração, depois Manual Deploy → Deploy latest commit e atualização da PWA. Conferir painel/listas e histórico unificado. Sem env/chave/bucket novos. Bloco 13 somente após nova autorização; não iniciado. Logs TEMP/coordenafacil-block12-check-final.log e TEMP/coordenafacil-block12-e2e-full.log.
 - **Ambiente local:** Docker Desktop 4.101.0 com Docker Engine 29.10.1. O PostgreSQL 17 aceita conexões independentes nos bancos de desenvolvimento e de teste.
 
 ### Em andamento (checkpoints da sessão atual)
 
 > Atualize em cada checkpoint. Se a cota acabar, a outra ferramenta continua daqui.
+
+Fechamento do Bloco 12 — Codex / GPT-6
+- Painel, listas de vinte itens, configuração pela direção e histórico unificado concluídos. Política central restringe painel/histórico à coordenação/direção; atestados/cadastros da secretaria continuam nos acessos existentes. Leituras e configuração são auditadas na mesma transação, sem conteúdo no log. Nenhuma dependência nova ou desvio do blueprint.
+- Check definitivo aprovado: 425 testes, tipos/lint/build. E2E completo aprovado: 55/55 em 5,6 min, com os cinquenta anteriores preservados e cinco novos. Audit sem vulnerabilidades; capturas finais desktop e 390 px/200% revisadas, sem rolagem horizontal, axe/teclado aprovados. Provedores/dados fictícios, banco exclusivamente local.
+- Primeira rodada detectou conversão necessária dos timestamps SQL, corrigida com regressão verde; primeira suíte completa detectou contagem antiga de cinco migrations, atualizada para seis e ampliada com índices/limites. Timeout inicial de navegador/PWA fria não reapareceu nas rodadas direcionada e completa, sem elevar prazos ou reduzir asserções.
+- Checkpoints 66fd540, 3ef7048 e b237429 preservam implementação, espaçamento/documentação e testes da migration. Fechamento com merge sem fast-forward/tag block-12-done e envio pela autorização persistente. Publicação humana: migration 0005, deploy da main e atualização da PWA, sem chave/env/bucket novo. Parar neste bloco; Bloco 13 não iniciado.
 
 Plano do Bloco 12 — Codex / GPT-6
 1. Criar painel exclusivo de coordenação/direção com contadores e listas paginadas, sem gráficos.
@@ -309,7 +315,7 @@ Verificação do Bloco 4 original
 | 10 | Aviso de possível duplicidade | ✅ código concluído; publicação e aparelho físico pendentes | Codex / GPT-6 | 2026-12-11 | `block-10-done` |
 | 11a | Spike da transcrição por voz | ⏭️ bancada preservada; avaliação por arquivos dispensada pelo humano em D-007 | Codex / GPT-6 | 2026-12-11 | |
 | 11b | Transcrição direta e sugestão de escrita (D-007) | ✅ funcionamento confirmado pelo humano; revisão visual testada, deploy pendente | Codex / GPT-6 | 2026-12-11 | `block-11-done` + `block-11-ux-done` |
-| 12 | Painel da coordenação | 🟡 implementação e testes em andamento | Codex / GPT-6 | 2026-12-12 | |
+| 12 | Painel da coordenação | ✅ código concluído; migration/deploy humanos pendentes | Codex / GPT-6 | 2026-12-12 | `block-12-done` |
 | 13 | LGPD, backups, métricas, ajuda e portão para dados reais | ⬜ | | | |
 
 Legenda: ⬜ não iniciado · 🟡 em andamento · ✅ concluído · ⏸️ aguardando o humano · ⏭️ pulado por decisão (anote o motivo)
@@ -515,6 +521,11 @@ Decisões grandes ganham arquivo próprio em `docs/adr/NNNN-titulo.md`.
 
 ## 7. Pendências do humano (fora do código)
 
+**Bloco 12:**
+- [ ] Aplicar migration 0005 com `node --env-file=.env.demo scripts/database.ts migrate`, usando o mesmo arquivo local de configuração da demonstração (ou `.env` se esse for o nome existente). Não enviar/alterar segredos. Índices e limites iniciais preservam dados e ajustes existentes.
+- [ ] Publicar a main no Render com Manual Deploy → Deploy latest commit e atualizar a PWA após salvar formulários. Sem env/chave/bucket novos.
+- [ ] Conferir painel → número/lista, limites pela direção e aluno → histórico com ocorrências/atestados; repetir em aparelho físico com dados fictícios. O painel precisa de internet. Roteiro em docs/deploy.md.
+
 **Revisão do Bloco 4:** nenhuma pendência humana. A entrada manual foi adiada. A busca automática e a remoção de repetições estão implementadas e testadas.
 
 **Bloco 5:** publicação e validação concluídas. Aplicar a primeira avaliação com participantes pelo roteiro de docs/AVALIACAO.md. O humano confirmou internet instável em 11/12 e autorizou o Bloco 9. Não enviar segredos pela conversa.
@@ -563,6 +574,15 @@ Decisões grandes ganham arquivo próprio em `docs/adr/NNNN-titulo.md`.
 ---
 
 ## 8. Diário (entrada mais recente no topo)
+
+### 2026-12-12 — Bloco 12 concluído — Codex / GPT-6
+
+- **Feito:** painel simples de coordenação/direção com situações, alunos com N ocorrências em trinta dias, graves pendentes além do prazo, casos sem responsável, atestados registrados em sete dias e SIGE condicional. Contadores e listas compartilham SQL, com paginação de vinte e visão consistente por transação. Configuração 3/7 padrão, editável pela direção. Histórico do aluno mistura ocorrências pela data do fato e atestados pela data de registro, sem relato/notas/anexo na lista.
+- **Segurança:** quatro novas rotas com matriz completa de sessão/papéis/CSRF; professor/secretaria recebem 403 no painel/histórico. Auditoria de agregados, itens e alterações na mesma transação, sem PII em meta/logs/URLs. Falha de auditoria bloqueia dados/reverte limites. Sem cache offline dos resultados.
+- **Banco:** migration 0005 cria três índices parciais e adiciona limites somente quando ausentes. Seeds preservam ajustes. Seis migrations verificadas em execução concorrente e com extensões em public/extensions; catorze tabelas/RLS existentes preservadas. Nenhuma dependência nova.
+- **Testes:** pnpm check passou com 425 testes (353 API, 68 web, quatro shared), tipos/lint/build; pnpm e2e passou com 55/55 em 5,6 min. Cinco e2e novos cobrem painel/listas, limites/SIGE, histórico, teclado, axe e bloqueio de papéis. Capturas finais desktop e 390 px/200% revisadas, sem rolagem horizontal. Audit sem vulnerabilidades. Testes locais, sem Supabase/Groq real ou validação do site publicado.
+- **Correções durante o bloco:** timestamps de SQL bruto convertidos explicitamente; expectativa de migrations ampliada de cinco para seis com índices/limites verificados. PWA fria demorou na primeira compilação e a rodada inicial de browser teve timeout; reexecuções passaram sem elevar tempos, pular testes ou enfraquecer asserções.
+- **Como testar:** coordenação → painel → número/lista; direção → Limites dos alertas → salvar; aluno → Ver histórico do aluno → abrir ocorrência e atestado. Roteiro e comando da migration em docs/deploy.md. Sem desvios do blueprint; migration/deploy e aparelho físico permanecem passos humanos. Bloco 13 não iniciado.
 
 ### 2026-12-11 — Revisão visual de voz e escrita concluída — Codex / GPT-6
 

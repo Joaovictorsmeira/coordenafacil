@@ -1,5 +1,7 @@
 # Revisão de interface do CoordenaFácil
 
+Revisão do Bloco 12: painel exclusivo de coordenação/direção com números grandes em dois grupos, sem gráficos. Cada cartão abre uma lista de vinte itens por página; os limites ficam recolhidos para a direção. O início preserva cinco cartões principais e os atalhos secundários de acompanhamento/retornos. Histórico mistura ocorrências e atestados, sem repetir o nome do aluno/link para o próprio histórico em cada linha. Cinco novos cenários verificam teclado, contadores/listas, persistência de limites, SIGE condicional, abertura dos detalhes e acesso negado. Axe sem violações sérias/críticas nas telas verificadas. Capturas desktop e 390 px com texto a 200% revisadas: sem rolagem horizontal e sem quebra desnecessária da palavra acompanhamento nos cartões. Teste em aparelho físico/publicação permanece humano.
+
 Use esta lista ao criar ou alterar uma tela. Os princípios vêm do BLUEPRINT, seção 4. A revisão do Bloco 3 cobre login, troca de senha, início, acesso negado, página não encontrada e recuperação da conexão.
 
 A revisão concluída do Bloco 4 inclui o assistente de três passos, busca com resultados mínimos, confirmação de registro, listas, detalhe e linha do tempo, correção, histórico e meus retornos. Os 14 testes de navegador verificam essas telas com axe, o fluxo completo e a contagem de telas e interações do professor. A busca foi verificada com acentos, erro de digitação, falha de conexão e cancelamento ao editar o nome. A exclusão lógica pede confirmação com o verbo “Sim, excluir”.
