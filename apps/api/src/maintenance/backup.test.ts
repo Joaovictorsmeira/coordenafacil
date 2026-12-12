@@ -70,70 +70,58 @@ describe("encrypted database and file backups", () => {
     await fixture.db
       .insert(occurrenceTypes)
       .values({ id: typeId, name: "Tipo fictício para recuperação", severity: "attention" });
-    await fixture.db
-      .insert(occurrences)
-      .values({
-        id: caseId,
-        studentId,
-        typeId,
-        occurredAt: new Date(),
-        createdBy: actor,
-        description: "Relato fictício completo para conferir a recuperação.",
-      });
-    await fixture.db
-      .insert(occurrenceNotes)
-      .values({
-        occurrenceId: caseId,
-        authorId: actor,
-        text: "Anotação fictícia para conferir a recuperação.",
-      });
-    await fixture.db
-      .insert(medicalCertificates)
-      .values({
-        id: randomUUID(),
-        studentId,
-        startDate: "2026-01-01",
-        endDate: "2026-01-02",
-        registeredBy: actor,
-        fileId,
-        requestDigest: "fixture-only",
-      });
-    await fixture.db
-      .insert(issuedDocuments)
-      .values({
-        id: randomUUID(),
-        studentId,
-        kind: "enrollment_declaration",
-        issuedBy: actor,
-        issuedAt: new Date(),
-        verificationCode: randomUUID().replaceAll("-", ""),
-        requestDigest: "fixture-only",
-        payload: {
-          body: "Documento fictício de ensaio.",
-          studentName: "Aluno fictício",
-          school: { name: "Escola fictícia" },
-        },
-      });
+    await fixture.db.insert(occurrences).values({
+      id: caseId,
+      studentId,
+      typeId,
+      occurredAt: new Date(),
+      createdBy: actor,
+      description: "Relato fictício completo para conferir a recuperação.",
+    });
+    await fixture.db.insert(occurrenceNotes).values({
+      occurrenceId: caseId,
+      authorId: actor,
+      text: "Anotação fictícia para conferir a recuperação.",
+    });
+    await fixture.db.insert(medicalCertificates).values({
+      id: randomUUID(),
+      studentId,
+      startDate: "2026-01-01",
+      endDate: "2026-01-02",
+      registeredBy: actor,
+      fileId,
+      requestDigest: "fixture-only",
+    });
+    await fixture.db.insert(issuedDocuments).values({
+      id: randomUUID(),
+      studentId,
+      kind: "enrollment_declaration",
+      issuedBy: actor,
+      issuedAt: new Date(),
+      verificationCode: randomUUID().replaceAll("-", ""),
+      requestDigest: "fixture-only",
+      payload: {
+        body: "Documento fictício de ensaio.",
+        studentName: "Aluno fictício",
+        school: { name: "Escola fictícia" },
+      },
+    });
     await fixture.db
       .insert(schoolClasses)
       .values({ id: classId, name: "Turma fictícia", year: 2026, shift: "morning" });
     await fixture.db.insert(enrollments).values({ studentId, classId, startDate: "2026-01-01" });
-    await fixture.db
-      .insert(auditLog)
-      .values({
-        actorId: actor,
-        action: "student.view",
-        entityType: "student",
-        entityId: studentId,
-      });
-    await fixture.db
-      .insert(usageMetrics)
-      .values({
-        event: "occurrence.completed",
-        role: "direction",
-        durationMs: 1200,
-        offline: false,
-      });
+    await fixture.db.insert(auditLog).values({
+      actorId: actor,
+      action: "student.view",
+      entityType: "student",
+      entityId: studentId,
+    });
+    await fixture.db.insert(usageMetrics).values({
+      event: "occurrence.completed",
+      role: "direction",
+      durationMs: 1200,
+      offline: false,
+    });
     await new LocalBackupStorage(join(directory, "source-files")).put(
       { group: "certificates", key: fileKey, mime: "application/pdf" },
       image,
