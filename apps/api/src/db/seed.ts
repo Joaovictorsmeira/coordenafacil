@@ -55,6 +55,7 @@ export async function seedReference(db: Database) {
         { key: "certificate_attachment_enabled", value: false },
         { key: "dictation_enabled", value: false },
         { key: "dashboard_limits", value: { repeatThreshold: 3, overdueDays: 7 } },
+        { key: "retention", value: { enabled: false, days: null } },
       ])
       .onConflictDoNothing();
   });

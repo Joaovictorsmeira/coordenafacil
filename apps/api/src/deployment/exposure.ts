@@ -15,6 +15,8 @@ export const exposureTables = [
   ["issued_documents", "id"],
   ["medical_certificates", "id"],
   ["files", "id"],
+  ["usage_metrics", "id"],
+  ["storage_deletions", "key"],
 ] as const;
 export class ExposureError extends Error {
   code: string;

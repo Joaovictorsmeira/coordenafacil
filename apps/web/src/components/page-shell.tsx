@@ -5,6 +5,7 @@ import { useSession } from "../lib/session.tsx";
 import { OfflineNotice } from "../offline/notice.tsx";
 import { offline } from "../offline/runtime.ts";
 import { errorMessage, ptBR } from "../strings/pt-BR.ts";
+import { ContextHelp } from "./context-help.tsx";
 import { Alert, Button, ConfirmDialog } from "./ui.tsx";
 
 export function FontControls() {
@@ -96,6 +97,7 @@ export function PageShell({ children }: { children: ReactNode }) {
       </header>
       <main id="main-content" className="content" tabIndex={-1}>
         {session && <OfflineNotice />}
+        <ContextHelp />
         <ConfirmDialog
           open={confirmLeave}
           title={ptBR.offline.leaveTitle}
@@ -115,6 +117,11 @@ export function PageShell({ children }: { children: ReactNode }) {
           </Alert>
         )}
         {children}
+        <p>
+          <Link className="text-link" to="/privacidade">
+            {ptBR.operations.privacy}
+          </Link>
+        </p>
       </main>
     </>
   );

@@ -8,17 +8,46 @@
 
 ## 1. Estado atual (sobrescreva a cada sessão)
 
-- **Último bloco concluído:** 12 — painel da coordenação e histórico unificado.
-- **Bloco atual:** nenhum em execução; Bloco 12 concluído, aguardando migration/deploy humanos.
-- **Última tag:** `block-12-done` (tags anteriores preservadas).
-- **Último checkpoint de implementação:** `b237429` (painel/histórico em 66fd540, espaçamento/documentação em 3ef7048 e testes da migration).
-- **Saúde:** pnpm check definitivo aprovado com 425 testes (API 353, web 68, shared 4), tipos, lint e builds. pnpm e2e completo aprovado com 55/55 em 5,6 min, incluindo todos os cinquenta anteriores e os cinco novos do painel. Audit sem vulnerabilidades. Capturas desktop/390 px com 200% revisadas; palavra inteira nos contadores após ajuste de padding, sem rolagem horizontal, axe aprovado. Testes exclusivamente em PostgreSQL local com dados fictícios; nenhuma chamada ao Supabase/Groq/site publicado.
-- **Próximo passo:** humano aplica migration 0005 com o arquivo local já usado na demonstração, depois Manual Deploy → Deploy latest commit e atualização da PWA. Conferir painel/listas e histórico unificado. Sem env/chave/bucket novos. Bloco 13 somente após nova autorização; não iniciado. Logs TEMP/coordenafacil-block12-check-final.log e TEMP/coordenafacil-block12-e2e-full.log.
+- **Último bloco concluído:** 13 — implementação técnica de direitos do titular, operação, métricas, ajuda e preparação do piloto.
+- **Bloco atual:** nenhum em execução; código do Bloco 13 concluído, publicação fictícia e portão real pendentes humanos.
+- **Última tag:** `block-13-done` (tags anteriores preservadas).
+- **Último checkpoint de implementação:** `bec590c` (Bloco 13 em b67f612; confirmação/remoção resiliente em b51c900; recuperação completa e validação em bec590c).
+- **Saúde:** pnpm check aprovado com 459 testes (API 387, web 68, shared 4), tipos/lint/build. pnpm e2e completo aprovado com 62/62 em 7,1 min, preservando os 55 anteriores e sete novos. Audit sem vulnerabilidades; wrappers shell aprovados por bash -n. Captura final da confirmação a 390 px/200% revisada, botões inteiros e texto rolável focável, axe/teclado aprovados. Backup/restore compara as dezesseis tabelas e o arquivo, preservando precisão de timestamps no PostgreSQL. Nenhum teste em Supabase/Groq real ou site publicado.
+- **Próximo passo:** humano aplica migration 0006 e publica a demonstração pela main no Render, atualiza a PWA e confere Administração/ajuda/direitos com dados fictícios. Para piloto real, cumprir docs/portao-dados-reais.md; autorizações, aviso/prazo, planos/regiões, papel mínimo no pooler e validação operacional permanecem humanos. Nenhum novo bloco iniciado ou liberação de dados reais realizada. Logs TEMP/coordenafacil-block13-check-final.log e TEMP/coordenafacil-block13-e2e-full.log.
 - **Ambiente local:** Docker Desktop 4.101.0 com Docker Engine 29.10.1. O PostgreSQL 17 aceita conexões independentes nos bancos de desenvolvimento e de teste.
 
 ### Em andamento (checkpoints da sessão atual)
 
 > Atualize em cada checkpoint. Se a cota acabar, a outra ferramenta continua daqui.
+
+Fechamento do Bloco 13 — Codex / GPT-6
+- Direitos da direção, retenção desligada por padrão, auditoria paginada, métricas mínimas/CSV, ajuda contextual, aviso jurídico em rascunho, backup/restore criptografado e roteiro de privilégio mínimo/piloto pagos concluídos. Dezesseis tabelas com RLS sem políticas, sete migrations; nenhuma dependência npm nova ou alteração do serviço demo/free para production.
+- pnpm check aprovado com 459 testes (387 API, 68 web e quatro shared), tipos/lint/build; pnpm e2e completo 62/62 aprovado em 7,1 min. Sete novos cenários e os 55 anteriores passaram, incluindo os quatro papéis, offline, voz/escrita, painel e direitos. Audit sem vulnerabilidades e bash -n aprovado. Captura final revisada: 390 px/200%, botões inteiros, conteúdo rolável focável e axe/teclado aprovados.
+- Backup/restore local reproduz dados relacionados das dezesseis tabelas e arquivo, RLS e auditoria. Pacote adulterado/chave errada/destino existente são recusados. Papel mínimo testado localmente, sem prova de viabilidade no Supabase; portão permanece pendente humano. A ferramenta não criou conta/plano/bucket nem leu segredos ou executou operação sobre dados reais.
+- b67f612, b51c900 e bec590c preservam os checkpoints. Fechamento com merge sem fast-forward, tag block-13-done e envio pela autorização persistente. Sem desvio de arquitetura; limites operacionais/ausência de gestão visual completa de contas e aprovações humanas estão documentados. Parar após este bloco; próximo passo é revisão/publicação fictícia e avaliação com a escola/orientador, não um Bloco 14 inventado.
+
+Checkpoint técnico do Bloco 13 — Codex / GPT-6
+- Migration 0006 acrescenta usage_metrics e storage_deletions, RLS/revogação pública, retenção desligada e bloqueios irreversíveis no banco. Direitos da direção exportam JSON/PDF com anexos, limpam identidade/textos/snapshots/matrículas e mantêm auditoria; falha externa fica em fila durável. Operações, auditoria e métricas têm catálogo/matriz completa de dez rotas. Dezoito testes novos de operações e sete de exposição passaram.
+- Backup/restore usam pg_dump/pg_restore 17, cópia dos objetos privados, envelope AES-256-GCM/scrypt, hashes, autenticação antes de tocar destinos, recusa de sobrescrita e janela de manutenção confirmada pelo operador. Ida/volta local passou com banco/arquivo, RLS e auditoria; chave errada/adulteração/overwrite recusados. Papel mínimo com BYPASSRLS testado localmente; viabilidade do Supabase marcada pendente, sem configurar serviço remoto.
+- UI de administração, exportação/anonimização, auditoria, retenção, métricas, ajuda por tela e aviso jurídico em rascunho implementados. Web: 68 testes aprovados. Telemetria só evento/papel/duração/offline/instante, sem aluno/texto/conta; envio opcional em memória, sem segunda fila persistente. Sete cenários e2e novos preparados, ainda não executados.
+- Documentos lgpd/portão/checklist/métricas/backup preparados com fontes oficiais verificadas; itens jurídicos/planos/região/pooler permanecem pendentes humanos. Template production pago separado preserva render.yaml demo. Próximo: tipos/lint, validar novos e2e, reforçar os testes de restauração/arquivo e fechar docs/deploy/README; depois suites completas sequenciais e audit.
+
+Checkpoint de validação do Bloco 13 — Codex / GPT-6
+- Implementação inicial salva em b67f612. Tipos e build passaram; cinco testes de manutenção (backup/restore/papel mínimo) e 68 web aprovados. APIs de operação e exposição aprovadas; teste de remoção externa repetida com 404 adicionado.
+- Sete novos e2e passaram, incluindo downloads JSON/PDF, anonimização/auditoria, retenção sem apagar, medição do fluxo e ajuda/privacidade nos quatro papéis. Ajuste posterior da janela manteve botões visíveis a 390 px/200%; axe identificou região rolável sem foco, corrigida com conteúdo focável e testada novamente: sete e2e aprovados em 45,6 s. A primeira execução fria parou antes do login; a seguinte detectou seletor ambíguo entre opção de filtro e linha da auditoria, corrigido por escopo. Nenhum prazo aumentado ou asserção reduzida.
+- Regressão vermelha reproduziu erro depois do commit ao consultar a fila externa; operação agora informa anonimização confirmada e conserva a pendência para nova tentativa. Limpeza trata até vinte objetos, com orçamento de trabalho e interrupção na primeira falha; cancelamento fica desabilitado durante operação irreversível. Vinte e sete testes direcionados de operações/storage/papel/runtime/render passaram após correções.
+- Próximo: revisão final de capturas, docs vivas/segurança e pnpm check, seguido de pnpm e2e completo (62) em sequência e audit. Portão jurídico/serviços publicados continuam pendentes humanos. Sem chamada à Groq/Supabase real, alteração de planos ou uso de dados reais.
+- Verificação completa: pnpm check aprovado com 459 testes (387 API, 68 web e quatro shared); vinte e cinco arquivos API aprovados, com restauração comparando os dados das dezesseis tabelas e o arquivo. Tipos/lint/build, audit sem vulnerabilidades e bash -n aprovados. E2E completo de 62 está em execução, sequencial após o check. Logs TEMP/coordenafacil-block13-check-final.log, TEMP/coordenafacil-block13-e2e-full.log e TEMP/coordenafacil-block13-audit.log. Formatação gerada das migrations e cadeias do teste de backup estabilizada sem desativar regras.
+
+Plano do Bloco 13 — Codex / GPT-6
+1. Implementar exportação JSON/PDF e anonimização auditada pela direção, removendo cópias em relatos, notas, documentos e anexos, com bloqueio de reidentificação.
+2. Criar retenção configurável desligada por padrão, prévia e execução explícita, sem definir prazo jurídico nem executar limpeza em dados publicados.
+3. Disponibilizar auditoria paginada com filtros e métricas mínimas de duração/offline do registro, exportáveis pela direção sem aluno/texto.
+4. Preparar backup/restore criptografados de banco e Storage, validar ida e volta em banco/arquivos locais descartáveis e documentar privilégio mínimo.
+5. Integrar ajuda contextual simples e aviso de privacidade marcado para revisão jurídica, mantendo poucos atalhos na tela inicial.
+6. Documentar inventário, incidentes, retenção, checklist técnico, portão jurídico pendente e configuração de piloto pago sem mudar a demonstração existente.
+7. Cobrir isolamento da exportação, irreversibilidade, auditoria, permissões, métricas, segurança, restauração e e2e dos quatro perfis com dados fictícios.
+8. Executar check/e2e/audit, atualizar memória e diário, integrar/tag/enviar pela autorização persistente; deixar decisões jurídicas, contas e virada real para o humano.
 
 Fechamento do Bloco 12 — Codex / GPT-6
 - Painel, listas de vinte itens, configuração pela direção e histórico unificado concluídos. Política central restringe painel/histórico à coordenação/direção; atestados/cadastros da secretaria continuam nos acessos existentes. Leituras e configuração são auditadas na mesma transação, sem conteúdo no log. Nenhuma dependência nova ou desvio do blueprint.
@@ -316,7 +345,7 @@ Verificação do Bloco 4 original
 | 11a | Spike da transcrição por voz | ⏭️ bancada preservada; avaliação por arquivos dispensada pelo humano em D-007 | Codex / GPT-6 | 2026-12-11 | |
 | 11b | Transcrição direta e sugestão de escrita (D-007) | ✅ funcionamento confirmado pelo humano; revisão visual testada, deploy pendente | Codex / GPT-6 | 2026-12-11 | `block-11-done` + `block-11-ux-done` |
 | 12 | Painel da coordenação | ✅ código concluído; migration/deploy humanos pendentes | Codex / GPT-6 | 2026-12-12 | `block-12-done` |
-| 13 | LGPD, backups, métricas, ajuda e portão para dados reais | ⬜ | | | |
+| 13 | LGPD, backups, métricas, ajuda e portão para dados reais | ✅ implementação técnica concluída; publicação e portão real pendentes humanos | Codex / GPT-6 | 2026-12-12 | `block-13-done` |
 
 Legenda: ⬜ não iniciado · 🟡 em andamento · ✅ concluído · ⏸️ aguardando o humano · ⏭️ pulado por decisão (anote o motivo)
 
@@ -333,6 +362,8 @@ Node.js 26, pnpm 10.34.9 e Docker Compose v2. Copie `.env.example` para `.env`. 
 `apps/api` contém o Fastify e a configuração de ambiente, `apps/web` contém o React com Vite e `packages/shared` contém o contrato Zod. `scripts` reúne os comandos de banco, `e2e` contém o teste no navegador e `.github/workflows/check.yml` define a verificação do GitHub Actions.
 
 ### Banco de dados
+
+O Bloco 13 acrescenta usage_metrics e storage_deletions: dezesseis tabelas em sete migrations. A fila contém somente chave opaca/instante, é criada junto da remoção lógica do conteúdo pessoal e tratada fora da transação após commit; até vinte objetos por tentativa, interrompendo após falha/orçamento, sem somar timeouts de todo o lote. Retenção é settings.retention, padrão enabled:false/days:null. Triggers impedem reativar/reidentificar aluno anonimizado e conteúdo ligado aos registros antigos; documentos têm exceção estrita só para remover nome/corpo/digest e revogar após anonimização, preservando a imutabilidade nos demais casos. Dados de escola/verificação continuam mínimos; não há restauração por UI.
 O Compose define PostgreSQL 17 com volume persistente e porta 5432 em `127.0.0.1`. Os bancos locais são `coordenafacil_dev` e `coordenafacil_test`. O schema Drizzle fica em `apps/api/src/db/schema.ts` e as migrations em `apps/api/src/db/migrations`. As tabelas da fatia vertical são users, sessions, students, school_classes, enrollments, occurrence_types, occurrences, occurrence_notes, audit_log e settings. O Bloco 2 acrescentou login_throttles.
 
 As migrations criam as extensões pg_trgm e unaccent, resolvem o schema real de cada extensão e criam o índice GIN sobre `normalize_name(full_name)`. A função normaliza acentos e caixa. A busca usa word_similarity com limiar 0,3, comparando o termo com trechos do nome completo, limitada a 20 e ordenada por relevância, nome e id. Mudanças futuras no dicionário unaccent exigem revisar o índice. Matrículas validam o período e permitem apenas uma linha ativa por aluno. A matrícula administrativa do aluno é única quando preenchida.
@@ -356,6 +387,8 @@ O serviço audit/logAudit valida a estrutura e os metadados com Zod. Login, logo
 
 ### API
 
+Bloco 13: modules/privacy e modules/operations implementam exportação de um aluno JSON/PDF (com arquivos incorporados), anonimização, prévia/configuração/execução da retenção, repetição da remoção externa, auditoria paginada e métricas. Catálogo tem dez novas rotas cobertas por sessão/matriz/CSRF. Direitos/auditoria/exportação de métricas exigem direção; só quem registra ocorrência inclui medição. Leituras sensíveis e mudanças são auditadas na mesma transação; falha antes de commit reverte, e falha posterior da consulta da fila não transforma remoção confirmada em falso erro de domínio. Exportação usa visão consistente, lock compartilhado do aluno e limites explícitos de volume sem truncar; não inclui credenciais de funcionários/outro aluno por associação.
+
 O Bloco 12 acrescenta modules/dashboard e contratos shared/dashboard.ts: GET /api/dashboard, GET /api/dashboard/list?kind=...&page=..., GET /api/students/:id/timeline?page=... exigem dashboard.view (coordenação/direção). POST /api/dashboard/settings exige direção/CSRF e aceita repeatThreshold (1–100) e overdueDays (1–365). Os limites ficam na chave dashboard_limits, padrão 3/7. Agregados geram dashboard.view sem conteúdo/contagens em meta; listas/histórico auditam cada entidade devolvida e a leitura do aluno. Falha de auditoria bloqueia a resposta/reverte a configuração. Todas as consultas privadas continuam no-store, sem cache offline.
 
 Contadores e listas compartilham uma relação SQL; resposta usa repeatable read para consistência entre contagem/página. Ocorrências por situação não têm recorte temporal. Reincidência inclui qualquer situação pela data do fato em trinta dias do calendário escolar (hoje + 29 anteriores até agora), com N inclusivo; atestados usam created_at em sete dias (hoje + seis até agora). Graves não resolvidos alertam só após prazo estritamente maior em períodos de 24 horas desde created_at; sem responsável também exclui resolvidos. SIGE condicional inclui graves sem lançamento, inclusive resolvidos. Todos excluem removidos/retirados. Histórico usa UNION ALL de ocorrências por occurred_at e atestados por created_at, ordenado por data/id/tipo, vinte por página; não leva relato, observações ou anexos. Migration 0005 acrescenta três índices parciais (data de ocorrência ativa, tipo/data de grave pendente, data de cadastro de atestado ativo) e limites ausentes, preservando dados/configurações. Não há dependência nova.
@@ -364,6 +397,8 @@ O Bloco 4 registra os módulos occurrences e students. GET /api/students/lookup 
 `GET /health` é público. GET /api/public/config é público e informa somente o ambiente. O login POST /api/auth/login é público com cabeçalho CSRF. GET /api/auth/me, POST /api/auth/logout e POST /api/auth/password exigem sessão. GET e POST /api/users, POST /api/users/:id/deactivate e POST /api/users/:id/password-reset exigem direção. Todos os POSTs exigem CSRF. Rota API desconhecida exige sessão e então devolve NOT_FOUND. O README contém os corpos de entrada e um exemplo completo em PowerShell.
 
 ### Interface
+
+Bloco 13: /administracao oferece dados de aluno, auditoria, métricas e retenção; a direção acessa a exportação/anonimização no cadastro do aluno. Janela irreversível tem conteúdo rolável focável, botões inteiros a 390 px/200% e cancelamento desabilitado durante execução. Ajuda por tela principal usa disclosure e dica da primeira visita da aba, sem preferências pessoais novas persistidas. /privacidade é público e identificado como rascunho. A medição do cadastro usa relógio monotônico, sem aluno/conta/texto; fica em memória, tenta ao reconectar com a tela aberta e pode perder/repetir amostras sob falha de rede, conforme docs/tcc-metrics.md. Nenhum resultado sensível novo entra no cache offline.
 
 O painel /painel tem números grandes, dois grupos de contadores e links para /painel/:kind. O início de gestores mantém cinco cartões (registro, painel, alunos, atestados, documentos) e oferece acompanhamento/retornos como links secundários. /alunos/:id/historico agora mostra ocorrências e atestados juntos, sem repetir identificação/link para o próprio histórico em cada linha. Listas têm vinte itens/página e abrem o detalhe protegido. Limites dos alertas ficam recolhidos e disponíveis só à direção. Mudar grupo/aluno remonta a página e reinicia a paginação; outra conta descarta os dados em memória. O painel exige internet.
 
@@ -412,6 +447,8 @@ Driver local usa disco privado apenas em development/testes. O Supabase usa buck
 Para um arquivo, use `pnpm --filter @coordenafacil/api test src/db/model.test.ts`. O helper apps/api/test/database.ts disponibiliza bancos temporários para novas suítes. A matriz de papéis e ausência de sessão é gerada nas suítes auth/auth.test.ts e modules/occurrences/occurrences.test.ts, esta última cobrindo também students. Um teste compara o catálogo completo com as rotas registradas para detectar rotas sem cobertura. Todos os papéis podem consultar alunos mínimos; a busca POST também exige CSRF. policies/policies.test.ts cobre todas as ações e papéis, inclusive autoria, janela de edição e retirada por possível duplicidade. A API executa arquivos de teste em sequência para evitar disputa entre hashes Argon2 reais, preservando os parâmetros, asserções e prazos dos testes. `pnpm e2e` verifica o serviço compilado no navegador.
 
 ### Publicação (Supabase + Render)
+
+Bloco 13: backup/restore por Node com wrappers .sh e alternativa PowerShell, sem SDK novo. pg_dump/pg_restore 17 copiam schemas da aplicação e os objetos privados; AES-256-GCM/scrypt autentica o pacote inteiro antes de restaurar. Requer manutenção confirmada pelo operador, sem escrita concorrente, destinos vazios, tmp privado/volume criptografado em uso real e chave fora do Git/serviço web. Teste local compara linhas das dezesseis tabelas, conteúdo do arquivo, RLS e auditoria imutável. scripts/runtime-role.sql concede somente DML necessário, audit_log/usage_metrics SELECT/INSERT e nenhuma propriedade/DDL; BYPASSRLS é necessário à arquitetura sem políticas e sua viabilidade Supabase continua pendente. CI usa as ferramentas 17 do contêiner PostgreSQL e verifica sintaxe dos wrappers. render.yaml permanece demo/free; render.production.yaml é somente template pago separado, dependente das aprovações do portão.
 
 Preparação local do Bloco 5 concluída e testada. render.yaml define um único Web Service gratuito em Virginia, Node 26, pnpm 10.34.9 instalado no build, APP_ENV=demo, NODE_ENV=production, HOST=0.0.0.0 e STORAGE_DRIVER=supabase. DATABASE_URL e AUTH_SECRET são preenchidos no painel com sync:false. O serviço acompanha a branch do Blueprint, com auto deploy desligado. O build inclui dependências de desenvolvimento para compilar; o início usa node apps/api/dist/server.js. Migrations e seed são comandos explícitos. O serviço não cria contas nem executa migrations ao subir.
 
@@ -521,6 +558,13 @@ Decisões grandes ganham arquivo próprio em `docs/adr/NNNN-titulo.md`.
 
 ## 7. Pendências do humano (fora do código)
 
+**Bloco 13:**
+- [ ] Publicar a demonstração: migration 0006 pelo arquivo local que já funciona, depois deploy da main no Render e atualizar a PWA. Não habilitar retenção para dados reais sem prazo aprovado.
+- [ ] Conferir Administração, exportação/anonimização com aluno fictício, auditoria, métricas, Como faço? e aviso em rascunho. Testar a janela e os fluxos em aparelho físico.
+- [ ] Validar o portão de docs/portao-dados-reais.md: jurídico/autorização/encarregado/aviso/planos/regiões/backup operacional/grants/pooler/exposição/contas. A ferramenta não aprova os itens humanos nem libera piloto.
+- [ ] Ensaiar backup/restore em projeto separado pago, definir chave/destino/agenda/RPO/RTO e controle de supressões posteriores às cópias. Não restaurar sobre serviço ativo.
+- [ ] Gestão visual completa de contas não faz parte deste bloco: API administrativa já existe; o operador deve provisionar/conferir os quatro papéis para o piloto. Planejar UI se isso for necessário à escola.
+
 **Bloco 12:**
 - [ ] Aplicar migration 0005 com `node --env-file=.env.demo scripts/database.ts migrate`, usando o mesmo arquivo local de configuração da demonstração (ou `.env` se esse for o nome existente). Não enviar/alterar segredos. Índices e limites iniciais preservam dados e ajustes existentes.
 - [ ] Publicar a main no Render com Manual Deploy → Deploy latest commit e atualizar a PWA após salvar formulários. Sem env/chave/bucket novos.
@@ -574,6 +618,15 @@ Decisões grandes ganham arquivo próprio em `docs/adr/NNNN-titulo.md`.
 ---
 
 ## 8. Diário (entrada mais recente no topo)
+
+### 2026-12-12 — Bloco 13 técnico concluído — Codex / GPT-6
+
+- **Feito:** exportação JSON/PDF com anexos somente do aluno escolhido; anonimização confirmada pela direção limpa identificação/textos/notas/atestados/matrículas/snapshots, revoga documentos, preserva auditoria e registra remoções externas pendentes. Bloqueios impedem reintrodução pelo app/registros antigos. Retenção configurável começa desligada/sem prazo, com prévia e lotes de até cem inativos sem casos pendentes e sem atividade recente. Nenhum prazo jurídico definido pela ferramenta.
+- **Administração:** auditoria filtrada/paginada, métricas mínimas de duração/offline e CSV pela direção. Tempo usa relógio monotônico sem aluno/relato/conta; envio opcional em memória tem perdas/repetições possíveis documentadas. Ajuda por tela/primeira visita da aba e aviso público explicitamente em rascunho jurídico. A gestão visual completa de contas permanece fora deste bloco; a API administrativa já permite provisionamento pelo operador.
+- **Operação:** scripts Node/.sh/PowerShell para cópia criptografada AES-256-GCM/scrypt de PostgreSQL + Storage, autenticada antes de restaurar em destinos novos/vazios. Manutenção e tmp privado/criptografado são procedimentos do operador. Teste de ida/volta compara as dezesseis tabelas, arquivo, RLS e auditoria; recusa de adulteração/chave errada/overwrite. Script de runtime sem DDL/propriedade e sem UPDATE/DELETE/TRUNCATE de auditoria testado localmente; BYPASSRLS no pooler real ainda depende de verificação humana. Template pago production separado; demo/free preservado.
+- **Correções verificadas:** testes detectaram tipos SQL/guards de conteúdo apagado, schema já preparado na restauração e comparação de timestamps entre parsers; corrigidos sem truncar dados ou relaxar regras. Regressão vermelha/verde cobre consulta de limpeza falhando após commit da anonimização. Limpeza externa para no primeiro erro/orçamento, conserva fila e é idempotente com 404. Axe identificou área rolável sem foco; conteúdo passou a ser focável e os botões ficaram inteiros no viewport. Seletor ambíguo do e2e foi limitado à lista; timeout frio inicial não motivou aumento de prazos nem testes pulados.
+- **Testes finais:** pnpm check passou com 459 testes (387 API, 68 web e quatro shared), tipos/lint/build; pnpm e2e passou com 62/62 em 7,1 min, preservando os 55 anteriores; audit sem vulnerabilidades e bash -n aprovado. Matriz completa das dez rotas, isolamento da exportação, irreversibilidade/auditoria, fila, retenção/fuso, privacidade de métricas, limites e cabeçalhos cobertos. Captura 390 px/200% revisada; axe e teclado aprovados. Banco/provedores/arquivos fictícios locais, sem validação de serviços publicados.
+- **Publicação e limites:** aplicar migration 0006, deploy da main e atualizar PWA; nenhuma variável/chave/bucket novo necessário às telas. Direitos não apagam cópias entregues, backups ou menções livres em registros sem vínculo: exigem revisão e controle de supressões humano. Documentos lgpd/portão/backup/checklist/métricas registram status/responsáveis e fontes oficiais. Nenhum item jurídico aprovado, plano contratado ou piloto real liberado. Sem desvio de arquitetura ou dependência npm nova. Revisão humana e ensaio operacional permanecem como próximos passos.
 
 ### 2026-12-12 — Bloco 12 concluído — Codex / GPT-6
 

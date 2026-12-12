@@ -87,6 +87,8 @@ Bloco 12 implementa painel e histórico unificado exclusivos de coordenação/di
 
 **Fase 3 (Bloco 13):** LGPD completa, backups, métricas do TCC, ajuda no app, **portão para dados reais** (plano pago, região, autorizações).
 
+Implementação do Bloco 13: direitos da direção exportam JSON/PDF com registros/anexos do aluno e removem identificação/conteúdo vinculado mediante confirmação, preservando auditoria. Fila interna storage_deletions mantém remoções externas pendentes; bloqueios de banco impedem reintrodução pelos registros antigos. Menções livres sem vínculo, cópias entregues e backups exigem revisão/supressão humana. Retenção começa desligada/sem prazo; somente inativos sem casos pendentes e com toda atividade anterior ao corte entram na prévia/lote. Auditoria tem filtros e paginação. usage_metrics guarda apenas evento fixo, papel, duração, offline e instante, com envio opcional em memória e limitações documentadas. Ajuda é contextual, sem modal obrigatório; aviso jurídico permanece rascunho. Backup/restore AES-256-GCM/scrypt copia banco e Storage em manutenção e exige destino novo. Privilégio mínimo com BYPASSRLS é testado localmente e depende de viabilidade no pooler Supabase, ainda não comprovada. O modelo pago production é separado da demonstração; o portão real permanece pendente humano em docs/portao-dados-reais.md. Não há dependência npm nova.
+
 **Depois / ideias futuras:** ciência do responsável, exportação nos formatos exigidos pela Secretaria, importação de notas para boletim em PDF, faltas e alertas de frequência, vídeos de ajuda, notificações, várias escolas, integração com o SIGE (se houver forma oficial).
 
 **Fora do escopo (decidido):** sistema de notas/frequência/diário de classe; **biblioteca**; chat com responsáveis; várias escolas na mesma instalação (uma instância por escola isola os dados).
@@ -201,6 +203,8 @@ Convenções: `id uuid` PK; `created_at`/`updated_at timestamptz`; remoção ló
 **issued_documents** (B7) — `kind` (`enrollment_declaration|guardian_attendance_declaration|occurrence_report`), `student_id`, `occurrence_id` (para a Ata), `issued_by`, `issued_at`, `verification_code` (aleatório, ≥ 12 caracteres), `payload jsonb`, `revoked_at`.
 
 **usage_metrics** (B13) — `event`, `role`, `duration_ms`, `offline`, `at`. **Sem** id de aluno nem texto livre.
+
+**storage_deletions** (B13, infraestrutura) — chave opaca do objeto e instante de entrada na fila, sem conteúdo ou nome. Registrada na transação da anonimização; exclusão externa idempotente, repetível e com trabalho limitado por chamada. Não é uma nova categoria de dado pessoal coletado. A migration 0006 mantém RLS sem políticas e revogação pública também nestas duas tabelas.
 
 Índices mínimos: trigram + `unaccent` em `students.full_name`; `occurrences(student_id, occurred_at)`; `occurrences(status)`; `occurrences(assigned_to, follow_up_due_date)`; `audit_log(entity_type, entity_id)`.
 

@@ -127,6 +127,7 @@ export class StudentManagement {
       const items = await tx
         .select(studentColumns)
         .from(students)
+        .where(isNull(students.anonymizedAt))
         .orderBy(students.fullName, students.id)
         .limit(100)
         .offset((page - 1) * 100);
@@ -144,6 +145,7 @@ export class StudentManagement {
     );
     const query = filters.q.replace(/[\\%_]/g, "\\$&");
     const where = and(
+      isNull(students.anonymizedAt),
       filters.q
         ? sql`public.normalize_name(${students.fullName}) LIKE public.normalize_name(${`%${query}%`})`
         : undefined,
@@ -190,7 +192,10 @@ export class StudentManagement {
     });
   }
   private async find(tx: DatabaseTransaction, id: string) {
-    const [row] = await tx.select(studentColumns).from(students).where(eq(students.id, id));
+    const [row] = await tx
+      .select(studentColumns)
+      .from(students)
+      .where(and(eq(students.id, id), isNull(students.anonymizedAt)));
     if (!row) throw new ApiError(404, "STUDENT_NOT_FOUND");
     return row;
   }

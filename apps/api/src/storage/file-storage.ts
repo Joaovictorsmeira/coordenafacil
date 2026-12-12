@@ -57,7 +57,7 @@ export class SupabaseFileStorage implements FileStorage {
         },
         ...(data ? { body: new Uint8Array(data) } : {}),
       });
-      if (!response.ok) throw new Error();
+      if (!response.ok && !(method === "DELETE" && response.status === 404)) throw new Error();
       return response;
     } catch {
       throw new ApiError(503, "FILE_STORAGE_UNAVAILABLE");

@@ -275,6 +275,47 @@ Depois, no serviço existente do Render, use **Manual Deploy → Deploy latest c
 2. Como direção, abra **Limites dos alertas**, ajuste a quantidade e o prazo e salve. SIGE aparece somente se já habilitado em **Acompanhar ocorrências → Registro de lançamento no SIGE**. Atestados recentes usam a data de registro, independentemente do período de afastamento.
 3. Abra um aluno e **Ver histórico do aluno**. Confira ocorrências e atestados juntos e abra os detalhes. Professor e secretaria recebem acesso negado ao painel/histórico unificado.
 
+## Bloco 13 — administração, privacidade, recuperação e ajuda
+
+Para publicar a demonstração fictícia, na pasta do projeto:
+
+```powershell
+git pull origin main
+node --env-file=.env.demo scripts/database.ts migrate
+```
+
+Use o arquivo local de configuração que já funcionou nas migrations anteriores (`.env` se esse for o nome). Espere **Comando de banco concluído.** A migration 0006 cria usage_metrics e storage_deletions, ativa RLS/revoga acesso público e adiciona bloqueios de reidentificação. Os limites de retenção começam desligados/sem prazo. A migration não anonimiza alunos nem remove anexos. Não aplicar runtime-role.sql na demonstração por impulso; esse é um procedimento administrativo separado para o piloto.
+
+No mesmo serviço de demonstração, publique a main com **Manual Deploy → Deploy latest commit** e salve formulários antes de **Atualizar aplicativo**. As telas novas não exigem variável de ambiente, chave ou bucket adicional. APP_ENV continua demo no serviço atual.
+
+1. Entre como direção e abra **Administração**: consulte acessos, medições e prazo de guarda. Em **Alunos → cadastro → Obter cópia dos dados**, baixe JSON/PDF de um aluno fictício. Anonimizar pede confirmação e remove a identificação/conteúdo vinculado; é irreversível pelo aplicativo. Consulte pendências de anexos na administração.
+2. Em **Prazo de guarda dos dados**, confira a rotina desligada. Experimente um prazo fictício apenas se desejar testar; a prévia não apaga dados. A execução explícita exige habilitação e confirmação. Para operação aprovada por CLI: definir DIRECTION_USER_ID de conta ativa e usar `node --env-file=.env.operacao scripts/retention.ts` para prévia; `--execute` executa até cem alunos. Não existe agenda automática no Render.
+3. Teste **Como faço?** nas telas principais dos quatro perfis e **Aviso de privacidade**. O aviso é rascunho jurídico. As métricas mostram apenas evento/papel/duração/offline/instante, com perdas possíveis de amostras conforme docs/tcc-metrics.md.
+
+### Rotina de segurança e exposição
+
+Após migrations, executar `node --env-file=.env.demo scripts/check-supabase-exposure.ts`: agora são **dezesseis tabelas**, incluindo métricas e fila de remoção. A checagem precisa passar no projeto publicado; rede/chave inválida/inconclusivo não aprovam. Rodar check/e2e/audit da versão antes de cada publicação. Backups, custódia de chave e papel de banco seguem [backup-restore.md](backup-restore.md); nunca guardar cópia real em Git ou serviço sem autorização/criptografia.
+
+### Virada para piloto real — somente pelo humano após o portão
+
+O serviço atual permanece fictício. [portao-dados-reais.md](portao-dados-reais.md) lista cada aprovação e responsável, com jurídico/planos/regiões pendentes. Antes da virada, validar: autorizações, bases legais e melhor interesse, aviso revisado com contatos reais da escola, contratos/regiões, planos pagos, backup e restauração no ambiente escolhido, grants mínimos/pooler, supressões, exposição, senhas e resposta a incidente.
+
+`render.production.yaml` é um modelo **separado**, pago, com APP_ENV=production e sem deploy automático. Não aplicar ao serviço gratuito nem apontar para o banco fictício existente. O identificador starter corresponde ao plano pago documentado pelo [Render](https://render.com/docs/compute-plans); confirmar recursos/custo no painel antes de contratar. A região do exemplo só deve ser mantida após a decisão de tratamento/transferência. Não há compra ou alteração automática feita pela ferramenta.
+
+Em projeto de piloto novo, com arquivo administrativo restrito e APP_ENV=production:
+
+```powershell
+node --env-file=.env.piloto-admin scripts/database.ts migrate
+node --env-file=.env.piloto-admin scripts/database.ts reference
+node --env-file=.env.piloto-admin scripts/database.ts admin
+```
+
+**Não rodar seed fictício.** O comando reference adiciona tipos/configurações ausentes; o comando admin cria a primeira direção e mostra a senha provisória uma vez, exigindo troca. O operador provisiona as demais contas pela API administrativa autenticada existente, com papéis conferidos e troca de senha. A gestão visual completa de contas permanece fora desta etapa; não usar as contas demo no piloto.
+
+Como DBA, verificar a viabilidade e aplicar o papel mínimo, definir senha por entrada protegida e testar o login customizado no pooler em modo sessão. Não liberar com credencial administrativa da migration no processo da API. Se BYPASSRLS/grants mínimos não forem viáveis no serviço contratado, registrar o impedimento e manter o portão bloqueado; não abrir políticas da Data API como atalho.
+
+No serviço pago separado, configurar apenas segredos de servidor: DATABASE_URL de runtime, AUTH_SECRET novo, Storage privado, domínio e escola/modelos. Logo usa as configurações legadas já documentadas se necessário; anexos continuam opcionais. A IA Groq fica indisponível em production. Validar conta/senha, os quatro perfis, documentos/QR público, anexos, offline e limpeza local. Fazer ensaio de recuperação isolado, registrar versão/evidências e então obter autorização humana de abertura. Depois monitorar disponibilidade, pendências, capacidade e agenda de backups. Nenhuma decisão jurídica é marcada cumprida pelo deploy.
+
 ## Quando uma função não aparece depois do deploy
 
 Confirme no Render **Branch=main** e **Root Directory vazio**. Copie os comandos do render.yaml sem abreviar:

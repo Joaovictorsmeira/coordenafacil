@@ -21,6 +21,13 @@ import { ImportStudentsPage } from "./pages/import-students.tsx";
 import { LoginForm, LoginPage } from "./pages/login.tsx";
 import { OccurrenceDetailPage } from "./pages/occurrence-detail.tsx";
 import { OccurrenceListPage } from "./pages/occurrence-list.tsx";
+import {
+  AuditPage,
+  MetricsPage,
+  OperationsPage,
+  PrivacyNoticePage,
+  RetentionPage,
+} from "./pages/operations.tsx";
 import { RegisterCertificatePage } from "./pages/register-certificate.tsx";
 import { RegisterOccurrencePage } from "./pages/register-occurrence.tsx";
 import { StatusPage } from "./pages/status.tsx";
@@ -95,7 +102,40 @@ function ReadyApp() {
             <Routes>
               <Route path="/entrar" element={<LoginRoute />} />
               <Route path="/verify/:code" element={<VerifyDocumentPage />} />
+              <Route path="/privacidade" element={<PrivacyNoticePage />} />
               <Route element={<Protected />}>
+                <Route
+                  path="/administracao"
+                  element={
+                    <Protected action="audit.view">
+                      <OperationsPage />
+                    </Protected>
+                  }
+                />
+                <Route
+                  path="/administracao/auditoria"
+                  element={
+                    <Protected action="audit.view">
+                      <AuditPage />
+                    </Protected>
+                  }
+                />
+                <Route
+                  path="/administracao/metricas"
+                  element={
+                    <Protected action="metrics.export">
+                      <MetricsPage />
+                    </Protected>
+                  }
+                />
+                <Route
+                  path="/administracao/retencao"
+                  element={
+                    <Protected action="student.anonymize">
+                      <RetentionPage />
+                    </Protected>
+                  }
+                />
                 <Route
                   path="/atestados"
                   element={

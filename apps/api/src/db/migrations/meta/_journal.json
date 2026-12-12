@@ -43,6 +43,13 @@
       "when": 1797106027171,
       "tag": "0005_coordination-dashboard",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797109981356,
+      "tag": "0006_privacy-operations",
+      "breakpoints": true
     }
   ]
 }

@@ -15,6 +15,9 @@ import type { OccurrenceAiProvider } from "../modules/occurrence-assistant/provi
 import { registerOccurrenceAssistantRoutes } from "../modules/occurrence-assistant/routes.ts";
 import { OccurrenceAiService } from "../modules/occurrence-assistant/service.ts";
 import { registerOccurrenceRoutes } from "../modules/occurrences/routes.ts";
+import { registerOperationsRoutes } from "../modules/operations/routes.ts";
+import { OperationsService } from "../modules/operations/service.ts";
+import { PrivacyService } from "../modules/privacy/service.ts";
 import { registerStudentManagement } from "../modules/students/management-routes.ts";
 import { registerStudentRoutes } from "../modules/students/routes.ts";
 import { registerSyncRoutes } from "../modules/sync/routes.ts";
@@ -94,6 +97,12 @@ export async function registerAuthentication(
   registerUserRoutes(app, new UserService(auth.db));
   registerOccurrenceRoutes(app, auth.db, auth.now);
   registerDashboardRoutes(app, auth.db, auth.now);
+  if (fileStorage)
+    registerOperationsRoutes(
+      app,
+      new PrivacyService(auth.db, fileStorage, auth.now),
+      new OperationsService(auth.db, auth.now),
+    );
   registerOccurrenceAssistantRoutes(
     app,
     new OccurrenceAiService(auth.db, occurrenceAi, environment),

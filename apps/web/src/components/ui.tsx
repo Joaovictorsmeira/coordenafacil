@@ -149,6 +149,8 @@ export function ConfirmDialog({
   confirmLabel,
   cancelLabel = ptBR.cancel,
   confirmDisabled = false,
+  cancelDisabled = false,
+  contentTabIndex,
   className,
   onConfirm,
   onCancel,
@@ -159,6 +161,8 @@ export function ConfirmDialog({
   confirmLabel: string;
   cancelLabel?: string;
   confirmDisabled?: boolean;
+  cancelDisabled?: boolean;
+  contentTabIndex?: 0;
   className?: string;
   onConfirm: () => void;
   onCancel: () => void;
@@ -181,12 +185,14 @@ export function ConfirmDialog({
       }}
     >
       <h2 id={id}>{title}</h2>
-      <div className="dialog-content">{children}</div>
+      <div className="dialog-content" tabIndex={contentTabIndex}>
+        {children}
+      </div>
       <div className="actions">
         <Button disabled={confirmDisabled} onClick={onConfirm}>
           {confirmLabel}
         </Button>
-        <Button variant="secondary" onClick={onCancel}>
+        <Button variant="secondary" disabled={cancelDisabled} onClick={onCancel}>
           {cancelLabel}
         </Button>
       </div>

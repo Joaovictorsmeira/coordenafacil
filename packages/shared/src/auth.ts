@@ -23,6 +23,8 @@ export const permissionMatrix = {
   "document.occurrence": managers,
   "document.revoke": managers,
   "dashboard.view": managers,
+  "metrics.record": ["teacher", ...managers],
+  "metrics.export": ["direction"],
   "user.manage": ["direction"],
   "settings.manage": ["direction"],
   "audit.view": ["direction"],
@@ -32,6 +34,9 @@ export const permissionMatrix = {
 } satisfies Record<string, readonly Role[]>;
 export type Action = keyof typeof permissionMatrix;
 export const auditActions = [
+  "metrics.export",
+  "retention.run",
+  "storage.cleanup",
   "dashboard.view",
   "class.view",
   "class.create",

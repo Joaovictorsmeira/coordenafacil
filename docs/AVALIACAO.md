@@ -75,4 +75,4 @@ participante | perfil | método (atual/sistema) | tarefa | caso | tempo_s | sem_
 
 ## 8. Métricas automáticas × observação
 
-O Bloco 13 mede **tempo de tarefa no sistema** de forma anônima (sem aluno nem texto). Isso **complementa**, mas não substitui, a observação presencial: o cronômetro automático não vê hesitação, ajuda do observador nem erro de compreensão.
+O Bloco 13 mede **tempo de tarefa no sistema** com dados mínimos (sem id de aluno, ocorrência, conta ou texto). Papel/instante ainda exigem avaliação de privacidade, especialmente em grupos pequenos; não são prova de anonimização jurídica. Isso **complementa**, mas não substitui, a observação presencial: o cronômetro automático não vê hesitação, ajuda do observador nem erro de compreensão. Recarga/saída offline pode perder amostras; resposta perdida/reconexão pode repetir medição. Os limites e cálculos estão em [tcc-metrics.md](tcc-metrics.md). Os dados sintéticos dos testes automatizados não são resultados de participantes.
