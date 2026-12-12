@@ -40,6 +40,11 @@ Checkpoint de navegador do Bloco 12 — Codex / GPT-6
 - Os cinco cenários novos de navegador passaram com permissões, contadores/listas, ajuste persistente de limites, SIGE condicional, histórico misto, teclado e axe. Capturas desktop e 390 px/200% revisadas; reduzido padding dos contadores ampliados para evitar quebra desnecessária de palavra e acrescentado espaço entre atalhos e título.
 - Primeira geração da PWA demorou 147 s no closeBundle; primeira rodada teve timeout de abertura e de axe. Reexecução integral direcionada passou sem elevar prazos, remover testes ou reduzir asserções. Próximo: pnpm check e pnpm e2e completos em sequência, depois fechamento/tag/envio.
 
+Checkpoint da verificação completa do Bloco 12 — Codex / GPT-6
+- Check completo inicial encontrou somente duas falhas da expectativa histórica de cinco migrations, nos cenários de extensões public/extensions; agora há seis. Os outros 351 testes API, 68 web e quatro shared passaram. Teste atualizado para seis e ampliado para conferir índices/limites novos, preservando a verificação de execução concorrente em conexões independentes.
+- Rodada definitiva em andamento: pnpm check, seguido de pnpm e2e somente se verde, em sequência. Logs TEMP/coordenafacil-block12-check-final.log e TEMP/coordenafacil-block12-e2e-full.log. Sem alterações funcionais após o checkpoint 3ef7048, além da atualização necessária do teste do modelo.
+- Testes definitivos aprovados: API 353, web 68 e shared 4 (425 no total), incluindo migration concorrente/índices/limites com extensões em public e extensions. Tipos e lint aprovados; build da PWA em andamento e e2e completo enfileirado após sucesso.
+
 Plano da revisão visual do Bloco 11 — Codex / GPT-6
 1. Registrar confirmação humana de funcionamento e pedido de menos informação simultânea para usuários mais velhos.
 2. Integrar Falar relato (ícone e texto) ao campo existente, com um único botão principal de voz e estados contextuais parar/aguardar/cancelar.
