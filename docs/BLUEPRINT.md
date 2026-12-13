@@ -89,7 +89,7 @@ Bloco 12 implementa painel e histórico unificado exclusivos de coordenação/di
 
 Implementação do Bloco 13: direitos da direção exportam JSON/PDF com registros/anexos do aluno e removem identificação/conteúdo vinculado mediante confirmação, preservando auditoria. Fila interna storage_deletions mantém remoções externas pendentes; bloqueios de banco impedem reintrodução pelos registros antigos. Menções livres sem vínculo, cópias entregues e backups exigem revisão/supressão humana. Retenção começa desligada/sem prazo; somente inativos sem casos pendentes e com toda atividade anterior ao corte entram na prévia/lote. Auditoria tem filtros e paginação. usage_metrics guarda apenas evento fixo, papel, duração, offline e instante, com envio opcional em memória e limitações documentadas. Ajuda é contextual, sem modal obrigatório; aviso jurídico permanece rascunho. Backup/restore AES-256-GCM/scrypt copia banco e Storage em manutenção e exige destino novo. Privilégio mínimo com BYPASSRLS é testado localmente e depende de viabilidade no pooler Supabase, ainda não comprovada. O modelo pago production é separado da demonstração; o portão real permanece pendente humano em docs/portao-dados-reais.md. Não há dependência npm nova.
 
-**Depois / ideias futuras:** ciência do responsável, exportação nos formatos exigidos pela Secretaria, importação de notas para boletim em PDF, faltas e alertas de frequência, vídeos de ajuda, notificações, várias escolas, integração com o SIGE (se houver forma oficial).
+**Depois / ideias futuras:** ciência do responsável, exportação nos formatos exigidos pela Secretaria, importação de notas para boletim em PDF, faltas e alertas de frequência, vídeos de ajuda, notificações externas, várias escolas, integração com o SIGE (se houver forma oficial).
 
 **Fora do escopo (decidido):** sistema de notas/frequência/diário de classe; **biblioteca**; chat com responsáveis; várias escolas na mesma instalação (uma instância por escola isola os dados).
 
@@ -231,6 +231,8 @@ Convenções: `id uuid` PK; `created_at`/`updated_at timestamptz`; remoção ló
 | Emitir declaração de matrícula / comparecimento | — | ✅ | ✅ | ✅ |
 | Emitir Relatório/Ata de ocorrência / revogar documento | — | — | ✅ | ✅ |
 | Painel com alertas | — | — | ✅ | ✅ |
+| Estatísticas agregadas da escola | — | — | ✅ | ✅ |
+| Avisos sobre os próprios registros com possível repetição | ✅ | — | ✅ | ✅ |
 | Gerir usuários e configurações da escola | — | — | — | ✅ |
 | Ver log de auditoria | — | — | — | ✅ |
 | Exportar / anonimizar dados de um aluno | — | — | — | ✅ |

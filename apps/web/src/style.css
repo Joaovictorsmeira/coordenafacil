@@ -969,7 +969,7 @@ dialog::backdrop {
   font-size: 2.5rem;
   line-height: 1.1;
 }
-.dashboard-counter:hover {
+a.dashboard-counter:hover {
   text-decoration: underline;
 }
 .timeline-list {
@@ -1035,6 +1035,15 @@ details[open] > summary {
   }
   .page-utilities {
     gap: 0.5rem;
+  }
+  .task-card,
+  .filter-panel,
+  .occurrence-card {
+    padding: clamp(0.5rem, 3vw, 1rem);
+  }
+  .field input[type="date"],
+  .field input[type="datetime-local"] {
+    padding-inline: 0.25rem;
   }
 }
 .privacy-confirm {

@@ -182,7 +182,7 @@ function Detail({
             )}
           </section>
           <section className="task-card">
-            <h2>{t.note}</h2>
+            <h2>{t.noteTitle}</h2>
             <form onSubmit={addNote}>
               <TextArea
                 label={t.note}
