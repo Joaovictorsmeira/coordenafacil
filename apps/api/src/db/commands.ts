@@ -4,6 +4,7 @@ import { readConfig, readDatabaseUrl } from "../config.ts";
 import { ApiError } from "../errors.ts";
 import { UserService } from "../modules/users/service.ts";
 import { connectDatabase } from "./connection.ts";
+import { refreshDemoPresentation } from "./demo-presentation.ts";
 import { migrateDatabase } from "./migrate.ts";
 import { seedDemo, seedReference } from "./seed.ts";
 
@@ -18,11 +19,13 @@ export async function databaseCommand(action: string | undefined, input: NodeJS.
         })
       : null;
   if (adminInput && !adminInput.success) throw new ApiError(400, "ADMIN_INPUT_REQUIRED");
-  if (action === "seed" && config.APP_ENV === "production")
+  if ((action === "seed" || action === "demo-presentation") && config.APP_ENV === "production")
     throw new Error("Seed fictício recusado em produção.");
   if (action === "reset" && config.APP_ENV !== "development")
     throw new Error("Reset permitido somente em desenvolvimento.");
-  if (!["migrate", "reference", "seed", "reset", "admin"].includes(action ?? ""))
+  if (
+    !["migrate", "reference", "seed", "reset", "admin", "demo-presentation"].includes(action ?? "")
+  )
     throw new Error("Comando de banco desconhecido.");
   if (action === "reset") {
     const endpoint =
@@ -68,6 +71,10 @@ export async function databaseCommand(action: string | undefined, input: NodeJS.
     if (action === "migrate" || action === "reset") await migrateDatabase(db);
     if (action === "reference" || action === "reset") await seedReference(db);
     if (action === "seed") await seedDemo(db, config.APP_ENV);
+    if (action === "demo-presentation") {
+      const result = await refreshDemoPresentation(db, config.APP_ENV);
+      console.info(`Nomes fictícios atualizados: ${result.updated}.`);
+    }
   } finally {
     await client.end();
   }

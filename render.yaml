@@ -1,3 +1,5 @@
+# Demo stays fictional/free. Paid pilot template: render.production.yaml.
+# Applying that template requires the HUMAN approvals in docs/portao-dados-reais.md.
 services:
   - type: web
     name: coordenafacil-demo

@@ -116,7 +116,7 @@
 - *Design tokens* (cores com contraste verificado, tipografia base 18 px em `rem`, espaçamentos) e controle **A− / A+** de tamanho de letra (preferência guardada no aparelho).
 - Componentes: `Button` (≥ 48 px, sempre com texto), `TextField`, `TextArea`, `ChoiceButtons`, `Stepper` ("Passo X de Y"), `BigTile`, `Alert`, `ConfirmDialog` (botões com verbo), `UndoToast`, `PageShell` (botão **Início** fixo, nome da pessoa e **Sair**), `ErrorBoundary` amigável.
 - **Tela "O sistema está acordando"** (princípio 15): ao abrir o app, o front chama `/health` com tempo limite; se demorar, mostra a mensagem em linguagem simples e tenta de novo, sem tela em branco.
-- **Faixa fixa de ambiente:** se `APP_ENV=demo`, exibir "AMBIENTE DE DEMONSTRAÇÃO — dados fictícios" em todas as telas (a API informa o ambiente por endpoint público sem dados sensíveis).
+- **Identificação do ambiente:** se `APP_ENV=demo`, identificar dados fictícios em todas as telas (a API informa o ambiente por endpoint público sem dados sensíveis). Na revisão visual pós-plano autorizada pelo humano, a faixa superior foi substituída por "Ambiente de testes · Dados fictícios" no rodapé, preservando APP_ENV e o portão real.
 - Todos os textos em `apps/web/src/strings/pt-BR.ts`; mapeamento de **códigos de erro da API** para mensagens que dizem o que fazer.
 - Páginas: Login, Troca de senha obrigatória, **Início** (2–5 botões grandes por papel), "Sem permissão", "Página não encontrada".
 - Cliente HTTP com cabeçalho CSRF e tratamento de sessão expirada (aviso antes de expirar sem perder o preenchimento).
@@ -339,7 +339,7 @@
 
 ## Bloco 11 — Transcrição por voz
 
-Dividido em **11a (spike)** e **11b (implementação)**. Siga BLUEPRINT §11. **Entre os dois, a CLI para e pede ação do humano.**
+Dividido em **11a (spike)** e **11b (implementação)**. Revisão D-007 autorizada pelo humano: dispensar o teste por arquivos e implementar gravação direta na ocorrência com API gratuita e sugestão de escrita. Siga BLUEPRINT §11 e ADR 0001. A bancada anterior permanece opcional; sua parada não bloqueia esta demonstração. Não apresentar medições não executadas como aprovação.
 
 ### 11a — Spike: qual motor usar?
 
@@ -349,31 +349,35 @@ Dividido em **11a (spike)** e **11b (implementação)**. Siga BLUEPRINT §11. **
 - Referência opcional com o ditado do navegador (Web Speech API) apenas como comparação, **sem uso em produção** (pode enviar áudio a terceiros).
 - Critérios de decisão escritos antes de medir: WER aceitável, tempo máximo de espera, não travar em celular com pouca memória, tamanho do download viável.
 
-**PARE aqui** e peça ao humano para gravar os áudios e rodar nos aparelhos.
+**Roteiro original, dispensado pelo humano em D-007:** parar para gravar arquivos e rodar nos aparelhos. A implementação da demonstração passa à gravação direta; testes naturais serão feitos no formulário.
 
-**Quando o humano trouxer os resultados:** registre em `docs/adr/0001-transcricao.md` com a decisão (modelo escolhido, ou "sem transcrição embutida; só teclado"), alternativas e riscos.
+Registre a decisão revisada e suas limitações em `docs/adr/0001-transcricao.md`. O 11a não teve sua validação empírica concluída; foi substituído por decisão explícita do humano, sem apagar a bancada/histórico.
 
 ### 11b — Implementação
 
 **Entregas (conforme o ADR)**
-- Interface `DictationEngine` (carregar, transcrever, descartar) rodando em **Web Worker**; implementação falsa para testes.
-- Hook `useDictation` e botão de microfone grande com estados em linguagem simples ("Pronto", "Ouvindo", "Transcrevendo", "Revise o texto").
-- Permissão de microfone explicada em palavras simples; download do modelo com progresso e orientação ("recomendamos Wi-Fi"), pedido de armazenamento persistente.
-- Texto transcrito entra no campo de descrição, **editável**; o **áudio não é guardado nem enviado**; recursos de áudio liberados ao terminar.
-- Chave `dictation_enabled` nas configurações (direção).
-- Aparelho sem suporte: botão escondido, com orientação para o microfone do teclado e aviso de que, **dependendo do aparelho**, o áudio pode ser processado por terceiros.
+- Captura MediaRecorder/áudio transitório no navegador e interface de provedor no servidor, com implementação falsa nos testes. Chave Groq somente no servidor; nenhum modelo local no build do aplicativo.
+- Hook useDictation e botão Ditar relato no passo 2, com permissão, ouvindo, parar, transcrevendo, cancelar e limite de sessenta segundos; revisão normal antes de salvar.
+- Aviso explícito de processamento externo do áudio/texto pela Groq. Gravação direta substitui seleção/importação de arquivos e não exige baixar modelo no aparelho.
+- Texto transcrito acrescentado à descrição editável; áudio não persistido pela aplicação, encaminhado somente pelo servidor autenticado à Groq e descartado. Recursos liberados ao parar/cancelar/sair/ocultar/perder sessão.
+- Chave dictation_enabled pela direção, padrão desligado, configuração de chave e bloqueio em production até avaliação específica para dados reais.
+- Melhorar escrita com sugestão editável, aceitar/manter original e proteção contra aplicar resposta antiga sobre alterações novas. Preservar fatos é instrução ao modelo e conferência humana, não garantia automática.
+- Falta de suporte/microfone, permissão negada, cota ou falha externa mantêm a digitação e o relato existentes. Orientação sobre microfone do teclado quando necessário.
 
 **Testes obrigatórios**
-- Unitário com motor falso (estados, descarte de recursos, erro de permissão).
-- e2e: durante a dictação **nenhuma requisição de rede leva áudio**; texto aparece e é editável.
-- Aparelho sem suporte esconde o botão e mostra a orientação.
-- Checklist manual em `docs/spike-dictation.md` atualizado para o aparelho real.
+- Unitário com captura/provedor falsos: descarte, WAV/duração, permissão, resposta externa, erros/cota e limites.
+- Matriz nas rotas, CSRF, habilitação, bloqueio de production, auditoria sem conteúdo e falha de auditoria antes do encaminhamento; teto diário persistente.
+- e2e: gravação direta com microfone simulado, áudio enviado só à API autenticada; texto aparece/editável e somente texto escolhido é salvo. Chave e conexão Groq não chegam ao navegador; nada de áudio na fila offline/logs/banco/Storage.
+- Sugestão opcional e resultado atrasado não sobrescrevem edição nova; falta de suporte/negação/cota permitem seguir manualmente; cancelamento/navegação encerram tracks.
+- Documentação de conta/chave gratuita, ativação pela direção e teste natural no formulário; serviço real depende da chave humana, sem exigir os vinte arquivos.
 
 ---
 
 ## Bloco 12 — Painel da coordenação
 
 **Objetivo:** alertas e números para quem acompanha vários casos. ("Meus retornos" já existe desde o Bloco 4.)
+
+**Concluído em 12/12/2026:** /painel e listas de vinte itens, limites 3/7 em settings configuráveis pela direção, SQL compartilhado entre contagem/lista, migration 0005 com índices e histórico unificado em /alunos/:id/historico. Regras de calendário, prazo estrito e escopo dos alertas documentados no BLUEPRINT/README. Check com 425 testes e 55 e2e aprovados; matriz completa, limites/fuso, contadores/listas, falha de auditoria, paginação e axe cobertos. Migration/deploy e verificação em aparelho físico seguem o roteiro humano de docs/deploy.md.
 
 **Entregas**
 - Painel (coordenação/direção) com **contadores e listas simples**, cada um levando à lista filtrada:
@@ -396,6 +400,8 @@ Dividido em **11a (spike)** e **11b (implementação)**. Siga BLUEPRINT §11. **
 ---
 
 ## Bloco 13 — LGPD completa, backups, métricas, ajuda e portão para dados reais
+
+**Implementação técnica concluída em 12/12/2026:** direitos JSON/PDF/anonimização, retenção desligada, auditoria, métricas/CSV, ajuda/aviso, cópia criptografada banco+Storage e papel mínimo local. Migration 0006, dezesseis tabelas, sete migrations. Check com 459 testes e 62 e2e aprovados; restauração compara dados relacionados/arquivos e controles. Portão real NÃO LIBERADO: aprovações jurídicas, prazo/aviso, planos/regiões, pooler/grants e teste operacional no provedor permanecem humanos em docs/portao-dados-reais.md. render.yaml permanece demo/free; template production pago separado não foi aplicado.
 
 **Objetivo:** deixar o sistema pronto para um piloto real e para a defesa do TCC. **Nenhum dado real entra antes do portão** (BLUEPRINT §9).
 

@@ -4,7 +4,8 @@ import {
   studentSearchSchema,
 } from "@coordenafacil/shared";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { codeOf, http } from "../lib/http.ts";
+import { codeOf } from "../lib/http.ts";
+import { offline } from "../offline/runtime.ts";
 import { errorMessage, ptBR } from "../strings/pt-BR.ts";
 import { Alert, Button, ChoiceButtons, TextField } from "./ui.tsx";
 
@@ -44,7 +45,7 @@ export function StudentSearch({
     setError("");
     setResults(undefined);
     try {
-      const data = await http(
+      const data = await offline.request(
         "/api/students/search",
         studentSearchResultsSchema,
         { q: term },

@@ -3,6 +3,29 @@ import { expect, it } from "vitest";
 import { parse } from "yaml";
 import { z } from "zod";
 
+it("keeps a separate paid production template without enabling the real-data pilot", async () => {
+  const template = parse(
+    await readFile(new URL("../../../../render.production.yaml", import.meta.url), "utf8"),
+  ) as {
+    services: {
+      plan: string;
+      autoDeployTrigger: string;
+      envVars: { key: string; value?: string; sync?: boolean }[];
+    }[];
+  };
+  expect(template.services).toHaveLength(1);
+  const service = template.services[0];
+  expect(service?.plan).toBe("starter");
+  expect(service?.autoDeployTrigger).toBe("off");
+  const variables = Object.fromEntries(
+    (service?.envVars ?? []).map((v) => [v.key, v.value ?? null]),
+  );
+  expect(variables.APP_ENV).toBe("production");
+  expect(variables.STORAGE_DRIVER).toBe("supabase");
+  expect(variables.DATABASE_URL).toBeNull();
+  expect(variables).not.toHaveProperty("GROQ_API_KEY");
+});
+
 it("declares one demo service with pinned tools, private storage and external secrets", async () => {
   const blueprint = z
     .strictObject({

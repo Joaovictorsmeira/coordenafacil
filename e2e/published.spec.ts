@@ -1,5 +1,6 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 import { ptBR } from "../apps/web/src/strings/pt-BR.ts";
+import { test } from "./fixtures.ts";
 import { runOccurrenceCase, runStudentSearch } from "./flows/occurrence-case.ts";
 
 test("published demo completes the same fictitious case and three-screen teacher flow", async ({

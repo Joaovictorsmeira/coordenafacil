@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "samples": [
+    {
+      "id": "01",
+      "file": "01.wav",
+      "reference": "O aluno chegou depois do início da primeira aula."
+    },
+    { "id": "02", "file": "02.wav", "reference": "O aluno não saiu da sala sem autorização." },
+    {
+      "id": "03",
+      "file": "03.wav",
+      "reference": "A professora pediu que a coordenação acompanhasse o caso."
+    },
+    {
+      "id": "04",
+      "file": "04.wav",
+      "reference": "Dois alunos discutiram durante o intervalo, mas não houve agressão."
+    },
+    {
+      "id": "05",
+      "file": "05.wav",
+      "reference": "O aluno esqueceu o material e realizou a atividade com uma colega."
+    },
+    {
+      "id": "06",
+      "file": "06.wav",
+      "reference": "A turma retornou do recreio às dez horas e quinze minutos."
+    },
+    {
+      "id": "07",
+      "file": "07.wav",
+      "reference": "O estudante ajudou a organizar os livros ao final da aula."
+    },
+    {
+      "id": "08",
+      "file": "08.wav",
+      "reference": "Não foi possível conversar com o responsável hoje."
+    },
+    {
+      "id": "09",
+      "file": "09.wav",
+      "reference": "A coordenação combinou um retorno para a próxima segunda-feira."
+    },
+    {
+      "id": "10",
+      "file": "10.wav",
+      "reference": "O aluno pediu para conversar e foi encaminhado à coordenação."
+    },
+    {
+      "id": "11",
+      "file": "11.wav",
+      "reference": "A atividade começou às sete horas e terminou às sete e cinquenta."
+    },
+    {
+      "id": "12",
+      "file": "12.wav",
+      "reference": "A professora ouviu os estudantes separadamente antes de registrar o relato."
+    },
+    {
+      "id": "13",
+      "file": "13.wav",
+      "reference": "O estudante permaneceu na biblioteca durante a organização da turma."
+    },
+    {
+      "id": "14",
+      "file": "14.wav",
+      "reference": "Foi combinado que a conversa continuaria amanhã, no segundo horário."
+    },
+    {
+      "id": "15",
+      "file": "15.wav",
+      "reference": "O aluno informou que não participou da discussão no pátio."
+    },
+    {
+      "id": "16",
+      "file": "16.wav",
+      "reference": "A turma recebeu uma orientação sobre respeito e cuidado com os colegas."
+    },
+    {
+      "id": "17",
+      "file": "17.wav",
+      "reference": "A coordenação ainda não confirmou o horário da reunião."
+    },
+    {
+      "id": "18",
+      "file": "18.wav",
+      "reference": "O estudante entregou a atividade e voltou para sua carteira."
+    },
+    {
+      "id": "19",
+      "file": "19.wav",
+      "reference": "A professora relatou o ocorrido, e a coordenação assumiu o acompanhamento."
+    },
+    {
+      "id": "20",
+      "file": "20.wav",
+      "reference": "O caso será revisto em dois dias, sem encerramento por enquanto."
+    }
+  ]
+}

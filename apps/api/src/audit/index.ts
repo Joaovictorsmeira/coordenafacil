@@ -11,10 +11,13 @@ const eventSchema = z.strictObject({
     "user",
     "occurrence",
     "student",
+    "class",
     "certificate",
     "document",
     "settings",
     "audit",
+    "dashboard",
+    "metrics",
   ]),
   entityId: z.uuid().nullable().default(null),
   meta: z

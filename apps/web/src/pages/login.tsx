@@ -4,6 +4,13 @@ import { useNavigate } from "react-router-dom";
 import { Alert, Button, TextField } from "../components/ui.tsx";
 import { codeOf, http, type Session, sessionSchema } from "../lib/http.ts";
 import { useSession } from "../lib/session.tsx";
+import {
+  logoutPendingKey,
+  offline,
+  preference,
+  savePreference,
+  sharedComputerKey,
+} from "../offline/runtime.ts";
 import { errorMessage, ptBR } from "../strings/pt-BR.ts";
 
 export function LoginForm({ onSuccess }: { onSuccess: (session: Session) => void }) {
@@ -11,7 +18,8 @@ export function LoginForm({ onSuccess }: { onSuccess: (session: Session) => void
     [password, setPassword] = useState(""),
     [error, setError] = useState(""),
     [pending, setPending] = useState(false),
-    [show, setShow] = useState(false);
+    [show, setShow] = useState(false),
+    [shared, setShared] = useState(() => preference(sharedComputerKey));
   async function submit(event: FormEvent) {
     event.preventDefault();
     setError("");
@@ -23,6 +31,8 @@ export function LoginForm({ onSuccess }: { onSuccess: (session: Session) => void
     setPending(true);
     try {
       const value = await http("/api/auth/login", sessionSchema, parsed.data);
+      await offline.setShared(shared);
+      savePreference(logoutPendingKey, false);
       setPassword("");
       onSuccess(value);
     } catch (reason) {
@@ -57,6 +67,15 @@ export function LoginForm({ onSuccess }: { onSuccess: (session: Session) => void
       <Button type="submit" disabled={pending}>
         {pending ? ptBR.entering : ptBR.enter}
       </Button>
+      <label className="checkbox">
+        <input
+          type="checkbox"
+          checked={shared}
+          onChange={(event) => setShared(event.target.checked)}
+        />
+        {ptBR.offline.sharedComputer}
+      </label>
+      <p className="field-hint">{ptBR.offline.sharedHelp}</p>
     </form>
   );
 }

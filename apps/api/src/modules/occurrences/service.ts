@@ -6,9 +6,11 @@ import { logAudit } from "../../audit/index.ts";
 import type { Database } from "../../db/connection.ts";
 import {
   auditLog,
+  enrollments,
   occurrenceNotes,
   occurrences,
   occurrenceTypes,
+  schoolClasses,
   settings,
   students,
   users,
@@ -127,13 +129,36 @@ export class OccurrenceService {
     const school = await schoolOptions(tx);
     if (input.sigeRegisteredAt && !school.sigeEnabled) throw new ApiError(400, "SIGE_DISABLED");
   }
-  async create(actor: PolicyUser, input: CreateOccurrence) {
+  async create(
+    actor: PolicyUser,
+    input: CreateOccurrence,
+    origin: "online" | "offline_sync" = "online",
+  ) {
     assertRolePermission(actor, "occurrence.create");
+    if (input.newStudent) assertRolePermission(actor, "student.manage");
     const id = input.id ?? randomUUID();
     return this.db.transaction(async (tx) => {
       await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${id}))`);
       const [existing] = await tx.select().from(occurrences).where(eq(occurrences.id, id));
       if (existing) {
+        if (input.newStudent) {
+          const [student] = await tx
+            .select({ fullName: students.fullName })
+            .from(students)
+            .where(eq(students.id, input.studentId));
+          const [enrollment] = await tx
+            .select({ id: enrollments.id })
+            .from(enrollments)
+            .where(
+              and(
+                eq(enrollments.studentId, input.studentId),
+                eq(enrollments.classId, input.newStudent.classId),
+              ),
+            )
+            .limit(1);
+          if (student?.fullName !== input.newStudent.fullName || !enrollment)
+            throw new ApiError(409, "OCCURRENCE_ID_CONFLICT");
+        }
         const same =
           existing.createdBy === actor.id &&
           existing.studentId === input.studentId &&
@@ -154,7 +179,62 @@ export class OccurrenceService {
         const [summary] = await summaryQuery(tx).where(eq(occurrences.id, id));
         return summary;
       }
+      if (input.newStudent) {
+        // Share the management lock: a retry must never create another student or enrollment.
+        await tx.execute("SELECT pg_advisory_xact_lock(48132606)");
+        const [existingStudent] = await tx
+          .select({ id: students.id })
+          .from(students)
+          .where(eq(students.id, input.studentId));
+        if (existingStudent) throw new ApiError(409, "STUDENT_ID_CONFLICT");
+        const [schoolClass] = await tx
+          .select({ id: schoolClasses.id })
+          .from(schoolClasses)
+          .where(eq(schoolClasses.id, input.newStudent.classId));
+        if (!schoolClass) throw new ApiError(400, "INVALID_OCCURRENCE_REFERENCE");
+        const { timezone } = await schoolOptions(tx);
+        await tx
+          .insert(students)
+          .values({ id: input.studentId, fullName: input.newStudent.fullName });
+        await tx.insert(enrollments).values({
+          studentId: input.studentId,
+          classId: schoolClass.id,
+          startDate: dayInZone(this.now(), timezone),
+        });
+        await logAudit(tx, {
+          actor: actor.id,
+          action: "student.create",
+          entity: "student",
+          entityId: input.studentId,
+        });
+        await logAudit(tx, {
+          actor: actor.id,
+          action: "student.transfer",
+          entity: "student",
+          entityId: input.studentId,
+        });
+      }
       await this.validateContent(tx, input);
+      const { timezone } = await schoolOptions(tx);
+      const day = dayInZone(new Date(input.occurredAt), timezone);
+      // Serialize different UUIDs for the same student/day, including separate sync batches.
+      // PostgreSQL UUID equality ignores case, so the lock key must also ignore it.
+      await tx.execute(
+        sql`SELECT pg_advisory_xact_lock(hashtextextended(${`${input.studentId.toLowerCase()}:${day}`}, 10))`,
+      );
+      const matched = await tx
+        .update(occurrences)
+        .set({ reviewFlag: "possible_duplicate" })
+        .where(
+          and(
+            eq(occurrences.studentId, input.studentId),
+            ne(occurrences.createdBy, actor.id),
+            isNull(occurrences.deletedAt),
+            sql`${occurrences.occurredAt} >= (${day}::date::timestamp AT TIME ZONE ${timezone})`,
+            sql`${occurrences.occurredAt} < ((${day}::date+1)::timestamp AT TIME ZONE ${timezone})`,
+          ),
+        )
+        .returning({ id: occurrences.id });
       await tx.insert(occurrences).values({
         id,
         studentId: input.studentId,
@@ -163,6 +243,8 @@ export class OccurrenceService {
         occurredAt: new Date(input.occurredAt),
         createdBy: actor.id,
         clientCreatedAt: input.client_created_at ? new Date(input.client_created_at) : null,
+        origin,
+        reviewFlag: matched.length ? "possible_duplicate" : "none",
         sigeRegisteredAt: input.sigeRegisteredAt ? new Date(input.sigeRegisteredAt) : null,
         createdAt: this.now(),
         updatedAt: this.now(),
@@ -173,6 +255,15 @@ export class OccurrenceService {
         entity: "occurrence",
         entityId: id,
       });
+      if (matched.length) {
+        for (const flaggedId of [...matched.map((row) => row.id), id])
+          await logAudit(tx, {
+            actor: actor.id,
+            action: "occurrence.duplicate.flag",
+            entity: "occurrence",
+            entityId: flaggedId,
+          });
+      }
       const [summary] = await summaryQuery(tx).where(eq(occurrences.id, id));
       return summary;
     });
@@ -231,6 +322,7 @@ export class OccurrenceService {
             eq(auditLog.entityType, "occurrence"),
             eq(auditLog.entityId, id),
             ne(auditLog.action, "occurrence.view"),
+            actor.role === "teacher" ? ne(auditLog.action, "occurrence.duplicate.flag") : undefined,
           ),
         )
         .orderBy(auditLog.at, auditLog.id);
@@ -367,6 +459,40 @@ export class OccurrenceService {
         entity: "occurrence",
         entityId: id,
       });
+    });
+  }
+  async reviewDuplicate(actor: PolicyUser, id: string, decision: "keep" | "later" | "withdraw") {
+    const action = decision === "withdraw" ? "occurrence.withdraw" : "occurrence.review";
+    assertRolePermission(actor, action);
+    return this.db.transaction(async (tx) => {
+      const [row] = await tx.select().from(occurrences).where(eq(occurrences.id, id)).for("update");
+      if (!row) throw new ApiError(404, "OCCURRENCE_NOT_FOUND");
+      assertPermission(actor, action, row, this.now());
+      if (row.deletedAt) throw new ApiError(403, "FORBIDDEN");
+      const reviewFlag = decision === "later" ? ("possible_duplicate" as const) : ("none" as const);
+      if (decision !== "later")
+        await tx
+          .update(occurrences)
+          .set({
+            reviewFlag,
+            updatedAt: this.now(),
+            ...(decision === "withdraw"
+              ? { deletedAt: this.now(), deletedReason: "withdrawn_duplicate" as const }
+              : {}),
+          })
+          .where(eq(occurrences.id, id));
+      await logAudit(tx, {
+        actor: actor.id,
+        entity: "occurrence",
+        entityId: id,
+        action:
+          decision === "withdraw"
+            ? "occurrence.withdraw"
+            : decision === "keep"
+              ? "occurrence.duplicate.keep"
+              : "occurrence.duplicate.defer",
+      });
+      return { id, reviewFlag, withdrawn: decision === "withdraw" };
     });
   }
 }

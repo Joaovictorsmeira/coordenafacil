@@ -16,7 +16,7 @@ import {
 } from "./schema.ts";
 
 export const demoPassword = "Demo-escola-2026!";
-function seedId(key: string) {
+export function seedId(key: string) {
   const bytes = createHash("sha256")
     .update(`coordenafacil-demo-v1:${key}`)
     .digest()
@@ -25,6 +25,19 @@ function seedId(key: string) {
   bytes[8] = ((bytes[8] ?? 0) & 63) | 128;
   const hex = bytes.toString("hex");
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
+
+export function legacyDemoNames() {
+  faker.seed(2026);
+  for (let i = 0; i < 6; i++) faker.person.fullName();
+  return Array.from({ length: 120 }, () => faker.person.fullName());
+}
+export function demoStudentNames() {
+  faker.seed(202601);
+  return Array.from(
+    { length: 120 },
+    () => `${faker.person.firstName()} ${faker.person.lastName()}`,
+  );
 }
 
 const referenceTypes = [
@@ -54,6 +67,8 @@ export async function seedReference(db: Database) {
         { key: "sige_enabled", value: false },
         { key: "certificate_attachment_enabled", value: false },
         { key: "dictation_enabled", value: false },
+        { key: "dashboard_limits", value: { repeatThreshold: 3, overdueDays: 7 } },
+        { key: "retention", value: { enabled: false, days: null } },
       ])
       .onConflictDoNothing();
   });
@@ -101,13 +116,14 @@ export async function seedDemo(db: Database, environment: string) {
         })
         .onConflictDoNothing();
     }
+    const names = demoStudentNames();
     for (let i = 0; i < 120; i++) {
       const studentId = seedId(`student-${i}`);
       await tx
         .insert(students)
         .values({
           id: studentId,
-          fullName: faker.person.fullName(),
+          fullName: names[i] ?? "",
           registrationNumber: `DEMO-${String(i + 1).padStart(4, "0")}`,
         })
         .onConflictDoNothing();

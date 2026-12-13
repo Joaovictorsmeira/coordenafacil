@@ -48,13 +48,21 @@ export function TextField({
 }
 export function TextArea({
   label,
+  labelAction,
   ...props
-}: TextareaHTMLAttributes<HTMLTextAreaElement> & { label: string }) {
+}: TextareaHTMLAttributes<HTMLTextAreaElement> & { label: string; labelAction?: ReactNode }) {
   const generated = useId(),
     id = props.id ?? generated;
   return (
     <div className="field">
-      <label htmlFor={id}>{label}</label>
+      {labelAction ? (
+        <div className="field-label-actions">
+          <label htmlFor={id}>{label}</label>
+          {labelAction}
+        </div>
+      ) : (
+        <label htmlFor={id}>{label}</label>
+      )}
       <textarea {...props} id={id} />
     </div>
   );
@@ -139,6 +147,11 @@ export function ConfirmDialog({
   title,
   children,
   confirmLabel,
+  cancelLabel = ptBR.cancel,
+  confirmDisabled = false,
+  cancelDisabled = false,
+  contentTabIndex,
+  className,
   onConfirm,
   onCancel,
 }: {
@@ -146,6 +159,11 @@ export function ConfirmDialog({
   title: string;
   children?: ReactNode;
   confirmLabel: string;
+  cancelLabel?: string;
+  confirmDisabled?: boolean;
+  cancelDisabled?: boolean;
+  contentTabIndex?: 0;
+  className?: string;
   onConfirm: () => void;
   onCancel: () => void;
 }) {
@@ -159,6 +177,7 @@ export function ConfirmDialog({
   return (
     <dialog
       ref={ref}
+      className={className}
       aria-labelledby={id}
       onCancel={(event) => {
         event.preventDefault();
@@ -166,11 +185,15 @@ export function ConfirmDialog({
       }}
     >
       <h2 id={id}>{title}</h2>
-      {children}
+      <div className="dialog-content" tabIndex={contentTabIndex}>
+        {children}
+      </div>
       <div className="actions">
-        <Button onClick={onConfirm}>{confirmLabel}</Button>
-        <Button variant="secondary" onClick={onCancel}>
-          {ptBR.cancel}
+        <Button disabled={confirmDisabled} onClick={onConfirm}>
+          {confirmLabel}
+        </Button>
+        <Button variant="secondary" disabled={cancelDisabled} onClick={onCancel}>
+          {cancelLabel}
         </Button>
       </div>
     </dialog>
