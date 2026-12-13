@@ -245,26 +245,28 @@ function Detail({
           )}
         </section>
       )}
-      <section className="task-card" aria-label={t.tools}>
-        <h2>{t.tools}</h2>
-        <div className="actions">
-          {manager && (
-            <Link className="button secondary" to={`/documentos/ocorrencia/${item.id}`}>
-              {ptBR.documents.reportShortcut}
-            </Link>
-          )}
-          {manager && (
-            <Link className="button secondary" to={`/alunos/${item.studentId}/historico`}>
-              {t.historyLink}
-            </Link>
-          )}
-          {editable && (
-            <Link className="button secondary" to={`/ocorrencias/${item.id}/corrigir`}>
-              {t.edit}
-            </Link>
-          )}
-        </div>
-      </section>
+      {(manager || editable) && (
+        <section className="task-card" aria-label={t.tools}>
+          <h2>{t.tools}</h2>
+          <div className="actions">
+            {manager && (
+              <Link className="button secondary" to={`/documentos/ocorrencia/${item.id}`}>
+                {ptBR.documents.reportShortcut}
+              </Link>
+            )}
+            {manager && (
+              <Link className="button secondary" to={`/alunos/${item.studentId}/historico`}>
+                {t.historyLink}
+              </Link>
+            )}
+            {editable && (
+              <Link className="button secondary" to={`/ocorrencias/${item.id}/corrigir`}>
+                {t.edit}
+              </Link>
+            )}
+          </div>
+        </section>
+      )}
       {manager && view === "summary" && (
         <details className="danger-zone">
           <summary>{t.administration}</summary>

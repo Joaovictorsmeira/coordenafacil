@@ -9,9 +9,9 @@
 ## 1. Estado atual (sobrescreva a cada sessão)
 
 - **Último bloco concluído:** 13 — implementação técnica de direitos do titular, operação, métricas, ajuda e preparação do piloto.
-- **Bloco atual:** nenhum em execução; código do Bloco 13 concluído, publicação fictícia e portão real pendentes humanos.
+- **Bloco atual:** revisão visual pós-plano e rotina escolar solicitadas pelo humano; Bloco 13 preservado. Branch ux-school-workflows, validação em andamento.
 - **Última tag:** `block-13-done` (tags anteriores preservadas).
-- **Último checkpoint de implementação:** `bec590c` (Bloco 13 em b67f612; confirmação/remoção resiliente em b51c900; recuperação completa e validação em bec590c).
+- **Último checkpoint de implementação:** `a9fd54e` (revisão visual, Avisos, Estatísticas e nomes/documentos de exemplo; Bloco 13 e suas tags preservados).
 - **Saúde:** pnpm check aprovado com 459 testes (API 387, web 68, shared 4), tipos/lint/build. pnpm e2e completo aprovado com 62/62 em 7,1 min, preservando os 55 anteriores e sete novos. Audit sem vulnerabilidades; wrappers shell aprovados por bash -n. Captura final da confirmação a 390 px/200% revisada, botões inteiros e texto rolável focável, axe/teclado aprovados. Backup/restore compara as dezesseis tabelas e o arquivo, preservando precisão de timestamps no PostgreSQL. Nenhum teste em Supabase/Groq real ou site publicado.
 - **Próximo passo:** humano aplica migration 0006 e publica a demonstração pela main no Render, atualiza a PWA e confere Administração/ajuda/direitos com dados fictícios. Para piloto real, cumprir docs/portao-dados-reais.md; autorizações, aviso/prazo, planos/regiões, papel mínimo no pooler e validação operacional permanecem humanos. Nenhum novo bloco iniciado ou liberação de dados reais realizada. Logs TEMP/coordenafacil-block13-check-final.log e TEMP/coordenafacil-block13-e2e-full.log.
 - **Ambiente local:** Docker Desktop 4.101.0 com Docker Engine 29.10.1. O PostgreSQL 17 aceita conexões independentes nos bancos de desenvolvimento e de teste.
@@ -35,6 +35,11 @@ Checkpoint da revisão — Codex / GPT-6
 - Tipos e lint de todo o projeto aprovados. Quatro suítes API aprovadas com 95 testes: autorização de todas as rotas, estatísticas por fuso/período/dia inicial de atestado, paginação/isolamento dos avisos, falha de auditoria, documentos e modelo de dados.
 - Regressão dos títulos no seed reproduzida em vermelho nos dois schemas de extensões: dois testes falharam com o gerador antigo. Correção aprovada; comando explícito de nomes antigos preserva cadastros editados/anonimizados e não reescreve documentos. Somente bancos locais descartáveis usados, sem operação no Supabase.
 - Próximo: build e navegador com fluxos existentes/novos, capturas desktop/390 px/200%, teclado/axe; depois check/e2e/audit completos em sequência. Logs TEMP/coordenafacil-ux-api.log, ux-seed-red.log e ux-types.log.
+
+Checkpoint de navegador da revisão — Codex / GPT-6
+- Dezessete cenários direcionados passaram: duplicidade, dez fluxos offline e quatro novos de revisão visual/estatísticas/avisos/acompanhamento. O fluxo completo professor→coordenação e os demais seis cenários de ocorrências também passaram na rodada anterior após adaptar a abertura do histórico.
+- Regressão real a 390 px/200% detectou conteúdo horizontal no acompanhamento; quebra de texto herdada corrigiu sem esconder conteúdo. Capturas passam a aguardar dados e usar A+ até 36 px, persistindo ao navegar. PDF fictício A4 de uma página renderizado e inspecionado.
+- Ajuste final mantém apenas Início/Avisos fixos, com identificação/controles em faixa separada e sem área de opções vazia para professor. Lint aprovado; verificação completa check → e2e → audit em sequência, incluindo o novo cabeçalho, pendente de fechamento. Nenhum envio de notificação externa ou mudança de ambiente.
 
 Fechamento do Bloco 13 — Codex / GPT-6
 - Direitos da direção, retenção desligada por padrão, auditoria paginada, métricas mínimas/CSV, ajuda contextual, aviso jurídico em rascunho, backup/restore criptografado e roteiro de privilégio mínimo/piloto pagos concluídos. Dezesseis tabelas com RLS sem políticas, sete migrations; nenhuma dependência npm nova ou alteração do serviço demo/free para production.
@@ -369,6 +374,10 @@ Legenda: ⬜ não iniciado · 🟡 em andamento · ✅ concluído · ⏸️ agua
 
 ## 3. Como o sistema está implementado (visão viva)
 
+### Revisão visual e rotina escolar
+
+Revisão pós-plano autorizada pelo humano: rodapé separado com privacidade e identificação discreta de teste; ajuda/conexão em faixa própria; navegação em botões e ações explícitas nas listas. Casos têm Resumo, Acompanhamento e Histórico em rotas distintas, com retorno explicado. Avisos internos em /avisos isolam os registros do próprio professor e acrescentam pendências existentes para gestão; estatísticas agregadas em /painel/estatisticas exigem dashboard.view, têm período de até 366 dias e fuso escolar. Atestados contam pelo primeiro dia do afastamento. Novas consultas usam transação/auditoria e no-store, sem cache offline nem mudança na matriz de permissões. Escola/documentos de exemplo e seed de alunos sem títulos mantêm dados fictícios. db:demo:presentation corrige somente nomes exatos do seed antigo e preserva cadastros alterados, anonimizados, vínculos e retratos emitidos. Veja docs/visual-review.md.
+
 > Quem chega depois lê **isto** antes do código. Preencha e corrija conforme os blocos avançam; atualize só o que mudou.
 
 ### Como rodar
@@ -512,6 +521,8 @@ GROQ_API_KEY é opcional, só no servidor, para a assistência fictícia da demo
 
 ## 4. Decisões tomadas durante a implementação
 
+D-008 — Revisão visual pós-plano solicitada pelo humano: retirar banner amarelo, separar ajuda/conexão/rodapé e ações dos casos, acrescentar avisos internos e estatísticas da escola. Identificação discreta de teste substitui o banner; APP_ENV=demo e portão real permanecem. Dados fictícios recebem apresentação escolar formal; configuração própria e documentos emitidos não são reescritos. Nenhuma nova dependência ou serviço externo.
+
 > As decisões iniciais estão no BLUEPRINT. Registre aqui **mudanças e novas decisões**. Propostas de mudar o BLUEPRINT ficam com status "proposta" até o humano aprovar.
 
 | ID | Data | Decisão | Motivo | Alternativas | Status |
@@ -634,6 +645,12 @@ Decisões grandes ganham arquivo próprio em `docs/adr/NNNN-titulo.md`.
 ---
 
 ## 8. Diário (entrada mais recente no topo)
+
+### 2026-12-13 — Revisão visual e rotina escolar em validação — Codex / GPT-6
+
+- Implementação salva em a9fd54e: rodapé de privacidade, ajuda/conexão organizadas, botões claros, páginas de resumo/acompanhamento/histórico, Avisos por papel e Estatísticas da escola com período/fuso e sem ranking de alunos. Novos nomes fictícios não usam títulos; PDF de exemplo usa Escola Coordena Fácil, assinatura e código/QR, com indicação discreta de teste.
+- Quatro suítes API passaram com 95 testes, tipos/lint/build aprovados. Regressão vermelha do gerador antigo produziu exatamente dois testes falhos nos dois schemas de extensões; correção verde. PDF A4 de uma página renderizado e inspecionado visualmente em arquivo temporário.
+- Navegador aprovou registro completo/acompanhamento e novas consultas. Testes antigos de histórico/offline precisaram abrir as novas áreas correspondentes, mantendo as verificações de um único registro e envio. Captura ampliada encontrou quebra horizontal no acompanhamento; correção em validação. Cabeçalho foi dividido para somente Início/Avisos ficarem fixos, preservando área de leitura no celular. Ainda faltam check/e2e/audit definitivos e publicação.
 
 ### 2026-12-12 — Bloco 13 técnico concluído — Codex / GPT-6
 

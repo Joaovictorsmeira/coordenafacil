@@ -2,7 +2,7 @@
 
 Revisão solicitada após o fechamento dos blocos 0–13, com foco em pessoas mais velhas. O assistente de registro, a busca com sugestões, a paginação dos alunos e a lógica de voz/escrita foram preservados.
 
-O cabeçalho oferece Início e Avisos, identificação da conta, Sair e tamanho da letra. Ajuda e conexão têm uma faixa própria; a mensagem introdutória repetida foi retirada. O aviso de privacidade fica exclusivamente no rodapé, separado do conteúdo e das ações de exclusão. O cabeçalho deixa de ocupar permanentemente a tela durante a rolagem, especialmente com letra ampliada.
+Somente a navegação com Início/Avisos fica fixa durante a rolagem. Identificação da conta, Sair e tamanho da letra têm uma faixa superior própria, para preservar a área de leitura em celular com letra a 200%. Ajuda e conexão ficam em outra faixa; a mensagem introdutória repetida foi retirada. O aviso de privacidade fica exclusivamente no rodapé, separado do conteúdo e das ações de exclusão.
 
 Alunos, Turmas e Importar planilha são botões separados, com indicação da página atual. Cartões das listas do painel oferecem Abrir ocorrência ou Ver atestado explicitamente, além do histórico do aluno como ação secundária. O detalhe do caso tem páginas de Resumo, Acompanhamento e Histórico deste caso. Acompanhar reúne responsável, retorno, anotação e situação em cartões distintos. Exclusão fica recolhida e separada; continua exigindo confirmação. Retorno significa voltar a verificar o caso, não o dia de o aluno voltar às aulas.
 

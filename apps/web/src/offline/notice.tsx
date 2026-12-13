@@ -21,7 +21,9 @@ export function OfflineNotice() {
       )}
       {state.online && state.enabled && state.ready && !state.pending && (
         <details className="connection-status">
-          <summary>{state.sent ? t.sent : t.connectionReady}</summary>
+          <summary>
+            <span role="status">{state.sent ? t.sent : t.connectionReady}</span>
+          </summary>
           <p className="field-hint">{t.ready}</p>
         </details>
       )}

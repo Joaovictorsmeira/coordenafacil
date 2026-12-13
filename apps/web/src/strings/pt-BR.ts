@@ -10,12 +10,11 @@ export const ptBR = {
     overdue: "Casos graves que aguardam acompanhamento",
     unassigned: "Casos que ainda precisam de um responsável",
     open: "Ver pendências",
-    count: (n: number) => `${n} pendências`,
+    count: (n: number) => `${n} ${n === 1 ? "pendência" : "pendências"}`,
   },
   statistics: {
     title: "Estatísticas da escola",
-    intro:
-      "Consulte os registros por período. Os totais descrevem os registros feitos no sistema e não representam frequência escolar.",
+    intro: "Consulte ocorrências e atestados por período, tipo e dia da semana.",
     period: "Período da consulta",
     from: "De",
     to: "Até",
@@ -32,7 +31,7 @@ export const ptBR = {
     certificateWeekdays: "Atestados por dia de início",
     occurrenceHelp: "Considera o dia em que o fato aconteceu, incluindo todas as situações.",
     certificateHelp:
-      "Cada atestado conta uma vez, no dia em que o afastamento começa. Não é a soma dos dias de afastamento.",
+      "Conta cada atestado uma vez, no primeiro dia do afastamento. Não soma os dias afastados.",
     empty: "Nenhum registro neste período.",
     days: [
       "Domingo",
@@ -43,7 +42,7 @@ export const ptBR = {
       "Sexta-feira",
       "Sábado",
     ],
-    quantity: (n: number) => `${n} registros`,
+    quantity: (n: number) => `${n} ${n === 1 ? "registro" : "registros"}`,
   },
   auditActions: {
     "metrics.export": "Medições consultadas",
@@ -525,9 +524,9 @@ export const ptBR = {
     seeCaseHistory: "Ver anotações e histórico deste caso",
     caseHistory: "Histórico deste caso",
     followUpHelp: "Assuma o caso, registre o que foi feito e combine quando voltar a verificá-lo.",
-    tools: "Documentos e consultas",
-    administration: "Correção e exclusão",
-    administrationHelp: "Use estas opções somente para corrigir ou retirar um registro.",
+    tools: "Outras opções do caso",
+    administration: "Exclusão do registro",
+    administrationHelp: "Esta área permite retirar um registro. A exclusão pede confirmação.",
     history: "Histórico do aluno",
     historyHelp: "Ocorrências deste aluno, em todas as turmas pelas quais passou.",
     historyLink: "Ver histórico do aluno",

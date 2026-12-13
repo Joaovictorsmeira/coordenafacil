@@ -1,5 +1,5 @@
 import { type ReactNode, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import { codeOf } from "../lib/http.ts";
 import { useSession } from "../lib/session.tsx";
 import { OfflineNotice } from "../offline/notice.tsx";
@@ -89,21 +89,13 @@ export function PageShell({ children, demo = false }: { children: ReactNode; dem
       <a className="skip-link" href="#main-content">
         {ptBR.skipToMain}
       </a>
-      <header className="topbar">
+      <header className="identity-bar">
         <div className="header-content">
           <Link className="brand" to="/">
             <span className="book" aria-hidden="true" />
             {ptBR.appName}
           </Link>
-          <nav aria-label={ptBR.home}>
-            <Link className="home-link" to="/">
-              {ptBR.home}
-            </Link>
-            {session && session.user.role !== "secretary" && (
-              <Link className="home-link" to="/avisos">
-                {ptBR.notices.title}
-              </Link>
-            )}
+          <div className="account-tools">
             {session && (
               <>
                 <span className="signed-in">{session.user.name}</span>
@@ -113,9 +105,21 @@ export function PageShell({ children, demo = false }: { children: ReactNode; dem
               </>
             )}
             <FontControls />
-          </nav>
+          </div>
         </div>
       </header>
+      <nav className="topbar" aria-label={ptBR.home}>
+        <div className="nav-content">
+          <NavLink className="home-link" end to="/">
+            {ptBR.home}
+          </NavLink>
+          {session && session.user.role !== "secretary" && (
+            <NavLink className="home-link" to="/avisos">
+              {ptBR.notices.title}
+            </NavLink>
+          )}
+        </div>
+      </nav>
       {session && (
         <div className="page-utilities">
           <div className="connection-area">
@@ -152,19 +156,23 @@ export function PageShell({ children, demo = false }: { children: ReactNode; dem
 
 export function GuestHeader() {
   return (
-    <header className="topbar">
-      <div className="header-content">
-        <a className="brand" href="/">
-          <span className="book" aria-hidden="true" />
-          {ptBR.appName}
-        </a>
-        <nav aria-label={ptBR.home}>
+    <>
+      <header className="identity-bar">
+        <div className="header-content">
+          <a className="brand" href="/">
+            <span className="book" aria-hidden="true" />
+            {ptBR.appName}
+          </a>
+          <FontControls />
+        </div>
+      </header>
+      <nav className="topbar" aria-label={ptBR.home}>
+        <div className="nav-content">
           <a className="home-link" href="/">
             {ptBR.home}
           </a>
-          <FontControls />
-        </nav>
-      </div>
-    </header>
+        </div>
+      </nav>
+    </>
   );
 }

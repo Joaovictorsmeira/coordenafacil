@@ -28,6 +28,7 @@
 body {
   margin: 0;
   line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 .application {
   min-height: 100dvh;
@@ -94,7 +95,8 @@ summary:focus-visible {
 .topbar {
   background: #16493b;
   color: #fff;
-  position: relative;
+  position: sticky;
+  top: 0;
   z-index: 5;
   box-shadow: 0 0.1rem 0.35rem #10291f20;
 }
@@ -108,11 +110,22 @@ summary:focus-visible {
   flex-wrap: wrap;
   padding-block: 0.6rem;
 }
-.topbar nav {
+.account-tools,
+.nav-content {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 0.6rem;
+}
+.identity-bar {
+  background: white;
+  border-bottom: 1px solid var(--line);
+}
+.nav-content {
+  width: min(72rem, 100% - 2rem);
+  margin-inline: auto;
+  padding-block: 0.4rem;
+  flex-wrap: nowrap;
 }
 .brand {
   display: inline-flex;
@@ -126,7 +139,7 @@ summary:focus-visible {
   display: inline-flex;
   align-items: center;
   min-height: 3rem;
-  padding: 0.45rem 0.8rem;
+  padding: 0.45rem 0.5rem;
   border: 1px solid #86ad9d;
   border-radius: var(--radius);
   text-decoration: none;
@@ -162,6 +175,10 @@ summary:focus-visible {
 .book::after {
   transform: skewY(-12deg);
 }
+.identity-bar .book::before,
+.identity-bar .book::after {
+  background: var(--primary);
+}
 h1 {
   font-size: clamp(1.7rem, 5vw, 2.7rem);
   line-height: 1.18;
@@ -178,6 +195,9 @@ h2 {
 }
 h1:focus {
   outline: none;
+}
+.content h1 {
+  scroll-margin-top: 4rem;
 }
 p {
   margin-block: 0 1rem;
@@ -295,6 +315,10 @@ form > .button {
   color: #fff;
   background: transparent;
   border-color: #86ad9d;
+}
+.topbar .home-link[aria-current="page"] {
+  color: var(--primary);
+  background: white;
 }
 .alert {
   border: 0.08rem solid #8aa599;
@@ -547,7 +571,7 @@ dialog::backdrop {
   .header-content {
     gap: 0.3rem;
   }
-  .topbar nav {
+  .account-tools {
     width: 100%;
     gap: 0.25rem;
     justify-content: space-between;

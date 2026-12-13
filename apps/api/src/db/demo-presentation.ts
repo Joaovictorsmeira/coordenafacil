@@ -10,7 +10,8 @@ export async function refreshDemoPresentation(db: Database, environment: string)
     throw new Error("Seed fictício recusado em produção.");
   const legacy = legacyDemoNames(),
     names = demoStudentNames();
-  await db.transaction(async (tx) => {
+  return db.transaction(async (tx) => {
+    let updatedCount = 0;
     await tx.execute("SELECT pg_advisory_xact_lock(48132601)");
     for (const [i, name] of names.entries()) {
       const updated = await tx
@@ -25,13 +26,16 @@ export async function refreshDemoPresentation(db: Database, environment: string)
           ),
         )
         .returning({ id: students.id });
-      if (updated[0])
+      if (updated[0]) {
+        updatedCount++;
         await logAudit(tx, {
           actor: null,
           action: "student.update",
           entity: "student",
           entityId: updated[0].id,
         });
+      }
     }
+    return { updated: updatedCount };
   });
 }

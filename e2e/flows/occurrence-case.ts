@@ -16,6 +16,14 @@ export async function audit(page: Page) {
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations.filter((v) => v.impact === "serious" || v.impact === "critical")).toEqual([]);
 }
+export async function expectOfflineReady(page: Page) {
+  const details = page.locator(".connection-status"),
+    summary = details.locator("summary");
+  await expect(summary).toHaveText(ptBR.offline.connectionReady);
+  if ((await details.getAttribute("open")) === null) await summary.click();
+  await expect(page.getByText(ptBR.offline.ready, { exact: true })).toBeVisible();
+  await summary.click();
+}
 export async function login(
   page: Page,
   email = process.env.E2E_TEACHER_EMAIL ?? "teacher1@demo.example",

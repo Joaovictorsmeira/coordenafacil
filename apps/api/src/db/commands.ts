@@ -71,7 +71,10 @@ export async function databaseCommand(action: string | undefined, input: NodeJS.
     if (action === "migrate" || action === "reset") await migrateDatabase(db);
     if (action === "reference" || action === "reset") await seedReference(db);
     if (action === "seed") await seedDemo(db, config.APP_ENV);
-    if (action === "demo-presentation") await refreshDemoPresentation(db, config.APP_ENV);
+    if (action === "demo-presentation") {
+      const result = await refreshDemoPresentation(db, config.APP_ENV);
+      console.info(`Nomes fictícios atualizados: ${result.updated}.`);
+    }
   } finally {
     await client.end();
   }

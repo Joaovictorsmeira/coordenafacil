@@ -256,7 +256,7 @@ describe.each(["public", "extensions"])(
       await client`UPDATE students SET full_name='Cadastro fictício editado' WHERE id=${edited}`;
       await client`UPDATE students SET full_name='Aluno anonimizado',anonymized_at=now() WHERE id=${removed}`;
       const before = await client`SELECT count(*)::int AS total FROM occurrences`;
-      await refreshDemoPresentation(db, "demo");
+      expect(await refreshDemoPresentation(db, "demo")).toEqual({ updated: 1 });
       const updated = await client`SELECT full_name,updated_at FROM students WHERE id=${first}`;
       expect(updated[0]?.full_name).toBe(names[0]);
       expect((await client`SELECT full_name FROM students WHERE id=${edited}`)[0]?.full_name).toBe(
@@ -265,7 +265,7 @@ describe.each(["public", "extensions"])(
       expect((await client`SELECT full_name FROM students WHERE id=${removed}`)[0]?.full_name).toBe(
         "Aluno anonimizado",
       );
-      await refreshDemoPresentation(db, "demo");
+      expect(await refreshDemoPresentation(db, "demo")).toEqual({ updated: 0 });
       expect(await client`SELECT full_name,updated_at FROM students WHERE id=${first}`).toEqual(
         updated,
       );
