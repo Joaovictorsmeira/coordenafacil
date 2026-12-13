@@ -89,7 +89,7 @@ Bloco 12 implementa painel e histórico unificado exclusivos de coordenação/di
 
 Implementação do Bloco 13: direitos da direção exportam JSON/PDF com registros/anexos do aluno e removem identificação/conteúdo vinculado mediante confirmação, preservando auditoria. Fila interna storage_deletions mantém remoções externas pendentes; bloqueios de banco impedem reintrodução pelos registros antigos. Menções livres sem vínculo, cópias entregues e backups exigem revisão/supressão humana. Retenção começa desligada/sem prazo; somente inativos sem casos pendentes e com toda atividade anterior ao corte entram na prévia/lote. Auditoria tem filtros e paginação. usage_metrics guarda apenas evento fixo, papel, duração, offline e instante, com envio opcional em memória e limitações documentadas. Ajuda é contextual, sem modal obrigatório; aviso jurídico permanece rascunho. Backup/restore AES-256-GCM/scrypt copia banco e Storage em manutenção e exige destino novo. Privilégio mínimo com BYPASSRLS é testado localmente e depende de viabilidade no pooler Supabase, ainda não comprovada. O modelo pago production é separado da demonstração; o portão real permanece pendente humano em docs/portao-dados-reais.md. Não há dependência npm nova.
 
-**Depois / ideias futuras:** ciência do responsável, exportação nos formatos exigidos pela Secretaria, importação de notas para boletim em PDF, faltas e alertas de frequência, vídeos de ajuda, notificações, várias escolas, integração com o SIGE (se houver forma oficial).
+**Depois / ideias futuras:** ciência do responsável, exportação nos formatos exigidos pela Secretaria, importação de notas para boletim em PDF, faltas e alertas de frequência, vídeos de ajuda, notificações externas, várias escolas, integração com o SIGE (se houver forma oficial).
 
 **Fora do escopo (decidido):** sistema de notas/frequência/diário de classe; **biblioteca**; chat com responsáveis; várias escolas na mesma instalação (uma instância por escola isola os dados).
 
@@ -122,6 +122,8 @@ Por decisão D-006 aprovada no Bloco 6, coordenação e direção também podem 
 Na gestão de alunos, a lista tem dez itens por página, com acesso explícito a Editar aluno e filtros globais por nome, turma atual e situação. Os filtros são aplicados no servidor antes da paginação e os nomes vão no corpo de POST /api/students/list. Filtros e página ficam somente em memória, são mantidos ao voltar da edição e são descartados ao sair ou trocar de conta. Não há mudança de permissões.
 
 ## 5. Stack (decisões fechadas)
+
+Revisão pós-plano autorizada pelo humano em dezembro/2026: organização visual comum com rodapé próprio, ajuda/conexão separadas, botões de navegação e abertura explícita de registros; caso dividido em Resumo, Acompanhamento e Histórico. Acrescentados Avisos internos por papel e Estatísticas da escola para gestão (contagens por tipo/dia e período de até 366 dias). Essas estatísticas são distintas das medições do TCC. Notificações externas continuam futuras. O banner de demonstração passa a identificação discreta de teste, sem mudar APP_ENV, dados fictícios ou portão real. Escola/documentos de exemplo recebem aparência formal; configuração própria e documentos emitidos permanecem preservados. Regras e limites em docs/visual-review.md.
 
 | Tema | Decisão | Observação |
 |---|---|---|
@@ -229,6 +231,8 @@ Convenções: `id uuid` PK; `created_at`/`updated_at timestamptz`; remoção ló
 | Emitir declaração de matrícula / comparecimento | — | ✅ | ✅ | ✅ |
 | Emitir Relatório/Ata de ocorrência / revogar documento | — | — | ✅ | ✅ |
 | Painel com alertas | — | — | ✅ | ✅ |
+| Estatísticas agregadas da escola | — | — | ✅ | ✅ |
+| Avisos sobre os próprios registros com possível repetição | ✅ | — | ✅ | ✅ |
 | Gerir usuários e configurações da escola | — | — | — | ✅ |
 | Ver log de auditoria | — | — | — | ✅ |
 | Exportar / anonimizar dados de um aluno | — | — | — | ✅ |
@@ -250,7 +254,7 @@ Toda tela e rota precisa de teste que cubra esta matriz.
 - **Página pública de verificação** de documento mostra apenas: tipo, data de emissão, nome da escola e se está válido/revogado. **Nenhum dado do aluno.**
 - **Logs da aplicação** sem dados pessoais (redação no logger).
 - **Ambientes (`APP_ENV`):** `development`, `demo`, `production`.
-  - `development` e `demo`: **somente dados fictícios**. O `demo` exibe um **aviso fixo** na interface: "AMBIENTE DE DEMONSTRAÇÃO — dados fictícios".
+  - `development` e `demo`: **somente dados fictícios**. Na revisão visual autorizada pelo humano, o `demo` passa a exibir identificação discreta no rodapé: "Ambiente de testes · Dados fictícios". O aviso no PDF também permanece como exemplar de teste.
   - `production`: dados reais, **só depois do portão** abaixo. O comando de seed fictício **recusa rodar** em `production`.
 - **Supabase (segurança):**
   - A **Data API do Supabase não pode expor nossas tabelas**. Em todas as tabelas: RLS habilitado **sem políticas** e privilégios revogados de `anon` e `authenticated` (migration condicional). Conferir também a configuração de exposição da Data API no painel.
@@ -362,7 +366,7 @@ Pirâmide de testes: muitos unitários, integração com **PostgreSQL real** (AP
 5. **Extensões** `pg_trgm` e `unaccent`: criar e garantir que o `search_path` enxerga o schema onde ficam; **testar a busca com erro de digitação no Supabase** no Bloco 5, não só no Docker.
 6. **Migrations** aplicadas por comando explícito (`pnpm db:migrate`) com `DATABASE_URL` apontando para o Supabase, a partir da máquina do humano ou do CI. Documentar em `docs/deploy.md`.
 7. **Segredos** em variáveis de ambiente do Render (no `render.yaml` com `sync: false`); `.env.example` sem valores reais.
-8. **`APP_ENV=demo`** no Render gratuito, com aviso fixo de dados fictícios.
+8. **`APP_ENV=demo`** no Render gratuito, identificado no rodapé como ambiente de testes com dados fictícios.
 
 ## 15. Pontos em aberto (o humano resolve fora do código)
 

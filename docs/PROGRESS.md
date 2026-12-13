@@ -9,16 +9,47 @@
 ## 1. Estado atual (sobrescreva a cada sessão)
 
 - **Último bloco concluído:** 13 — implementação técnica de direitos do titular, operação, métricas, ajuda e preparação do piloto.
-- **Bloco atual:** nenhum em execução; código do Bloco 13 concluído, publicação fictícia e portão real pendentes humanos.
-- **Última tag:** `block-13-done` (tags anteriores preservadas).
-- **Último checkpoint de implementação:** `bec590c` (Bloco 13 em b67f612; confirmação/remoção resiliente em b51c900; recuperação completa e validação em bec590c).
-- **Saúde:** pnpm check aprovado com 459 testes (API 387, web 68, shared 4), tipos/lint/build. pnpm e2e completo aprovado com 62/62 em 7,1 min, preservando os 55 anteriores e sete novos. Audit sem vulnerabilidades; wrappers shell aprovados por bash -n. Captura final da confirmação a 390 px/200% revisada, botões inteiros e texto rolável focável, axe/teclado aprovados. Backup/restore compara as dezesseis tabelas e o arquivo, preservando precisão de timestamps no PostgreSQL. Nenhum teste em Supabase/Groq real ou site publicado.
-- **Próximo passo:** humano aplica migration 0006 e publica a demonstração pela main no Render, atualiza a PWA e confere Administração/ajuda/direitos com dados fictícios. Para piloto real, cumprir docs/portao-dados-reais.md; autorizações, aviso/prazo, planos/regiões, papel mínimo no pooler e validação operacional permanecem humanos. Nenhum novo bloco iniciado ou liberação de dados reais realizada. Logs TEMP/coordenafacil-block13-check-final.log e TEMP/coordenafacil-block13-e2e-full.log.
+- **Bloco atual:** nenhum em execução; revisão visual pós-plano concluída e Bloco 13 preservado. Publicação manual no Render pendente do humano.
+- **Última tag:** `ux-school-workflows-done` (todas as tags dos blocos 0–13 preservadas).
+- **Último checkpoint de implementação:** `f097341` (a9fd54e implementa revisão/avisos/estatísticas; aa43b43 organiza navegação/compatibilidade; f097341 finaliza rótulos, calendários e validação visual).
+- **Saúde:** pnpm check aprovado com 467 testes (API 395, web 68, shared 4), tipos/lint/build. pnpm e2e completo 66/66 em 6,8 min, mantendo os 62 anteriores; audit sem vulnerabilidades. Ajustes finais de texto/espaço móvel tiveram tipos/build e dezenove cenários adicionais aprovados em 2,3 min. Capturas desktop/390 px/200%, calendário inteiro, teclado/axe e PDF A4 de uma página revisados. Testes exclusivamente em banco/provedores locais fictícios; atualização explícita de 120 nomes intactos do seed aplicada separadamente à demonstração Supabase.
+- **Próximo passo:** Render → Manual Deploy → Deploy latest commit da main; salvar formulários e usar Atualizar aplicativo na PWA. Conferir início/rodapé, painel → abrir ocorrência → cuidar do caso, avisos/estatísticas e documento novo. Esta revisão não adiciona migration, variável, chave ou bucket; nomes antigos do seed já corrigidos. A confirmação de migrations anteriores, incluindo 0006 do Bloco 13 se ainda pendente, e o portão real em docs/portao-dados-reais.md continuam humanos. Nenhum piloto real liberado ou novo bloco inventado. Logs TEMP/coordenafacil-ux-check-final.log, ux-e2e-final.log, ux-last-browser.log, ux-audit.log e ux-demo-refresh.log.
 - **Ambiente local:** Docker Desktop 4.101.0 com Docker Engine 29.10.1. O PostgreSQL 17 aceita conexões independentes nos bancos de desenvolvimento e de teste.
 
 ### Em andamento (checkpoints da sessão atual)
 
 > Atualize em cada checkpoint. Se a cota acabar, a outra ferramenta continua daqui.
+
+Fechamento da revisão visual — Codex / GPT-6
+- Implementação e validação concluídas em a9fd54e, aa43b43 e f097341. Check 467, e2e 66/66, audit sem vulnerabilidades e dezenove cenários adicionais após o polimento móvel aprovados. Inspeção final confirmou calendário/ações inteiros, quebra de texto, rodapé separado e PDF de aparência escolar.
+- Correção explícita da base de demonstração atualizou 120 nomes originais, sem recriar alunos ou mudar vínculos/documentos. APP_ENV, chaves, Storage e portão real preservados. Fechamento com merge sem fast-forward, tag ux-school-workflows-done e envio pela autorização persistente; publicação no painel Render permanece manual. Parar ao fim desta revisão.
+
+Revisão visual e rotina escolar solicitada pelo humano — Codex / GPT-6
+1. Separar cabeçalho, ajuda, estado da conexão, conteúdo e rodapé; preservar o cadastro de ocorrência aprovado.
+2. Revisar todas as telas, espaçamento, navegação, botões explícitos e apresentação em celular/200% para usuários mais velhos.
+3. Organizar detalhes/acompanhamento em áreas claras, explicar retorno e destacar Abrir ocorrência nas listas.
+4. Disponibilizar Avisos por papel, usando pendências existentes sem expor dados de outros professores.
+5. Acrescentar estatísticas agregadas por tipo e dia da semana, com período/fuso claros e acesso da gestão.
+6. Substituir o grande banner de demonstração por identificação discreta de teste; preparar escola/documentos e nomes fictícios sem títulos e sem reescrever documentos emitidos.
+7. Cobrir regras novas, autorização, acessibilidade e regressões; rodar check/e2e/audit sequencialmente.
+8. Atualizar documentação, checkpoints e revisão; integrar/tag/enviar pela autorização persistente, mantendo APP_ENV e portão real atuais.
+
+Checkpoint da revisão — Codex / GPT-6
+- Casco reorganizado com rodapé, ajuda/conexão recolhíveis e navegação em botões; casos têm páginas distintas de resumo/acompanhamento/histórico e retorno explicado. Busca/assistente de registro/voz preservados. Estatísticas agregadas da gestão e Avisos por papel implementados sem nova tabela, migration, dependência ou variável.
+- Tipos e lint de todo o projeto aprovados. Quatro suítes API aprovadas com 95 testes: autorização de todas as rotas, estatísticas por fuso/período/dia inicial de atestado, paginação/isolamento dos avisos, falha de auditoria, documentos e modelo de dados.
+- Regressão dos títulos no seed reproduzida em vermelho nos dois schemas de extensões: dois testes falharam com o gerador antigo. Correção aprovada; comando explícito de nomes antigos preserva cadastros editados/anonimizados e não reescreve documentos. Somente bancos locais descartáveis usados, sem operação no Supabase.
+- Próximo: build e navegador com fluxos existentes/novos, capturas desktop/390 px/200%, teclado/axe; depois check/e2e/audit completos em sequência. Logs TEMP/coordenafacil-ux-api.log, ux-seed-red.log e ux-types.log.
+
+Checkpoint de navegador da revisão — Codex / GPT-6
+- Dezessete cenários direcionados passaram: duplicidade, dez fluxos offline e quatro novos de revisão visual/estatísticas/avisos/acompanhamento. O fluxo completo professor→coordenação e os demais seis cenários de ocorrências também passaram na rodada anterior após adaptar a abertura do histórico.
+- Regressão real a 390 px/200% detectou conteúdo horizontal no acompanhamento; quebra de texto herdada corrigiu sem esconder conteúdo. Capturas passam a aguardar dados e usar A+ até 36 px, persistindo ao navegar. PDF fictício A4 de uma página renderizado e inspecionado.
+- Ajuste final mantém apenas Início/Avisos fixos, com identificação/controles em faixa separada e sem área de opções vazia para professor. Lint aprovado; verificação completa check → e2e → audit em sequência, incluindo o novo cabeçalho, pendente de fechamento. Nenhum envio de notificação externa ou mudança de ambiente.
+
+Verificação definitiva da revisão — Codex / GPT-6
+- pnpm check aprovado: 467 testes (API 395, web 68, shared 4), tipos/lint/build. pnpm e2e completo 66/66 em 6,8 min, preservando os 62 anteriores. pnpm audit sem vulnerabilidades. Todas as suítes usaram exclusivamente banco/provedores locais fictícios.
+- Inspeção final a 390 px/200% levou a rótulos menores (Cuidar do caso, Anotação) e mais espaço no calendário, sem reduzir fonte nem esconder conteúdo. Tipos/build e dezenove cenários adicionais de início, ocorrências e revisão visual passaram em 2,3 min após esses ajustes. Capturas desktop/móvel finais e PDF A4 de uma página inspecionados.
+- Após validação, correção solicitada aplicada explicitamente na demonstração Supabase já configurada como demo: 120 nomes exatos do seed antigo atualizados. Identificadores, matrículas, vínculos, conteúdos e retratos dos documentos foram preservados; operação transacional auditada, sem executar testes ou novas migrations remotamente. Nenhuma chave ou configuração de ambiente alterada.
+- Logs TEMP/coordenafacil-ux-check-final.log, ux-e2e-final.log, ux-audit.log, ux-last-browser.log e ux-demo-refresh.log. Resta fechar a documentação, integrar/tag/enviar e informar o deploy manual no Render.
 
 Fechamento do Bloco 13 — Codex / GPT-6
 - Direitos da direção, retenção desligada por padrão, auditoria paginada, métricas mínimas/CSV, ajuda contextual, aviso jurídico em rascunho, backup/restore criptografado e roteiro de privilégio mínimo/piloto pagos concluídos. Dezesseis tabelas com RLS sem políticas, sete migrations; nenhuma dependência npm nova ou alteração do serviço demo/free para production.
@@ -353,6 +384,10 @@ Legenda: ⬜ não iniciado · 🟡 em andamento · ✅ concluído · ⏸️ agua
 
 ## 3. Como o sistema está implementado (visão viva)
 
+### Revisão visual e rotina escolar
+
+Revisão pós-plano autorizada pelo humano: rodapé separado com privacidade e identificação discreta de teste; ajuda/conexão em faixa própria; navegação em botões e ações explícitas nas listas. Casos têm Resumo, Acompanhamento e Histórico em rotas distintas, com retorno explicado. Avisos internos em /avisos isolam os registros do próprio professor e acrescentam pendências existentes para gestão; estatísticas agregadas em /painel/estatisticas exigem dashboard.view, têm período de até 366 dias e fuso escolar. Atestados contam pelo primeiro dia do afastamento. Novas consultas usam transação/auditoria e no-store, sem cache offline nem mudança na matriz de permissões. Escola/documentos de exemplo e seed de alunos sem títulos mantêm dados fictícios. db:demo:presentation corrige somente nomes exatos do seed antigo e preserva cadastros alterados, anonimizados, vínculos e retratos emitidos. Veja docs/visual-review.md.
+
 > Quem chega depois lê **isto** antes do código. Preencha e corrija conforme os blocos avançam; atualize só o que mudou.
 
 ### Como rodar
@@ -496,6 +531,8 @@ GROQ_API_KEY é opcional, só no servidor, para a assistência fictícia da demo
 
 ## 4. Decisões tomadas durante a implementação
 
+D-008 — Revisão visual pós-plano solicitada pelo humano: retirar banner amarelo, separar ajuda/conexão/rodapé e ações dos casos, acrescentar avisos internos e estatísticas da escola. Identificação discreta de teste substitui o banner; APP_ENV=demo e portão real permanecem. Dados fictícios recebem apresentação escolar formal; configuração própria e documentos emitidos não são reescritos. Nenhuma nova dependência ou serviço externo.
+
 > As decisões iniciais estão no BLUEPRINT. Registre aqui **mudanças e novas decisões**. Propostas de mudar o BLUEPRINT ficam com status "proposta" até o humano aprovar.
 
 | ID | Data | Decisão | Motivo | Alternativas | Status |
@@ -618,6 +655,14 @@ Decisões grandes ganham arquivo próprio em `docs/adr/NNNN-titulo.md`.
 ---
 
 ## 8. Diário (entrada mais recente no topo)
+
+### 2026-12-13 — Revisão visual e rotina escolar concluídas — Codex / GPT-6
+
+- Implementação salva em a9fd54e: rodapé de privacidade, ajuda/conexão organizadas, botões claros, páginas de resumo/acompanhamento/histórico, Avisos por papel e Estatísticas da escola com período/fuso e sem ranking de alunos. Novos nomes fictícios não usam títulos; PDF de exemplo usa Escola Coordena Fácil, assinatura e código/QR, com indicação discreta de teste.
+- Verificação completa aprovada: check com 467 testes, tipos/lint/build, e2e com 66/66 em 6,8 min e audit sem vulnerabilidades. Os ajustes finais de palavras/espaço móvel passaram em tipos/build e dezenove cenários adicionais em 2,3 min. Regressão vermelha do gerador antigo e da rolagem horizontal foi reproduzida e corrigida sem reduzir asserções ou aumentar prazos. PDF A4 de uma página e capturas finais desktop/móvel inspecionados; calendário inteiro, teclado e axe aprovados.
+- Testes antigos de histórico/offline agora abrem as áreas correspondentes, mantendo verificação de registro único, envio, privacidade e recuperação. Só Início/Avisos ficam fixos; cabeçalho da conta, ajuda, conteúdo e rodapé são separados. Rótulos mais curtos e espaço útil móvel evitam cortes desnecessários. Busca, três passos e voz/escrita preservados.
+- Após testes locais, atualização explícita e auditada na demonstração configurada como demo corrigiu 120 nomes exatos do seed antigo. Não houve recriação de dados, alteração de identificadores/vínculos/conteúdos/retratos emitidos, mudança de ambiente ou uso de dados reais. Nenhum teste foi executado em Supabase/Groq real. Nova documentação descreve regras/limites e o comando idempotente.
+- Entrega em main com tag ux-school-workflows-done, preservando as tags anteriores. Render requer Manual Deploy → Deploy latest commit e atualização da PWA depois de salvar. Sem migration/env/bucket novo nesta revisão. Decisões jurídicas e piloto real permanecem pendentes humanos; avaliação com pessoas mais velhas/aparelho físico não foi inventada. Encerrar esta revisão, sem iniciar outro bloco.
 
 ### 2026-12-12 — Bloco 13 técnico concluído — Codex / GPT-6
 

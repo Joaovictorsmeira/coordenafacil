@@ -57,15 +57,16 @@ export async function renderDocument(snapshot: DocumentSnapshot, logo?: Buffer):
     pdf.fontSize(17).text(snapshot.school.name, { align: "center" });
     if (snapshot.school.header) pdf.fontSize(11).text(snapshot.school.header, { align: "center" });
     pdf.moveDown().fontSize(16).text(snapshot.title, { align: "center" });
-    if (snapshot.kind === "occurrence_report")
-      pdf
-        .fontSize(11)
-        .text("MODELO PROVISÓRIO — sujeito à validação da escola", { align: "center" });
-    if (snapshot.demo)
-      pdf
-        .fontSize(10)
-        .text("DEMONSTRAÇÃO — dados fictícios, sem validade escolar", { align: "center" });
-    pdf.moveDown().fontSize(12).text(snapshot.body, { align: "left", lineGap: 4 });
+    pdf
+      .moveTo(54, pdf.y + 12)
+      .lineTo(541, pdf.y + 12)
+      .strokeColor("#9bada3")
+      .stroke();
+    pdf
+      .moveDown(2)
+      .fontSize(12)
+      .fillColor("#151515")
+      .text(snapshot.body, { align: "justify", lineGap: 5 });
     pdf.moveDown().text(`${snapshot.school.city}, ${snapshot.dateText}.`, { align: "right" });
     if (pdf.y > 545) pdf.addPage();
     pdf.moveDown(3).text("________________________________________________", { align: "center" });
@@ -86,6 +87,24 @@ export async function renderDocument(snapshot: DocumentSnapshot, logo?: Buffer):
         y + 8,
         { width: 395 },
       );
+    if (snapshot.demo) {
+      pdf
+        .fontSize(8)
+        .fillColor("#435b51")
+        .text("Exemplar de teste · Dados fictícios · Sem validade escolar", 54, y + 88, {
+          width: 487,
+          align: "center",
+        });
+    }
+    if (snapshot.kind === "occurrence_report") {
+      pdf
+        .fontSize(8)
+        .fillColor("#435b51")
+        .text("MODELO PROVISÓRIO — sujeito à validação da escola", 54, y + 102, {
+          width: 487,
+          align: "center",
+        });
+    }
     pdf.end();
   } catch (error) {
     pdf.destroy(error instanceof Error ? error : new Error("PDF_FAILED"));

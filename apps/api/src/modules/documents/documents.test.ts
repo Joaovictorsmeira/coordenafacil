@@ -216,6 +216,9 @@ describe("document issuance, snapshots, public verification and authorization", 
     const extracted = await text(buffer);
     expect(extracted).toContain("Relatório/Ata de ocorrência");
     expect(extracted).toContain("MODELO PROVISÓRIO");
+    expect(extracted).toContain("Escola Coordena Fácil");
+    expect(extracted).toContain("Exemplar de teste");
+    expect(extracted).toContain("Sem validade escolar");
     expect(extracted).toContain("orientação à família");
     expect(extracted).toContain("dezembro de 2026");
     expect(extracted).toContain(preview.snapshot.code);

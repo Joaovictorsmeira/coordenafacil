@@ -52,3 +52,49 @@ export const dashboardPageSchema = z.strictObject({
 });
 export type DashboardSettings = z.infer<typeof dashboardSettingsSchema>;
 export type DashboardItem = z.infer<typeof dashboardItemSchema>;
+
+export const statisticsQuerySchema = z
+  .strictObject({
+    from: z.iso.date().optional(),
+    to: z.iso.date().optional(),
+  })
+  .refine(({ from, to }) => {
+    if (!from && !to) return true;
+    if (!from || !to || from > to) return false;
+    return (Date.parse(to) - Date.parse(from)) / 86400000 <= 365;
+  });
+const countSchema = z.number().int().nonnegative();
+export const statisticsSchema = z.strictObject({
+  from: z.iso.date(),
+  to: z.iso.date(),
+  timezone: z.string(),
+  asOf: z.iso.datetime(),
+  occurrences: countSchema,
+  certificates: countSchema,
+  types: z.array(z.strictObject({ id: z.uuid(), label: z.string(), count: countSchema })),
+  weekdays: z
+    .array(
+      z.strictObject({
+        day: z.number().int().min(0).max(6),
+        occurrences: countSchema,
+        certificates: countSchema,
+      }),
+    )
+    .length(7),
+});
+export const noticesSchema = z.strictObject({
+  timezone: z.string(),
+  asOf: z.iso.datetime(),
+  counts: z.array(
+    z.strictObject({
+      kind: z.enum(["reviews", "returns", "overdue", "unassigned"]),
+      count: countSchema,
+    }),
+  ),
+  reviews: z.strictObject({
+    items: z.array(dashboardItemSchema),
+    total: countSchema,
+    page: z.number().int().positive(),
+    hasMore: z.boolean(),
+  }),
+});

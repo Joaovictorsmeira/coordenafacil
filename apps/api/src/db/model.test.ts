@@ -5,10 +5,18 @@ import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { readDatabaseUrl } from "../config.ts";
+import { refreshDemoPresentation } from "./demo-presentation.ts";
 import { migrateDatabase } from "./migrate.ts";
 import * as schema from "./schema.ts";
 import { searchStudents } from "./search-students.ts";
-import { demoPassword, seedDemo, seedReference } from "./seed.ts";
+import {
+  demoPassword,
+  demoStudentNames,
+  legacyDemoNames,
+  seedDemo,
+  seedId,
+  seedReference,
+} from "./seed.ts";
 
 describe.each(["public", "extensions"])(
   "PostgreSQL data model, extensions in %s",
@@ -222,6 +230,11 @@ describe.each(["public", "extensions"])(
       expect(
         (await client`SELECT id FROM students WHERE registration_number LIKE 'DEMO-%'`).length,
       ).toBe(120);
+      const pupilNames =
+        await client`SELECT full_name FROM students WHERE registration_number LIKE 'DEMO-%'`;
+      expect(pupilNames.some((row) => /^(Dr\.?|Dra\.?|Sr\.?|Sra\.?)\s/u.test(row.full_name))).toBe(
+        false,
+      );
       expect(
         (await client`SELECT id FROM school_classes WHERE name != 'Turma fictícia'`).length,
       ).toBe(6);
@@ -232,5 +245,39 @@ describe.each(["public", "extensions"])(
       );
       await expect(seedDemo(db, "production")).rejects.toThrow("Seed fictício recusado");
     }, 30000);
+    it("refreshes only unchanged legacy seed names and refuses production", async () => {
+      const legacy = legacyDemoNames(),
+        names = demoStudentNames();
+      expect(legacy.some((name) => /^(Dr\.?|Dra\.?|Sr\.?|Sra\.?)\s/u.test(name))).toBe(true);
+      const first = seedId("student-0"),
+        edited = seedId("student-1"),
+        removed = seedId("student-2");
+      await client`UPDATE students SET full_name=${legacy[0] ?? ""} WHERE id=${first}`;
+      await client`UPDATE students SET full_name='Cadastro fictício editado' WHERE id=${edited}`;
+      await client`UPDATE students SET full_name='Aluno anonimizado',anonymized_at=now() WHERE id=${removed}`;
+      const before = await client`SELECT count(*)::int AS total FROM occurrences`;
+      expect(await refreshDemoPresentation(db, "demo")).toEqual({ updated: 1 });
+      const updated = await client`SELECT full_name,updated_at FROM students WHERE id=${first}`;
+      expect(updated[0]?.full_name).toBe(names[0]);
+      expect((await client`SELECT full_name FROM students WHERE id=${edited}`)[0]?.full_name).toBe(
+        "Cadastro fictício editado",
+      );
+      expect((await client`SELECT full_name FROM students WHERE id=${removed}`)[0]?.full_name).toBe(
+        "Aluno anonimizado",
+      );
+      expect(await refreshDemoPresentation(db, "demo")).toEqual({ updated: 0 });
+      expect(await client`SELECT full_name,updated_at FROM students WHERE id=${first}`).toEqual(
+        updated,
+      );
+      expect(await client`SELECT count(*)::int AS total FROM occurrences`).toEqual(before);
+      expect(
+        (
+          await client`SELECT id FROM audit_log WHERE action='student.update' AND entity_id=${first}`
+        ).length,
+      ).toBe(1);
+      await expect(refreshDemoPresentation(db, "production")).rejects.toThrow(
+        "Seed fictício recusado",
+      );
+    });
   },
 );

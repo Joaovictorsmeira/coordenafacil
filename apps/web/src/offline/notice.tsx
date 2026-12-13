@@ -20,9 +20,12 @@ export function OfflineNotice() {
         <Alert>{state.enabled && state.ready ? t.disconnected : t.unavailable}</Alert>
       )}
       {state.online && state.enabled && state.ready && !state.pending && (
-        <p role="status" className="field-hint">
-          {state.sent ? t.sent : t.ready}
-        </p>
+        <details className="connection-status">
+          <summary>
+            <span role="status">{state.sent ? t.sent : t.connectionReady}</span>
+          </summary>
+          <p className="field-hint">{t.ready}</p>
+        </details>
       )}
       {state.error && state.error !== "NETWORK" && (
         <Alert tone="error">{errorMessage(state.error)}</Alert>

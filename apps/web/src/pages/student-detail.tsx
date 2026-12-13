@@ -54,7 +54,6 @@ export function StudentDetailPage({ initialEdit = false }: { initialEdit?: boole
   return (
     <section className="task-page" aria-busy={pending}>
       <h1>{student.fullName}</h1>
-      <StudentPrivacyActions id={student.id} />
       <SchoolNav />
       {error && <Alert tone="error">{error}</Alert>}
       {message && <Alert tone="success">{message}</Alert>}
@@ -166,6 +165,7 @@ export function StudentDetailPage({ initialEdit = false }: { initialEdit?: boole
       <Link className="text-link" to="/alunos">
         {t.back}
       </Link>
+      <StudentPrivacyActions id={student.id} />
       <ConfirmDialog
         open={confirm}
         title={t.deactivateTitle}

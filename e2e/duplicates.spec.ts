@@ -3,7 +3,7 @@ import { dateInput, schoolDay } from "../apps/web/src/lib/school-time.ts";
 import type { QueueRow } from "../apps/web/src/offline/database.ts";
 import { ptBR } from "../apps/web/src/strings/pt-BR.ts";
 import { test } from "./fixtures.ts";
-import { audit, login } from "./flows/occurrence-case.ts";
+import { audit, expectOfflineReady, login } from "./flows/occurrence-case.ts";
 
 const t = ptBR.duplicates,
   o = ptBR.occurrences;
@@ -55,7 +55,7 @@ async function preparePair(page: Page) {
   ).toBe(201);
   await leave(page);
   await login(page, "teacher1@demo.example");
-  await expect(page.getByText(ptBR.offline.ready, { exact: true })).toBeVisible();
+  await expectOfflineReady(page);
   return { student, otherId, privateText, when, timezone: String(options.timezone) };
 }
 async function register(page: Page, fixture: Awaited<ReturnType<typeof preparePair>>) {
@@ -185,7 +185,7 @@ test("sync after reopening offers a private review without resending the saved d
   const fixture = await preparePair(page);
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.reload();
-  await expect(page.getByText(ptBR.offline.ready, { exact: true })).toBeVisible();
+  await expectOfflineReady(page);
   await context.setOffline(true);
   await register(page, fixture);
   await expect(page.getByRole("heading", { name: ptBR.offline.saved, exact: true })).toBeVisible();

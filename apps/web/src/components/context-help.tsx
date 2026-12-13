@@ -1,17 +1,10 @@
-import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { useSession } from "../lib/session.tsx";
 import { ptBR } from "../strings/pt-BR.ts";
 
-const seen = new Set<string>();
-function Help({ screenKey, steps }: { screenKey: string; steps: readonly string[] }) {
-  const [first] = useState(() => !seen.has(screenKey));
-  useEffect(() => {
-    seen.add(screenKey);
-  }, [screenKey]);
+function Help({ steps }: { steps: readonly string[] }) {
   return (
     <aside className="context-help" aria-label={ptBR.help.title}>
-      {first && <p className="field-hint">{ptBR.help.first}</p>}
       <details>
         <summary>{ptBR.help.title}</summary>
         <ol>
@@ -46,5 +39,5 @@ export function ContextHelp() {
                   : null;
   if (!key) return null;
   const screenKey = `${session.user.id}:${session.user.role}:${key}`;
-  return <Help key={screenKey} screenKey={screenKey} steps={ptBR.help[key]} />;
+  return <Help key={screenKey} steps={ptBR.help[key]} />;
 }

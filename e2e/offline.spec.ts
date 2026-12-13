@@ -3,7 +3,7 @@ import { sharp } from "../apps/api/test/image-tools.ts";
 import type { QueueRow } from "../apps/web/src/offline/database.ts";
 import { errorMessage, ptBR } from "../apps/web/src/strings/pt-BR.ts";
 import { test } from "./fixtures.ts";
-import { audit, login, searchFixture } from "./flows/occurrence-case.ts";
+import { audit, expectOfflineReady, login, searchFixture } from "./flows/occurrence-case.ts";
 
 const t = ptBR.offline,
   o = ptBR.occurrences,
@@ -40,6 +40,7 @@ test("a lost online response enters the queue and replaces the local notice when
     await expect(page.getByText(t.savedHelp, { exact: true })).toHaveCount(0);
     await page.getByRole("link", { name: o.view, exact: true }).click();
     expect(new URL(page.url()).pathname).toBe(`/ocorrencias/${savedId}`);
+    await page.getByRole("link", { name: o.caseHistory, exact: true }).click();
     await expect(
       page.locator(".timeline h3").filter({ hasText: o.events["occurrence.create"] }),
     ).toHaveCount(1);
@@ -70,10 +71,10 @@ async function rows(page: Page): Promise<QueueRow[]> {
 }
 async function prepared(page: Page, email = "teacher1@demo.example") {
   await login(page, email);
-  await expect(page.getByText(t.ready, { exact: true })).toBeVisible();
+  await expectOfflineReady(page);
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.reload();
-  await expect(page.getByText(t.ready, { exact: true })).toBeVisible();
+  await expectOfflineReady(page);
   expect(await page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
 }
 async function record(
@@ -301,7 +302,7 @@ test("a changed account cookie cannot send the former account's queue", async ({
   await context.setOffline(false);
   await expect(page.getByRole("heading", { name: ptBR.loginTitle, exact: true })).toBeVisible();
   await page.reload();
-  await expect(page.getByText(t.ready, { exact: true })).toBeVisible();
+  await expectOfflineReady(page);
   expect(await rows(page)).toHaveLength(0);
   expect((await page.request.get(`/api/occurrences/${stored.id}`)).status()).toBe(404);
 });

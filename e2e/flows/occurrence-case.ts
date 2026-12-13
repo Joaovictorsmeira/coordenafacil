@@ -16,6 +16,14 @@ export async function audit(page: Page) {
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations.filter((v) => v.impact === "serious" || v.impact === "critical")).toEqual([]);
 }
+export async function expectOfflineReady(page: Page) {
+  const details = page.locator(".connection-status"),
+    summary = details.locator("summary");
+  await expect(summary).toHaveText(ptBR.offline.connectionReady);
+  if ((await details.getAttribute("open")) === null) await summary.click();
+  await expect(page.getByText(ptBR.offline.ready, { exact: true })).toBeVisible();
+  await summary.click();
+}
 export async function login(
   page: Page,
   email = process.env.E2E_TEACHER_EMAIL ?? "teacher1@demo.example",
@@ -103,9 +111,10 @@ export async function runOccurrenceCase(page: Page, info: TestInfo) {
   await expect(page.getByRole("heading", { name: ptBR.loginTitle })).toBeVisible();
   await login(page, process.env.E2E_COORDINATION_EMAIL ?? "coordination@demo.example");
   await page.goto(path);
+  await page.getByRole("link", { name: t.followUp, exact: true }).click();
   await page.getByRole("button", { name: t.assume, exact: true }).click();
   await expect(page.getByText(t.assumed, { exact: true })).toBeVisible();
-  await expect(page.locator(".summary dd").filter({ hasText: t.state.in_progress })).toBeVisible();
+  await expect(page.locator(".case-status")).toHaveText(t.state.in_progress);
   await page.getByRole("button", { name: t.tomorrow, exact: true }).click();
   await expect(page.getByLabel(t.returnDate, { exact: true })).toHaveValue(
     returnDay(new Date(), 1, "America/Sao_Paulo"),
@@ -118,6 +127,8 @@ export async function runOccurrenceCase(page: Page, info: TestInfo) {
     .getByLabel(t.note, { exact: true })
     .fill("Conversa fictícia realizada. Combinado retorno para hoje.");
   await page.getByRole("button", { name: t.saveNote, exact: true }).click();
+  await expect(page.getByText(t.noteSaved, { exact: true })).toBeVisible();
+  await page.getByRole("link", { name: t.caseHistory, exact: true }).click();
   await expect(
     page.getByText("Conversa fictícia realizada. Combinado retorno para hoje.", { exact: true }),
   ).toBeVisible();
@@ -131,8 +142,9 @@ export async function runOccurrenceCase(page: Page, info: TestInfo) {
   await expect(page.getByText(new RegExp(t.today)).first()).toBeVisible();
   await audit(page);
   await page.locator(`a[href="${path}"]`).first().click();
+  await page.getByRole("link", { name: t.followUp, exact: true }).click();
   await page.getByRole("button", { name: t.resolve, exact: true }).click();
-  await expect(page.locator(".summary dd").filter({ hasText: t.state.resolved })).toBeVisible();
+  await expect(page.locator(".case-status")).toHaveText(t.state.resolved);
   await page.goto("/meus-retornos");
   await expect(page.getByRole("heading", { name: ptBR.tiles.returns })).toBeVisible();
   await expect(page.locator(`a[href="${path}"]`)).toHaveCount(0);
@@ -141,8 +153,11 @@ export async function runOccurrenceCase(page: Page, info: TestInfo) {
   await expect(page.locator(`a[href="${path}"]`).first()).toBeVisible();
   await audit(page);
   await page.locator(`a[href="${path}"]`).first().click();
+  await page.getByRole("link", { name: t.followUp, exact: true }).click();
   await page.getByRole("button", { name: t.reopen, exact: true }).click();
-  await expect(page.locator(".summary dd").filter({ hasText: t.state.open })).toBeVisible();
+  await expect(page.locator(".case-status")).toHaveText(t.state.open);
+  await page.getByRole("link", { name: t.overview, exact: true }).click();
+  await page.getByText(t.administration, { exact: true }).click();
   await page.getByRole("button", { name: t.delete, exact: true }).click();
   await expect(page.getByRole("dialog", { name: t.deleteTitle })).toBeVisible();
   await audit(page);

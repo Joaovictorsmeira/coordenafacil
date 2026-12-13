@@ -51,6 +51,7 @@ test("an uncertain response retries the same occurrence id without duplicate cre
   expect(bodies[0]).toEqual(bodies[1]);
   await page.getByRole("link", { name: t.view, exact: true }).click();
   await expect(page.getByRole("heading", { name: t.detail })).toBeVisible();
+  await page.getByRole("link", { name: t.caseHistory, exact: true }).click();
   await expect(
     page.locator(".timeline h3").filter({ hasText: t.events["occurrence.create"] }),
   ).toHaveCount(1);

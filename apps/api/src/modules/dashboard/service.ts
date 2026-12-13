@@ -3,6 +3,9 @@ import {
   type DashboardSettings,
   dashboardItemSchema,
   dashboardSettingsSchema,
+  noticesSchema,
+  statisticsQuerySchema,
+  statisticsSchema,
 } from "@coordenafacil/shared";
 import { eq, type SQL, sql } from "drizzle-orm";
 import { z } from "zod";
@@ -103,6 +106,96 @@ export class DashboardService {
     private db: Database,
     private now: () => Date = () => new Date(),
   ) {}
+  async statistics(actor: PolicyUser, input: z.infer<typeof statisticsQuerySchema>) {
+    assertRolePermission(actor, "dashboard.view");
+    const query = statisticsQuerySchema.parse(input),
+      now = this.now();
+    return this.db.transaction(
+      async (tx) => {
+        const config = await options(tx);
+        const [period] = await tx.execute(sql`SELECT
+        coalesce(${query.from ?? null}::date, (${now.toISOString()}::timestamptz AT TIME ZONE ${config.timezone})::date - 29)::text AS "from",
+        coalesce(${query.to ?? null}::date, (${now.toISOString()}::timestamptz AT TIME ZONE ${config.timezone})::date)::text AS "to"`);
+        const range = z.object({ from: z.iso.date(), to: z.iso.date() }).parse(period);
+        const facts = sql`SELECT o.type_id, t.name AS label,
+        extract(dow FROM o.occurred_at AT TIME ZONE ${config.timezone})::int AS day
+        FROM occurrences o JOIN occurrence_types t ON t.id = o.type_id
+        WHERE o.deleted_at IS NULL
+          AND o.occurred_at >= (${range.from}::date::timestamp AT TIME ZONE ${config.timezone})
+          AND o.occurred_at < ((${range.to}::date + 1)::timestamp AT TIME ZONE ${config.timezone})
+          AND o.occurred_at <= ${now.toISOString()}::timestamptz`;
+        const types = await tx.execute(
+          sql`SELECT type_id AS id, label, count(*)::int AS count FROM (${facts}) facts GROUP BY type_id, label ORDER BY count DESC, label ASC, type_id ASC`,
+        );
+        const weekdays = await tx.execute(sql`WITH days AS (SELECT generate_series(0, 6) AS day),
+        facts AS (${facts}),
+        occurrence_days AS (SELECT day, count(*)::int AS total FROM facts GROUP BY day),
+        certificate_days AS (
+          SELECT extract(dow FROM start_date)::int AS day, count(*)::int AS total FROM medical_certificates
+          WHERE deleted_at IS NULL AND start_date BETWEEN ${range.from}::date AND ${range.to}::date
+            AND created_at <= ${now.toISOString()}::timestamptz
+          GROUP BY day)
+        SELECT days.day, coalesce(o.total,0)::int AS occurrences, coalesce(c.total,0)::int AS certificates
+        FROM days LEFT JOIN occurrence_days o USING(day) LEFT JOIN certificate_days c USING(day) ORDER BY day`);
+        const days = z
+          .array(z.object({ day: z.number(), occurrences: z.number(), certificates: z.number() }))
+          .parse(weekdays);
+        await logAudit(tx, { actor: actor.id, action: "dashboard.view", entity: "dashboard" });
+        return statisticsSchema.parse({
+          ...range,
+          timezone: config.timezone,
+          asOf: now.toISOString(),
+          types,
+          weekdays: days,
+          occurrences: days.reduce((sum, day) => sum + day.occurrences, 0),
+          certificates: days.reduce((sum, day) => sum + day.certificates, 0),
+        });
+      },
+      { isolationLevel: "repeatable read" },
+    );
+  }
+  async notices(actor: PolicyUser, number: number) {
+    assertRolePermission(actor, "occurrence.view");
+    const now = this.now();
+    return this.db.transaction(
+      async (tx) => {
+        const config = await options(tx);
+        // Teachers receive only their own review records, including resolved ones awaiting a decision.
+        const reviews = await page(
+          tx,
+          actor,
+          sql`SELECT o.id, 'occurrence'::text AS kind, s.id AS "studentId", s.full_name AS "studentName",
+        t.name AS title, o.occurred_at AS at, o.status, NULL::int AS count
+        FROM occurrences o JOIN students s ON s.id = o.student_id JOIN occurrence_types t ON t.id = o.type_id
+        WHERE o.deleted_at IS NULL AND o.created_by = ${actor.id} AND o.review_flag = 'possible_duplicate'`,
+          number,
+        );
+        const counts: { kind: "reviews" | "returns" | "overdue" | "unassigned"; count: number }[] =
+          [{ kind: "reviews", count: reviews.total }];
+        if (actor.role === "direction" || actor.role === "coordination") {
+          counts.push({
+            kind: "returns",
+            count: await count(
+              tx,
+              sql`SELECT id FROM occurrences
+          WHERE deleted_at IS NULL AND status <> 'resolved' AND assigned_to = ${actor.id}
+          AND follow_up_due_date <= (${now.toISOString()}::timestamptz AT TIME ZONE ${config.timezone})::date`,
+            ),
+          });
+          for (const kind of ["overdue", "unassigned"] as const)
+            counts.push({ kind, count: await count(tx, selection(kind, config, now)) });
+        }
+        await logAudit(tx, { actor: actor.id, action: "occurrence.view", entity: "occurrence" });
+        return noticesSchema.parse({
+          timezone: config.timezone,
+          asOf: now.toISOString(),
+          counts,
+          reviews,
+        });
+      },
+      { isolationLevel: "repeatable read" },
+    );
+  }
   async summary(actor: PolicyUser) {
     assertRolePermission(actor, "dashboard.view");
     const now = this.now();

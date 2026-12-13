@@ -105,6 +105,9 @@ export function DashboardPage() {
         <Link className="button secondary" to="/meus-retornos">
           {ptBR.tiles.returns}
         </Link>
+        <Link className="button secondary" to="/painel/estatisticas">
+          {ptBR.statistics.title}
+        </Link>
       </div>
       {!remote.data ? (
         <LoadState error={remote.error} retry={remote.refresh} />
@@ -154,15 +157,7 @@ function Records({
     <ul className="occurrence-list timeline-list">
       {items.map((item) => (
         <li className="task-card" key={`${item.kind}:${item.id}`}>
-          <Link
-            to={
-              item.kind === "student"
-                ? `/alunos/${item.studentId}/historico`
-                : item.kind === "certificate"
-                  ? `/atestados/${item.id}`
-                  : `/ocorrencias/${item.id}`
-            }
-          >
+          <h2 className="record-title">
             {!history && (
               <>
                 <strong>{item.studentName}</strong>
@@ -174,7 +169,7 @@ function Records({
               : item.kind === "certificate"
                 ? t.certificate
                 : item.title}
-          </Link>
+          </h2>
           <p>
             {item.kind === "occurrence"
               ? t.occurrence
@@ -185,11 +180,29 @@ function Records({
             <time dateTime={item.at}>{formatMoment(item.at, timezone)}</time>
             {item.status && ` · ${ptBR.occurrences.status[item.status]}`}
           </p>
-          {!history && item.kind !== "student" && (
-            <Link className="text-link" to={`/alunos/${item.studentId}/historico`}>
-              {ptBR.occurrences.history}
+          <div className="actions">
+            <Link
+              className="button primary"
+              to={
+                item.kind === "student"
+                  ? `/alunos/${item.studentId}/historico`
+                  : item.kind === "certificate"
+                    ? `/atestados/${item.id}`
+                    : `/ocorrencias/${item.id}`
+              }
+            >
+              {item.kind === "student"
+                ? ptBR.occurrences.history
+                : item.kind === "certificate"
+                  ? ptBR.certificates.open
+                  : ptBR.occurrences.view}
             </Link>
-          )}
+            {!history && item.kind !== "student" && (
+              <Link className="button secondary" to={`/alunos/${item.studentId}/historico`}>
+                {ptBR.occurrences.history}
+              </Link>
+            )}
+          </div>
         </li>
       ))}
     </ul>
