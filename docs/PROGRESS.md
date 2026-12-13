@@ -20,6 +20,22 @@
 
 > Atualize em cada checkpoint. Se a cota acabar, a outra ferramenta continua daqui.
 
+Revisão visual e rotina escolar solicitada pelo humano — Codex / GPT-6
+1. Separar cabeçalho, ajuda, estado da conexão, conteúdo e rodapé; preservar o cadastro de ocorrência aprovado.
+2. Revisar todas as telas, espaçamento, navegação, botões explícitos e apresentação em celular/200% para usuários mais velhos.
+3. Organizar detalhes/acompanhamento em áreas claras, explicar retorno e destacar Abrir ocorrência nas listas.
+4. Disponibilizar Avisos por papel, usando pendências existentes sem expor dados de outros professores.
+5. Acrescentar estatísticas agregadas por tipo e dia da semana, com período/fuso claros e acesso da gestão.
+6. Substituir o grande banner de demonstração por identificação discreta de teste; preparar escola/documentos e nomes fictícios sem títulos e sem reescrever documentos emitidos.
+7. Cobrir regras novas, autorização, acessibilidade e regressões; rodar check/e2e/audit sequencialmente.
+8. Atualizar documentação, checkpoints e revisão; integrar/tag/enviar pela autorização persistente, mantendo APP_ENV e portão real atuais.
+
+Checkpoint da revisão — Codex / GPT-6
+- Casco reorganizado com rodapé, ajuda/conexão recolhíveis e navegação em botões; casos têm páginas distintas de resumo/acompanhamento/histórico e retorno explicado. Busca/assistente de registro/voz preservados. Estatísticas agregadas da gestão e Avisos por papel implementados sem nova tabela, migration, dependência ou variável.
+- Tipos e lint de todo o projeto aprovados. Quatro suítes API aprovadas com 95 testes: autorização de todas as rotas, estatísticas por fuso/período/dia inicial de atestado, paginação/isolamento dos avisos, falha de auditoria, documentos e modelo de dados.
+- Regressão dos títulos no seed reproduzida em vermelho nos dois schemas de extensões: dois testes falharam com o gerador antigo. Correção aprovada; comando explícito de nomes antigos preserva cadastros editados/anonimizados e não reescreve documentos. Somente bancos locais descartáveis usados, sem operação no Supabase.
+- Próximo: build e navegador com fluxos existentes/novos, capturas desktop/390 px/200%, teclado/axe; depois check/e2e/audit completos em sequência. Logs TEMP/coordenafacil-ux-api.log, ux-seed-red.log e ux-types.log.
+
 Fechamento do Bloco 13 — Codex / GPT-6
 - Direitos da direção, retenção desligada por padrão, auditoria paginada, métricas mínimas/CSV, ajuda contextual, aviso jurídico em rascunho, backup/restore criptografado e roteiro de privilégio mínimo/piloto pagos concluídos. Dezesseis tabelas com RLS sem políticas, sete migrations; nenhuma dependência npm nova ou alteração do serviço demo/free para production.
 - pnpm check aprovado com 459 testes (387 API, 68 web e quatro shared), tipos/lint/build; pnpm e2e completo 62/62 aprovado em 7,1 min. Sete novos cenários e os 55 anteriores passaram, incluindo os quatro papéis, offline, voz/escrita, painel e direitos. Audit sem vulnerabilidades e bash -n aprovado. Captura final revisada: 390 px/200%, botões inteiros, conteúdo rolável focável e axe/teclado aprovados.

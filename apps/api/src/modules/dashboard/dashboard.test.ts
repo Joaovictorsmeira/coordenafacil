@@ -5,8 +5,10 @@ import {
   dashboardKindSchema,
   dashboardListSchema,
   dashboardSchema,
+  noticesSchema,
   type Role,
   roleSchema,
+  statisticsSchema,
   studentTimelineSchema,
 } from "@coordenafacil/shared";
 import { fakerPT_BR as faker } from "@faker-js/faker";
@@ -168,7 +170,9 @@ describe("coordination dashboard", () => {
       const allowed =
         route.action === "settings.manage"
           ? role === "direction"
-          : role === "direction" || role === "coordination";
+          : route.action === "occurrence.view"
+            ? role !== "secretary"
+            : role === "direction" || role === "coordination";
       expect((await app.inject({ ...request, headers: actor(role).headers })).statusCode).toBe(
         allowed ? 200 : 403,
       );
@@ -182,6 +186,154 @@ describe("coordination dashboard", () => {
           })
         ).statusCode,
       ).toBe(403);
+  });
+  it("aggregates fact days in the school timezone and certificate start days, excluding deleted and future facts", async () => {
+    await occurrence({ occurredAt: new Date("2026-12-07T03:00:00Z") }); // Monday at midnight.
+    await occurrence({
+      occurredAt: new Date("2026-12-08T02:59:59.999Z"),
+      status: "resolved",
+      typeId: info,
+    }); // Still Monday.
+    await occurrence({ occurredAt: new Date("2026-12-06T23:00:00Z") });
+    await occurrence({
+      occurredAt: new Date("2026-12-07T12:00:00Z"),
+      deletedAt: now,
+      deletedReason: "deleted",
+    });
+    await occurrence({ occurredAt: new Date(now.getTime() + 1) });
+    await certificate(now, { startDate: "2026-12-08", endDate: "2026-12-10" });
+    await certificate(now, { startDate: "2026-12-06", endDate: "2026-12-09" });
+    await certificate(now, { startDate: "2026-12-08", endDate: "2026-12-08", deletedAt: now });
+    const res = await app.inject({
+      method: "GET",
+      url: "/api/dashboard/statistics?from=2026-12-07&to=2026-12-11",
+      headers: actor().headers,
+    });
+    expect(res.statusCode, res.body).toBe(200);
+    const result = statisticsSchema.parse(res.json());
+    expect(result).toMatchObject({
+      from: "2026-12-07",
+      to: "2026-12-11",
+      timezone: "America/Sao_Paulo",
+      occurrences: 2,
+      certificates: 1,
+    });
+    expect(result.weekdays.find((day) => day.day === 1)).toMatchObject({
+      occurrences: 2,
+      certificates: 0,
+    });
+    expect(result.weekdays.find((day) => day.day === 2)).toMatchObject({
+      occurrences: 0,
+      certificates: 1,
+    });
+    expect(result.types.map((row) => row.count)).toEqual([1, 1]);
+    expect(result.weekdays).toHaveLength(7);
+    for (const id of studentIds) expect(res.body).not.toContain(id);
+    expect(res.body).not.toContain("studentName");
+    const defaults = await app.inject({
+      method: "GET",
+      url: "/api/dashboard/statistics",
+      headers: actor().headers,
+    });
+    expect(statisticsSchema.parse(defaults.json())).toMatchObject({
+      from: "2026-11-12",
+      to: "2026-12-11",
+    });
+  });
+  it("validates complete, bounded date periods before querying statistics", async () => {
+    for (const query of [
+      "from=2026-12-11",
+      "from=2026-12-12&to=2026-12-11",
+      "from=2025-01-01&to=2026-12-11",
+      "from=2026-02-30&to=2026-03-01",
+      "other=1",
+    ]) {
+      const res = await app.inject({
+        method: "GET",
+        url: `/api/dashboard/statistics?${query}`,
+        headers: actor().headers,
+      });
+      expect(res.statusCode, res.body).toBe(400);
+    }
+    expect(
+      (
+        await app.inject({
+          method: "GET",
+          url: "/api/dashboard/statistics?from=2025-12-11&to=2026-12-11",
+          headers: actor().headers,
+        })
+      ).statusCode,
+    ).toBe(200);
+  });
+  it("notices isolate teacher reviews and managers' due returns, exclude removed and resolved pending work", async () => {
+    const own = await occurrence({
+      createdBy: actor("teacher").id,
+      reviewFlag: "possible_duplicate",
+      status: "resolved",
+    });
+    const other = await occurrence({ reviewFlag: "possible_duplicate" });
+    await occurrence({
+      createdBy: actor("teacher").id,
+      reviewFlag: "possible_duplicate",
+      deletedAt: now,
+      deletedReason: "deleted",
+    });
+    await occurrence({
+      assignedTo: actor().id,
+      followUpDueDate: "2026-12-11",
+      status: "in_progress",
+    });
+    await occurrence({ assignedTo: actor().id, followUpDueDate: "2026-12-12" });
+    await occurrence({ assignedTo: actor().id, followUpDueDate: "2026-12-10", status: "resolved" });
+    const teacher = await app.inject({
+      method: "GET",
+      url: "/api/notices",
+      headers: actor("teacher").headers,
+    });
+    const ownNotices = noticesSchema.parse(teacher.json());
+    expect(ownNotices.counts).toEqual([{ kind: "reviews", count: 1 }]);
+    expect(ownNotices.reviews.items.map((row) => row.id)).toEqual([own]);
+    expect(teacher.body).not.toContain(other);
+    expect(teacher.headers["cache-control"]).toContain("no-store");
+    const manager = noticesSchema.parse(
+      (await app.inject({ method: "GET", url: "/api/notices", headers: actor().headers })).json(),
+    );
+    expect(manager.counts.find((row) => row.kind === "returns")?.count).toBe(1);
+    expect(manager.reviews.items.map((row) => row.id)).toEqual([other]);
+    const counter = await summary();
+    for (const kind of ["overdue", "unassigned"])
+      expect(manager.counts.find((row) => row.kind === kind)?.count).toBe(
+        counter.counters.find((row) => row.kind === kind)?.count,
+      );
+    const audits = await fixture.db.select().from(auditLog).where(eq(auditLog.entityId, own));
+    expect(
+      audits.some((row) => row.actorId === actor("teacher").id && row.action === "occurrence.view"),
+    ).toBe(true);
+  });
+  it("paginates a teacher's review notices without truncating the total", async () => {
+    for (let i = 0; i < 21; i++)
+      await occurrence({ createdBy: actor("teacher").id, reviewFlag: "possible_duplicate" });
+    const first = noticesSchema.parse(
+      (
+        await app.inject({ method: "GET", url: "/api/notices", headers: actor("teacher").headers })
+      ).json(),
+    );
+    const second = noticesSchema.parse(
+      (
+        await app.inject({
+          method: "GET",
+          url: "/api/notices?page=2",
+          headers: actor("teacher").headers,
+        })
+      ).json(),
+    );
+    expect(first.reviews).toMatchObject({ total: 21, page: 1, hasMore: true });
+    expect(first.reviews.items).toHaveLength(20);
+    expect(second.reviews).toMatchObject({ total: 21, page: 2, hasMore: false });
+    expect(second.reviews.items).toHaveLength(1);
+    expect(
+      new Set([...first.reviews.items, ...second.reviews.items].map((row) => row.id)).size,
+    ).toBe(21);
   });
   it("counts statuses and excludes deleted and withdrawn rows", async () => {
     const open = await occurrence(),
@@ -388,6 +540,8 @@ describe("coordination dashboard", () => {
     try {
       for (const url of [
         "/api/dashboard",
+        "/api/dashboard/statistics",
+        "/api/notices",
         "/api/dashboard/list?kind=open",
         `/api/students/${studentIds[0]}/timeline`,
       ]) {

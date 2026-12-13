@@ -123,6 +123,7 @@ export function ReturnField({
       <TextField
         label={t.returnDate}
         type="date"
+        hint={t.returnHelp}
         value={value}
         onChange={(e) => onChange(e.target.value)}
       />
@@ -224,7 +225,7 @@ export function OccurrenceCard({ item, timezone }: { item: OccurrenceSummary; ti
         {item.assignedName ?? t.unassigned}
       </p>
       <ReturnLabel date={item.followUpDueDate} timezone={timezone} />
-      <Link className="text-link" to={`/ocorrencias/${item.id}`}>
+      <Link className="button primary record-action" to={`/ocorrencias/${item.id}`}>
         {t.view}
       </Link>
     </li>

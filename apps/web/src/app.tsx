@@ -2,7 +2,7 @@ import { type Action, healthSchema, permissionMatrix, type Role } from "@coorden
 import { useQuery } from "@tanstack/react-query";
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Navigate, Outlet, Route, Routes, useLocation, useParams } from "react-router-dom";
-import { GuestHeader, PageShell } from "./components/page-shell.tsx";
+import { GuestHeader, PageShell, SiteFooter } from "./components/page-shell.tsx";
 import { Alert, Button } from "./components/ui.tsx";
 import { Home } from "./home.tsx";
 import { environmentSchema, http } from "./lib/http.ts";
@@ -30,6 +30,7 @@ import {
 } from "./pages/operations.tsx";
 import { RegisterCertificatePage } from "./pages/register-certificate.tsx";
 import { RegisterOccurrencePage } from "./pages/register-occurrence.tsx";
+import { NoticesPage, StatisticsPage } from "./pages/school-insights.tsx";
 import { StatusPage } from "./pages/status.tsx";
 import { StudentDetailPage } from "./pages/student-detail.tsx";
 import { NewStudentPage, StudentsPage } from "./pages/students.tsx";
@@ -79,7 +80,7 @@ function LoginRoute() {
     return <Navigate to={session.user.mustChangePassword ? "/trocar-senha" : "/"} replace />;
   return <LoginPage />;
 }
-function ReadyApp() {
+function ReadyApp({ demo }: { demo: boolean }) {
   const { loading, session } = useSession(),
     location = useLocation();
   useLayoutEffect(() => {
@@ -91,7 +92,7 @@ function ReadyApp() {
     }
   }, [loading, location.pathname, session]);
   return (
-    <PageShell>
+    <PageShell demo={demo}>
       {loading ? (
         <p role="status">{ptBR.connecting}</p>
       ) : (
@@ -193,6 +194,22 @@ function ReadyApp() {
                   }
                 />
                 <Route path="/" element={<Home />} />
+                <Route
+                  path="/avisos"
+                  element={
+                    <Protected action="occurrence.view">
+                      <NoticesPage />
+                    </Protected>
+                  }
+                />
+                <Route
+                  path="/painel/estatisticas"
+                  element={
+                    <Protected action="dashboard.view">
+                      <StatisticsPage />
+                    </Protected>
+                  }
+                />
                 <Route
                   path="/painel"
                   element={
@@ -300,6 +317,22 @@ function ReadyApp() {
                   }
                 />
                 <Route
+                  path="/ocorrencias/:id/acompanhar"
+                  element={
+                    <Protected action="occurrence.manage">
+                      <OccurrenceDetailPage view="follow-up" />
+                    </Protected>
+                  }
+                />
+                <Route
+                  path="/ocorrencias/:id/historico"
+                  element={
+                    <Protected action="occurrence.view">
+                      <OccurrenceDetailPage view="history" />
+                    </Protected>
+                  }
+                />
+                <Route
                   path="/alunos/:id/historico"
                   element={
                     <Protected action="dashboard.view">
@@ -356,11 +389,10 @@ export function App() {
     startup.data?.environment === "demo" ||
     (!startup.data && document.documentElement.dataset.appEnv === "demo");
   return (
-    <>
-      {demo && <aside className="demo-notice">{ptBR.demoNotice}</aside>}
+    <div className="application">
       {startup.isSuccess || opened ? (
         <SessionProvider>
-          <ReadyApp />
+          <ReadyApp demo={demo} />
         </SessionProvider>
       ) : (
         <>
@@ -374,8 +406,9 @@ export function App() {
               {ptBR.retry}
             </Button>
           </main>
+          <SiteFooter demo={demo} />
         </>
       )}
-    </>
+    </div>
   );
 }

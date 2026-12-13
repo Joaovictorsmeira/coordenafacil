@@ -45,7 +45,23 @@ export function FontControls() {
     </fieldset>
   );
 }
-export function PageShell({ children }: { children: ReactNode }) {
+export function SiteFooter({ demo = false }: { demo?: boolean }) {
+  return (
+    <footer className="site-footer">
+      <div className="footer-content">
+        <div>
+          <strong>{ptBR.appName}</strong>
+          <p>{ptBR.appDescription}</p>
+        </div>
+        <a className="text-link" href="/privacidade">
+          {ptBR.operations.privacy}
+        </a>
+        {demo && <p className="test-label">{ptBR.demoNotice}</p>}
+      </div>
+    </footer>
+  );
+}
+export function PageShell({ children, demo = false }: { children: ReactNode; demo?: boolean }) {
   const { session, logout, warning, resume } = useSession();
   const [error, setError] = useState(""),
     [confirmLeave, setConfirmLeave] = useState(false);
@@ -83,6 +99,11 @@ export function PageShell({ children }: { children: ReactNode }) {
             <Link className="home-link" to="/">
               {ptBR.home}
             </Link>
+            {session && session.user.role !== "secretary" && (
+              <Link className="home-link" to="/avisos">
+                {ptBR.notices.title}
+              </Link>
+            )}
             {session && (
               <>
                 <span className="signed-in">{session.user.name}</span>
@@ -95,9 +116,15 @@ export function PageShell({ children }: { children: ReactNode }) {
           </nav>
         </div>
       </header>
+      {session && (
+        <div className="page-utilities">
+          <div className="connection-area">
+            <OfflineNotice />
+          </div>
+          <ContextHelp />
+        </div>
+      )}
       <main id="main-content" className="content" tabIndex={-1}>
-        {session && <OfflineNotice />}
-        <ContextHelp />
         <ConfirmDialog
           open={confirmLeave}
           title={ptBR.offline.leaveTitle}
@@ -117,12 +144,8 @@ export function PageShell({ children }: { children: ReactNode }) {
           </Alert>
         )}
         {children}
-        <p>
-          <Link className="text-link" to="/privacidade">
-            {ptBR.operations.privacy}
-          </Link>
-        </p>
       </main>
+      <SiteFooter demo={demo} />
     </>
   );
 }

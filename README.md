@@ -25,6 +25,8 @@ O desenvolvimento e os testes usam dados fictícios. Os comandos de banco e cont
 
 Repetir o seed preserva registros e senhas existentes. `APP_ENV=production` recusa o seed fictício antes da conexão. `pnpm db:seed:reference` pode rodar em qualquer ambiente e adiciona apenas tipos de ocorrência e configurações ausentes. O SIGE, os anexos de atestado e a transcrição por voz começam desativados.
 
+Os alunos novos do seed usam nomes sem títulos profissionais. Para atualizar somente os nomes intactos de uma base de exemplo antiga, use `pnpm db:demo:presentation` com o ambiente fictício configurado. Não apaga/recria a base, não altera contas nem documentos emitidos e recusa production. Detalhes da interface, Avisos e Estatísticas da escola em [revisão visual](docs/visual-review.md).
+
 `pnpm db:reset` apaga o banco local de desenvolvimento, aplica migrations e carrega as referências. Depois dele, `pnpm db:seed` carrega os exemplos novamente.
 
 O schema fica em `apps/api/src/db/schema.ts`. Depois de uma alteração, gere a migration com `pnpm --filter @coordenafacil/api exec drizzle-kit generate --name nome-da-mudanca` e revise o SQL. As migrations existentes preservam a extensão `unaccent` no schema em que estiver instalada, criam o índice trigram, habilitam RLS e protegem o registro de auditoria. A busca usa o limiar 0,3 e encontra “João” digitando “joao” ou “Joaum”.

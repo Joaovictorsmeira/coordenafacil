@@ -396,12 +396,13 @@ export function IssueDocumentPage() {
                 <h2>{review.preview.snapshot.school.name}</h2>
                 <p>{review.preview.snapshot.school.header}</p>
                 <h3>{t.kinds[kind]}</h3>
-                {kind === "occurrence_report" && <p>{t.provisional}</p>}
                 <p className="document-body">{review.preview.snapshot.body}</p>
                 <p>
                   {review.preview.snapshot.school.city} · {review.preview.snapshot.dateText}
                 </p>
                 <p>{review.preview.snapshot.school.directionName}</p>
+                {kind === "occurrence_report" && <p className="field-hint">{t.provisional}</p>}
+                {review.preview.snapshot.demo && <p className="field-hint">{t.testCopy}</p>}
               </article>
               <Button disabled={busy} onClick={() => void issue()}>
                 {busy ? ptBR.saving : t.generate}

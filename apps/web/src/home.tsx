@@ -43,24 +43,32 @@ export function Home() {
           </BigTile>
         ))}
       </div>
-      {(session.user.role === "coordination" || session.user.role === "direction") && (
+      <section className="home-tools" aria-label={ptBR.quickAccess}>
+        <h2>{ptBR.quickAccess}</h2>
         <div className="actions">
-          <Link className="button secondary" to="/ocorrencias">
-            {ptBR.tiles.followUp}
-          </Link>
-          <Link className="button secondary" to="/meus-retornos">
-            {ptBR.tiles.returns}
+          {(session.user.role === "coordination" || session.user.role === "direction") && (
+            <>
+              <Link className="button secondary" to="/ocorrencias">
+                {ptBR.tiles.followUp}
+              </Link>
+              <Link className="button secondary" to="/meus-retornos">
+                {ptBR.tiles.returns}
+              </Link>
+              <Link className="button secondary" to="/painel/estatisticas">
+                {ptBR.statistics.title}
+              </Link>
+            </>
+          )}
+          {session.user.role === "direction" && (
+            <Link className="button secondary" to="/administracao">
+              {ptBR.operations.title}
+            </Link>
+          )}
+          <Link className="button secondary" to="/trocar-senha">
+            {ptBR.changePassword}
           </Link>
         </div>
-      )}
-      {session.user.role === "direction" && (
-        <Link className="button secondary" to="/administracao">
-          {ptBR.operations.title}
-        </Link>
-      )}
-      <Link className="text-link" to="/trocar-senha">
-        {ptBR.changePassword}
-      </Link>
+      </section>
     </section>
   );
 }

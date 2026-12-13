@@ -1,5 +1,19 @@
 # Publicar a demonstração com Supabase e Render
 
+## Atualizar a revisão visual da rotina escolar
+
+Esta revisão não adiciona migration, chave, bucket ou variável de ambiente. Mantenha APP_ENV=demo e publique a main com Manual Deploy → Deploy latest commit no Render. Depois de salvar os formulários abertos, use Atualizar aplicativo se a PWA avisar de uma versão nova.
+
+Para corrigir os nomes intactos dos alunos do seed antigo que receberam títulos como Dr., execute uma vez no computador, usando o arquivo de ambiente fictício que já aponta para essa demonstração:
+
+```powershell
+node --env-file=.env.demo --run db:demo:presentation
+```
+
+Esse comando é opcional para uma base nova. Ele confere id, matrícula e nome antigo, preserva cadastros editados/anonimizados, não reinicia a base nem muda documentos emitidos, e recusa production. A ferramenta não o executa sobre o Supabase. Entre novamente para atualizar a lista de referência do aparelho; conclua envios pendentes antes de sair.
+
+Documentos novos usam Escola Coordena Fácil quando não há configuração escolar própria. Se a direção já salvou outros dados, ajuste o nome em Documentos → Dados da escola; o sistema preserva essa escolha e os retratos já emitidos. O rodapé identifica discretamente o ambiente fictício. A aparência de uso escolar não libera o portão de dados reais.
+
 Este roteiro usa somente dados fictícios. O Bloco 5 será concluído depois de validar a URL publicada. A preparação local está na branch `block-05-demo-deploy`.
 
 ## Ordem dos passos

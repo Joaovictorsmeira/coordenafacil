@@ -123,6 +123,8 @@ Na gestão de alunos, a lista tem dez itens por página, com acesso explícito a
 
 ## 5. Stack (decisões fechadas)
 
+Revisão pós-plano autorizada pelo humano em dezembro/2026: organização visual comum com rodapé próprio, ajuda/conexão separadas, botões de navegação e abertura explícita de registros; caso dividido em Resumo, Acompanhamento e Histórico. Acrescentados Avisos internos por papel e Estatísticas da escola para gestão (contagens por tipo/dia e período de até 366 dias). Essas estatísticas são distintas das medições do TCC. Notificações externas continuam futuras. O banner de demonstração passa a identificação discreta de teste, sem mudar APP_ENV, dados fictícios ou portão real. Escola/documentos de exemplo recebem aparência formal; configuração própria e documentos emitidos permanecem preservados. Regras e limites em docs/visual-review.md.
+
 | Tema | Decisão | Observação |
 |---|---|---|
 | Gerenciador | **pnpm** workspaces (monorepo) | `apps/api`, `apps/web`, `packages/shared` |
@@ -250,7 +252,7 @@ Toda tela e rota precisa de teste que cubra esta matriz.
 - **Página pública de verificação** de documento mostra apenas: tipo, data de emissão, nome da escola e se está válido/revogado. **Nenhum dado do aluno.**
 - **Logs da aplicação** sem dados pessoais (redação no logger).
 - **Ambientes (`APP_ENV`):** `development`, `demo`, `production`.
-  - `development` e `demo`: **somente dados fictícios**. O `demo` exibe um **aviso fixo** na interface: "AMBIENTE DE DEMONSTRAÇÃO — dados fictícios".
+  - `development` e `demo`: **somente dados fictícios**. Na revisão visual autorizada pelo humano, o `demo` passa a exibir identificação discreta no rodapé: "Ambiente de testes · Dados fictícios". O aviso no PDF também permanece como exemplar de teste.
   - `production`: dados reais, **só depois do portão** abaixo. O comando de seed fictício **recusa rodar** em `production`.
 - **Supabase (segurança):**
   - A **Data API do Supabase não pode expor nossas tabelas**. Em todas as tabelas: RLS habilitado **sem políticas** e privilégios revogados de `anon` e `authenticated` (migration condicional). Conferir também a configuração de exposição da Data API no painel.
@@ -362,7 +364,7 @@ Pirâmide de testes: muitos unitários, integração com **PostgreSQL real** (AP
 5. **Extensões** `pg_trgm` e `unaccent`: criar e garantir que o `search_path` enxerga o schema onde ficam; **testar a busca com erro de digitação no Supabase** no Bloco 5, não só no Docker.
 6. **Migrations** aplicadas por comando explícito (`pnpm db:migrate`) com `DATABASE_URL` apontando para o Supabase, a partir da máquina do humano ou do CI. Documentar em `docs/deploy.md`.
 7. **Segredos** em variáveis de ambiente do Render (no `render.yaml` com `sync: false`); `.env.example` sem valores reais.
-8. **`APP_ENV=demo`** no Render gratuito, com aviso fixo de dados fictícios.
+8. **`APP_ENV=demo`** no Render gratuito, identificado no rodapé como ambiente de testes com dados fictícios.
 
 ## 15. Pontos em aberto (o humano resolve fora do código)
 

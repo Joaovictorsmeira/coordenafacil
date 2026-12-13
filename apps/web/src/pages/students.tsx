@@ -5,7 +5,7 @@ import {
   studentRecordSchema,
 } from "@coordenafacil/shared";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import { LoadState, SelectField } from "../components/occurrence-fields.tsx";
 import { StudentClassFilter } from "../components/student-class-filter.tsx";
 import { StudentForm } from "../components/student-form.tsx";
@@ -19,15 +19,15 @@ const t = ptBR.students;
 export function SchoolNav() {
   return (
     <nav className="actions school-nav" aria-label={t.title}>
-      <Link className="text-link" to="/alunos">
+      <NavLink className="button secondary" end to="/alunos">
         {t.list}
-      </Link>
-      <Link className="text-link" to="/turmas">
+      </NavLink>
+      <NavLink className="button secondary" to="/turmas">
         {t.classes}
-      </Link>
-      <Link className="text-link" to="/alunos/importar">
+      </NavLink>
+      <NavLink className="button secondary" to="/alunos/importar">
         {t.import}
-      </Link>
+      </NavLink>
     </nav>
   );
 }

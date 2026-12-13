@@ -31,10 +31,10 @@ const permission = (kind: DocumentKind) =>
   kind === "occurrence_report" ? "document.occurrence" : "document.declaration";
 const digest = (value: unknown) => createHash("sha256").update(JSON.stringify(value)).digest("hex");
 const defaults: SchoolDocumentSettings = {
-  name: "Escola de demonstração",
-  city: "Cidade fictícia",
-  directionName: "Direção fictícia",
-  header: "",
+  name: "Escola Coordena Fácil",
+  city: "Goiânia",
+  directionName: "Direção escolar",
+  header: "Secretaria escolar · Coordena Fácil",
   logoBase64: null,
   logo: null,
   templates: defaultTemplates,
