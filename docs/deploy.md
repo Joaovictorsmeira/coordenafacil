@@ -10,7 +10,7 @@ Para corrigir os nomes intactos dos alunos do seed antigo que receberam títulos
 node --env-file=.env.demo --run db:demo:presentation
 ```
 
-Esse comando é opcional para uma base nova. Ele confere id, matrícula e nome antigo, preserva cadastros editados/anonimizados, não reinicia a base nem muda documentos emitidos, e recusa production. A ferramenta não o executa sobre o Supabase. Entre novamente para atualizar a lista de referência do aparelho; conclua envios pendentes antes de sair.
+Esse comando é opcional para uma base nova. Ele confere id, matrícula e nome antigo, preserva cadastros editados/anonimizados, não reinicia a base nem muda documentos emitidos, e recusa production. Não faz parte do deploy automático. Na demonstração deste projeto, a execução explícita de 13/12/2026 já atualizou 120 nomes; não é necessário repeti-la nessa base. Entre novamente para atualizar a lista de referência do aparelho; conclua envios pendentes antes de sair.
 
 Documentos novos usam Escola Coordena Fácil quando não há configuração escolar própria. Se a direção já salvou outros dados, ajuste o nome em Documentos → Dados da escola; o sistema preserva essa escolha e os retratos já emitidos. O rodapé identifica discretamente o ambiente fictício. A aparência de uso escolar não libera o portão de dados reais.
 
@@ -147,7 +147,7 @@ A publicação automática está desligada. Aplique migrations explicitamente an
 
 ## 6. Validar o site publicado
 
-Abra a URL HTTPS indicada pelo Render. Confira a faixa **AMBIENTE DE DEMONSTRAÇÃO — dados fictícios**. Faça os três passos de teste do README, incluindo registrar, assumir, anotar, combinar retorno e resolver. Teste também uma busca por nome sem acento e com um pequeno erro.
+Abra a URL HTTPS indicada pelo Render. Confira no rodapé a identificação **Ambiente de testes · Dados fictícios**. Faça os três passos de teste do README, incluindo registrar, abrir Cuidar do caso, assumir, anotar, combinar retorno e resolver. Teste também uma busca por nome sem acento e com um pequeno erro.
 
 Para executar somente a fumaça HTTP contra essa URL:
 

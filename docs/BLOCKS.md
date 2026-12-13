@@ -116,7 +116,7 @@
 - *Design tokens* (cores com contraste verificado, tipografia base 18 px em `rem`, espaçamentos) e controle **A− / A+** de tamanho de letra (preferência guardada no aparelho).
 - Componentes: `Button` (≥ 48 px, sempre com texto), `TextField`, `TextArea`, `ChoiceButtons`, `Stepper` ("Passo X de Y"), `BigTile`, `Alert`, `ConfirmDialog` (botões com verbo), `UndoToast`, `PageShell` (botão **Início** fixo, nome da pessoa e **Sair**), `ErrorBoundary` amigável.
 - **Tela "O sistema está acordando"** (princípio 15): ao abrir o app, o front chama `/health` com tempo limite; se demorar, mostra a mensagem em linguagem simples e tenta de novo, sem tela em branco.
-- **Faixa fixa de ambiente:** se `APP_ENV=demo`, exibir "AMBIENTE DE DEMONSTRAÇÃO — dados fictícios" em todas as telas (a API informa o ambiente por endpoint público sem dados sensíveis).
+- **Identificação do ambiente:** se `APP_ENV=demo`, identificar dados fictícios em todas as telas (a API informa o ambiente por endpoint público sem dados sensíveis). Na revisão visual pós-plano autorizada pelo humano, a faixa superior foi substituída por "Ambiente de testes · Dados fictícios" no rodapé, preservando APP_ENV e o portão real.
 - Todos os textos em `apps/web/src/strings/pt-BR.ts`; mapeamento de **códigos de erro da API** para mensagens que dizem o que fazer.
 - Páginas: Login, Troca de senha obrigatória, **Início** (2–5 botões grandes por papel), "Sem permissão", "Página não encontrada".
 - Cliente HTTP com cabeçalho CSRF e tratamento de sessão expirada (aviso antes de expirar sem perder o preenchimento).
